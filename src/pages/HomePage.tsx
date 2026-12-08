@@ -1,8 +1,7 @@
-import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon, DownloadIcon, GlobeIcon, MailIcon } from '../components/icons/Icons';
+import { ArrowRightIcon, ArrowUpRightIcon, DownloadIcon, GlobeIcon, MailIcon } from '../components/icons/Icons';
 import { Photo } from '../components/Photo/Photo';
 import { RouteLink } from '../components/RouteLink/RouteLink';
 import { CV_FILENAME, CV_HREF, EMAIL_HREF, GITHUB_HREF, LINKEDIN_HREF, TELEGRAM_HREF } from '../data/contacts';
-import { COURSE_TITLE } from '../data/course';
 import { ABOUT_ANCHORS, PATHS, WORK_ANCHORS, withAnchor } from '../data/routes';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
@@ -40,7 +39,7 @@ function TileArrow() {
 
 /**
  * Головна сторінка — bento-огляд: інтро з іменем і показниками, фото, дві плитки робіт (→ відповідна група на /work),
- * третя в тому ж ряду — плитка власної команди AI-агентів зі згадкою курсу, далі стек (обидві → свої секції
+ * третя в тому ж ряду — плитка власної команди AI-агентів, далі стек (обидві → свої секції
  * на /about), оранжева CTA-плитка з email і плитка контактів.
  */
 export function HomePage() {
@@ -135,16 +134,6 @@ export function HomePage() {
             </div>
             <h2 className={s.tH}>{t.teaserTitle}</h2>
             <p className={s.tP}>{t.teaserText}</p>
-            {/* Не посилання: уся плитка вже є посиланням */}
-            <div className={s.course} data-testid="home-ai-course">
-              <span className={s.courseSeal} aria-hidden="true">
-                <CheckIcon />
-              </span>
-              <span className={s.courseText}>
-                <span className={s.courseName}>{COURSE_TITLE}</span>
-                <span className={s.courseMeta}>{t.courseHomeMeta}</span>
-              </span>
-            </div>
           </RouteLink>
 
           <RouteLink

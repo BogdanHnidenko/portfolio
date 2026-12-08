@@ -1,9 +1,8 @@
 import { AiFlow } from '../components/AiFlow/AiFlow';
 import { CtaBand } from '../components/CtaBand/CtaBand';
-import { ArrowUpRightIcon, CheckIcon } from '../components/icons/Icons';
+import { ArrowUpRightIcon } from '../components/icons/Icons';
 import { Photo } from '../components/Photo/Photo';
-import { CV_FILENAME, CV_HREF } from '../data/contacts';
-import { COURSE_TITLE, COURSE_VERIFY_HREF } from '../data/course';
+import { AGENTS_REPO_HREF, CV_FILENAME, CV_HREF } from '../data/contacts';
 import { ABOUT_ANCHORS } from '../data/routes';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
@@ -38,40 +37,8 @@ function SectionEyebrow({ index, title }: SectionEyebrowProps) {
 }
 
 /**
- * Картка пройденого курсу Anthropic: печатка з галочкою, назва, видавець із датою, результат
- * і кнопка перевірки бейджа, що відкривається в новій вкладці.
- */
-function CourseCard() {
-  // Тексти активної мови
-  const t = useT();
-
-  return (
-    <article className={cx(ui.card, s.aiCourse, ui.reveal)} data-testid="ai-course">
-      <span className={s.courseSeal} aria-hidden="true">
-        <CheckIcon size={24} />
-      </span>
-      <div className={s.courseBody}>
-        <span className={ui.lbl}>{t.courseLbl}</span>
-        <h3 className={cx(ui.h3, ui.sm)}>{COURSE_TITLE}</h3>
-        <span className={s.courseMeta}>{t.courseIssuer}</span>
-        <p className={s.courseText}>{t.courseText}</p>
-      </div>
-      <a
-        className={cx(ui.btn, ui.sm, s.courseLink)}
-        href={COURSE_VERIFY_HREF}
-        {...externalLinkProps(COURSE_VERIFY_HREF)}
-        data-testid="ai-course-link"
-      >
-        {t.courseVerify}
-        <ArrowUpRightIcon />
-      </a>
-    </article>
-  );
-}
-
-/**
  * Сторінка About: шапка з анкетою й фото (на вузьких екранах — круглий аватар), досвід,
- * AI-процес (схема, картки, пройдений курс, інструменти), стек і банер із кнопкою CV.
+ * AI-процес (схема, картки, інструменти й репозиторій команди агентів), стек і банер із кнопкою CV.
  */
 export function AboutPage() {
   // Тексти активної мови
@@ -152,7 +119,6 @@ export function AboutPage() {
               </article>
             ))}
           </div>
-          <CourseCard />
           <div className={cx(s.tools, ui.reveal)} data-testid="ai-tools">
             <span className={ui.lbl}>{t.tools}</span>
             <div className={ui.tags}>
@@ -162,6 +128,15 @@ export function AboutPage() {
                 </span>
               ))}
             </div>
+            <a
+              className={cx(ui.btn, ui.sm, s.repo)}
+              href={AGENTS_REPO_HREF}
+              {...externalLinkProps(AGENTS_REPO_HREF)}
+              data-testid="ai-repo-link"
+            >
+              {t.aiRepo}
+              <ArrowUpRightIcon />
+            </a>
           </div>
         </div>
       </section>

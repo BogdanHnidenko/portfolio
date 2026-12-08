@@ -1,8 +1,10 @@
+import type { CourseId } from '../data/courses';
+
 /** Підтримувані мови інтерфейсу (код `ua` — внутрішній; у `<html lang>` він стає `uk`). */
 export type Lang = 'en' | 'ua';
 
 /** Сторінки сайту; кожна має власну адресу (див. src/data/routes.ts). */
-export type PageId = 'home' | 'work' | 'about' | 'contact';
+export type PageId = 'home' | 'work' | 'about' | 'courses' | 'contact';
 
 /** Показник у плитці-інтро на Home: значення і підпис. */
 export interface StatItem {
@@ -62,6 +64,14 @@ export interface StackGroup {
   items: string[];
 }
 
+/** Перекладні тексти одного курсу; необовʼязкові частини, яких немає, не показуються. */
+export interface CourseText {
+  description: string;
+  skills?: string[];
+  /** Що зроблено й покращено завдяки курсу; `linkLabel` потрібен, лише коли в даних курсу є посилання */
+  result?: { text: string; linkLabel?: string };
+}
+
 /** Підписи (alt) скриншотів FieldQuote у трьох телефонах сцени на Work. */
 export interface AppScreenAlts {
   left: string;
@@ -78,6 +88,7 @@ export interface Dictionary {
   navHome: string;
   navWork: string;
   navAbout: string;
+  navCourses: string;
   navContact: string;
   homeLabel: string;
   navPrimaryLabel: string;
@@ -100,7 +111,6 @@ export interface Dictionary {
   teaserLbl: string;
   teaserTitle: string;
   teaserText: string;
-  courseHomeMeta: string;
   cHeadA: string;
   cHeadB: string;
   cSub: string;
@@ -149,11 +159,19 @@ export interface Dictionary {
   nDone: string;
   rail: string;
   aiCards: AiCardItem[];
-  courseLbl: string;
-  courseIssuer: string;
-  courseText: string;
-  courseVerify: string;
   tools: string;
+  aiRepo: string;
+  coursesTitleA: string;
+  coursesTitleB: string;
+  coursesLead: string;
+  courseIssued: string;
+  courseValidUntil: string;
+  courseSkills: string;
+  courseResult: string;
+  courseCertificate: string;
+  /** `{title}` замінюється на назву курсу, щоб кнопки сертифікатів відрізнялися для скрінрідера */
+  courseCertificateAria: string;
+  courses: Record<CourseId, CourseText>;
   stackTitle: string;
   stack: StackGroup[];
   cvPdf: string;

@@ -1,4 +1,4 @@
-// Сторінка About: шапка з анкетою й фото, таймлайн досвіду, картки AI-процесу, картка курсу, рядки стеку.
+// Сторінка About: шапка з анкетою й фото, таймлайн досвіду, картки AI-процесу, рядок інструментів з репозиторієм, рядки стеку.
 @use '../styles/breakpoints' as *;
 
 .aboutHead {
@@ -143,58 +143,17 @@
   text-wrap: pretty;
 }
 
-// Картка курсу під AI-картками. Селектор з тегом перекриває рамку й фон `.card`, але поступається `.card:hover`
-article.aiCourse {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
-  gap: 24px;
-  align-items: center;
-  margin-top: 16px;
-  padding: 28px;
-  border-color: color-mix(in oklab, var(--accent) 28%, transparent);
-  background:
-    radial-gradient(90% 140% at 100% 0%, var(--accent-soft), transparent 60%),
-    var(--surface);
-}
-
-.courseSeal {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
-  color: var(--accent-text);
-}
-
-.courseBody {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.courseMeta {
-  font: 500 12.5px/1.4 $font-mono;
-  color: var(--faint);
-}
-
-.courseText {
-  margin: 4px 0 0;
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--muted);
-  max-width: 62ch;
-  text-wrap: pretty;
-}
-
 .tools {
   display: flex;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
   margin-top: 24px;
+}
+
+// Кнопка репозиторію агентів притиснута до правого краю рядка інструментів
+.repo {
+  margin-left: auto;
 }
 
 .stack {
@@ -240,23 +199,16 @@ article.aiCourse {
 }
 
 @include phone {
-  article.aiCourse {
-    grid-template-columns: 48px minmax(0, 1fr);
-    gap: 16px;
-    align-items: start;
-    padding: 22px;
-  }
-
-  .courseSeal {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-  }
-
-  // Кнопка перевірки під текстом на всю ширину картки
-  .courseLink {
-    grid-column: 1 / -1;
+  // Кнопка репозиторію окремим рядком на всю ширину; довгий UA-підпис переноситься, щоб не було скролу на 360 px.
+  // Селектор з тегом перекриває висоту й nowrap базової кнопки
+  .tools a.repo {
+    margin-left: 0;
     width: 100%;
+    height: auto;
+    min-height: 44px;
+    padding-block: 8px;
+    white-space: normal;
+    text-align: center;
   }
 
   .chiprow {

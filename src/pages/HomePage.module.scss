@@ -282,44 +282,9 @@ a.tAi:hover {
   background: var(--accent);
 }
 
-// Згадка курсу внизу плитки агентів (притискається донизу правилом `.tW > :last-child`)
-.course {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-
-.courseSeal {
-  flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
-  color: var(--accent-text);
-}
-
-.courseText {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.courseName {
-  font-size: 14px;
-  line-height: 1.3;
-  font-weight: 500;
-  color: var(--text);
-}
-
-.courseMeta {
-  font: 500 12px/1.3 $font-mono;
-  color: var(--faint);
+// У плитці агентів немає метрики внизу: текст лишається під заголовком, а не притискається донизу правилом `.tW`
+.tAi > :last-child {
+  margin-top: 0;
 }
 
 // Стек на десктопі — смуга на всю ширину: лейбл, теги в один ряд, стрілка праворуч

@@ -3,7 +3,8 @@ import type { Dictionary } from './types';
 
 /**
  * Англійські тексти сайту, дослівно з `COPY.en` макета (docs/design/portfolio.dc.html).
- * Тексти плитки агентів (`teaser*`) і курсу (`course*`) — з docs/design/remove-ai-chat.md.
+ * Тексти плитки агентів (`teaser*`) — з docs/design/remove-ai-chat.md, сторінки курсів (`course*`, `aiRepo`) —
+ * з docs/design/courses-tab.md і docs/specs/courses-tab.md.
  * Перенесено лише ключі, які використовує розмітка; додано заголовки вкладок (`titles`), пункт меню `navHome`
  * і службові підписи доступності (`navPrimaryLabel`, `langLabel`, `menuOpen`, `menuClose`).
  * Порожній `href` у посиланнях кейсу — заглушка (`#top` у макеті): таке посилання не показується.
@@ -13,11 +14,13 @@ export const en = {
     home: 'Bohdan Hnidenko — Full-Stack Developer',
     work: 'Work — Bohdan Hnidenko',
     about: 'About — Bohdan Hnidenko',
+    courses: 'Courses — Bohdan Hnidenko',
     contact: 'Contact — Bohdan Hnidenko',
   },
   navHome: 'Home',
   navWork: 'Work',
   navAbout: 'About',
+  navCourses: 'Courses',
   navContact: 'Contact',
   homeLabel: 'Bohdan Hnidenko — home',
   navPrimaryLabel: 'Primary',
@@ -58,7 +61,6 @@ export const en = {
   teaserLbl: 'Built by me',
   teaserTitle: 'My own team of AI agents',
   teaserText: 'Orchestrator, builders, security pre-tester and QA: one job each, every change verified.',
-  courseHomeMeta: 'Anthropic course · completed',
   cHeadA: 'Open to full-time, contract and freelance',
   cHeadB: 'remote work.',
   cSub: 'I reply within a day.',
@@ -176,11 +178,31 @@ export const en = {
     },
     { k: 'Speed', t: 'App MVP in ~1' + NB + 'week instead of 1–2' + NB + 'months.' },
   ],
-  courseLbl: 'Course',
-  courseIssuer: 'Claude Academy by Anthropic · Issued Dec 8, 2026',
-  courseText: 'It helped me tune my agents even better: they spend fewer tokens and the work is more precise.',
-  courseVerify: 'Verify on Claude Academy',
   tools: 'Tools',
+  aiRepo: 'Agent team repository on GitHub',
+  coursesTitleA: 'Courses &',
+  coursesTitleB: 'certificates',
+  coursesLead: 'What I study, with certificates you can verify, and what each course changed in my work.',
+  courseIssued: 'Issued',
+  courseValidUntil: 'Valid until',
+  courseSkills: 'Skills',
+  courseResult: 'What I built with it',
+  courseCertificate: 'View certificate',
+  courseCertificateAria: 'View certificate: {title} (opens in a new tab)',
+  courses: {
+    'claude-code-in-action': {
+      description: 'A course on working with Claude Code in real projects.',
+      result: {
+        text: 'Improved my agent team: hooks and dedicated rules instead of a single CLAUDE.md. Agents spend fewer tokens and work better.',
+        linkLabel: 'See the agent team',
+      },
+    },
+    'openai-ai-foundations': {
+      description:
+        'Basics of AI, large language models and ChatGPT: clear instructions, useful context, reviewing outputs and responsible use.',
+      skills: ['AI and LLM fundamentals', 'Prompt writing', 'Context setting', 'Output evaluation', 'Responsible AI use'],
+    },
+  },
   stackTitle: 'Stack',
   stack: [
     { name: 'Mobile', items: ['React Native', 'Expo', 'TypeScript'] },

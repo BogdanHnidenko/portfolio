@@ -118,7 +118,7 @@ describe('Header — бургер-меню', () => {
     expect(screen.getByTestId('mmenu-link-home')).toHaveTextContent('Головна');
   });
 
-  it('панель має 4 пункти в порядку Home · Work · About · Contact з правильними адресами', () => {
+  it('панель має 5 пунктів в порядку Home · Work · About · Courses · Contact з правильними адресами', () => {
     renderHeaderAt('/');
     // Пункти панелі в порядку DOM
     const links = screen.getAllByTestId(/^mmenu-link-/);
@@ -126,9 +126,10 @@ describe('Header — бургер-меню', () => {
       'mmenu-link-home',
       'mmenu-link-work',
       'mmenu-link-about',
+      'mmenu-link-courses',
       'mmenu-link-contact',
     ]);
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/work', '/about', '/contact']);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/work', '/about', '/courses', '/contact']);
   });
 
   it('Esc закриває панель і повертає фокус на бургер', async () => {

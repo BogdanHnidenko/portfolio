@@ -1,0 +1,7 @@
+// Сторінка Courses: список карток курсів (стилі самої картки — у CourseCard.module.scss).
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

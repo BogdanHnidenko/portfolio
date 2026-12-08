@@ -3,7 +3,8 @@ import type { Dictionary } from './types';
 
 /**
  * Українські тексти сайту, дослівно з `COPY.ua` макета (docs/design/portfolio.dc.html).
- * Тексти плитки агентів (`teaser*`) і курсу (`course*`) — з docs/design/remove-ai-chat.md.
+ * Тексти плитки агентів (`teaser*`) — з docs/design/remove-ai-chat.md, сторінки курсів (`course*`, `aiRepo`) —
+ * з docs/design/courses-tab.md і docs/specs/courses-tab.md.
  * Перенесено лише ключі, які використовує розмітка; додано заголовки вкладок (`titles`), пункт меню `navHome`
  * і службові підписи доступності (`navPrimaryLabel`, `langLabel`, `menuOpen`, `menuClose`).
  * Порожній `href` у посиланнях кейсу — заглушка (`#top` у макеті): таке посилання не показується.
@@ -13,11 +14,13 @@ export const ua = {
     home: 'Богдан Гніденко — Full-Stack розробник',
     work: 'Роботи — Богдан Гніденко',
     about: 'Про мене — Богдан Гніденко',
+    courses: 'Курси — Богдан Гніденко',
     contact: 'Контакти — Богдан Гніденко',
   },
   navHome: 'Головна',
   navWork: 'Роботи',
   navAbout: 'Про мене',
+  navCourses: 'Курси',
   navContact: 'Контакти',
   homeLabel: 'Богдан Гніденко — головна',
   navPrimaryLabel: 'Основна навігація',
@@ -60,7 +63,6 @@ export const ua = {
   teaserLbl: 'Моя розробка',
   teaserTitle: 'Моя команда AI-агентів',
   teaserText: 'Оркестратор, розробники, security пре-тестер і QA: у кожного одна роль, кожна зміна перевірена.',
-  courseHomeMeta: 'Курс Anthropic · пройдено',
   cHeadA: 'Відкритий до повної зайнятості, контракту та фрилансу —',
   cHeadB: 'віддалено.',
   cSub: 'Відповідаю протягом доби.',
@@ -183,11 +185,31 @@ export const ua = {
     },
     { k: 'Швидкість', t: 'MVP застосунку за ~1' + NB + 'тиждень замість 1–2' + NB + 'місяців.' },
   ],
-  courseLbl: 'Курс',
-  courseIssuer: 'Claude Academy від Anthropic · Видано 8 грудня 2026',
-  courseText: 'Курс допоміг мені ще краще налаштувати агентів: вони витрачають менше токенів, а робота стала чіткішою.',
-  courseVerify: 'Перевірити на Claude Academy',
   tools: 'Інструменти',
+  aiRepo: 'Репозиторій команди агентів на GitHub',
+  coursesTitleA: 'Курси та',
+  coursesTitleB: 'сертифікати',
+  coursesLead: 'Що я вивчаю: сертифікати, які можна перевірити, і що кожен курс змінив у моїй роботі.',
+  courseIssued: 'Видано',
+  courseValidUntil: 'Діє до',
+  courseSkills: 'Навички',
+  courseResult: 'Що я зробив завдяки курсу',
+  courseCertificate: 'Переглянути сертифікат',
+  courseCertificateAria: 'Переглянути сертифікат: {title} (відкриється в новій вкладці)',
+  courses: {
+    'claude-code-in-action': {
+      description: 'Курс про роботу з Claude Code у реальних проєктах.',
+      result: {
+        text: 'Покращив роботу своїх агентів: hooks і окремі правила замість одного CLAUDE.md. Агенти витрачають менше токенів і працюють краще.',
+        linkLabel: 'Переглянути команду агентів',
+      },
+    },
+    'openai-ai-foundations': {
+      description:
+        'Основи AI, великих мовних моделей і ChatGPT: чіткі інструкції, корисний контекст, перевірка відповідей і відповідальне використання.',
+      skills: ['Основи AI та LLM', 'Написання промптів', 'Задання контексту', 'Оцінка відповідей', 'Відповідальне використання AI'],
+    },
+  },
   stackTitle: 'Стек',
   stack: [
     { name: 'Мобільна', items: ['React Native', 'Expo', 'TypeScript'] },

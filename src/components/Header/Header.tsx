@@ -14,9 +14,9 @@ import { ThemeToggle } from './ThemeToggle';
 import { useMobileMenu } from './useMobileMenu';
 
 /**
- * Sticky-хедер: лого (→ Home), десктопна навігація Home · Work · About · Contact, перемикач мов,
+ * Sticky-хедер: лого (→ Home), десктопна навігація Home · Work · About · Courses · Contact, перемикач мов,
  * кнопка теми, кнопка CV. На ≤ 900 px навігація, мова й тема ховаються, замість них — кнопка-бургер
- * і панель меню під хедером. Пункти меню — справжні посилання на /, /work, /about, /contact.
+ * і панель меню під хедером. Пункти меню — справжні посилання на /, /work, /about, /courses, /contact.
  */
 export function Header() {
   // Тексти активної мови

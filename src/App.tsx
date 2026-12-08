@@ -8,6 +8,7 @@ import { usePageTransition } from './hooks/usePageTransition';
 import { useT } from './i18n';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
+import { CoursesPage } from './pages/CoursesPage';
 import { HomePage } from './pages/HomePage';
 import { WorkPage } from './pages/WorkPage';
 import { useSettings } from './store/settings';
@@ -15,7 +16,7 @@ import s from './App.module.scss';
 
 /**
  * Корінь портфоліо: задає тему (`data-theme`) і контейнер для адаптиву, рендерить skip-link, хедер,
- * поточну сторінку за адресою (/, /work, /about, /contact; невідомі шляхи → /) і футер.
+ * поточну сторінку за адресою (/, /work, /about, /courses, /contact; невідомі шляхи → /) і футер.
  * Роутер (BrowserRouter) підключається в main.tsx, щоб тести могли рендерити App у MemoryRouter.
  */
 export function App() {
@@ -39,6 +40,7 @@ export function App() {
           <Route path={PATHS.home} element={<HomePage />} />
           <Route path={PATHS.work} element={<WorkPage />} />
           <Route path={PATHS.about} element={<AboutPage />} />
+          <Route path={PATHS.courses} element={<CoursesPage />} />
           <Route path={PATHS.contact} element={<ContactPage />} />
           <Route path="*" element={<Navigate to={PATHS.home} replace />} />
         </Routes>

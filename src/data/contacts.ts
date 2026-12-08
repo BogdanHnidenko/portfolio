@@ -16,6 +16,9 @@ export const LINKEDIN_HREF = 'https://www.linkedin.com/in/bohdan-hnidenko-dev';
 /** Профіль GitHub. */
 export const GITHUB_HREF = 'https://github.com/BogdanHnidenko';
 
+/** Репозиторій власної команди AI-агентів (кнопка в блоці агентів на About). */
+export const AGENTS_REPO_HREF = 'https://github.com/BogdanHnidenko/claude-team-kit';
+
 /** Профіль Telegram. */
 export const TELEGRAM_HREF = 'https://t.me/Bohdan_Hnidenko';
 
