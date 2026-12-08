@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { COURSES } from '../data/courses';
 import { dictionaries, htmlLang } from './index';
 
 /**
@@ -27,6 +28,9 @@ const REVIEW_KEYS = ['inReview', 'featStatus', 'googlePlaySoon'];
 /** Ключі попередньої односторінкової версії, які більше не потрібні. */
 const LEGACY_KEYS = ['docTitle', 'navApps', 'navAi', 'navStack', 'navExp', 'dirs', 'dirsLabel', 'groupNames', 'groupMeta', 'avatarLabel', 'stackHead', 'navSectionsLabel'];
 
+/** Ключі картки курсу на About і плитці агентів, прибрані з появою сторінки Courses. */
+const OLD_COURSE_KEYS = ['courseHomeMeta', 'courseLbl', 'courseIssuer', 'courseText', 'courseVerify'];
+
 describe('словник', () => {
   it('en і ua мають однаковий набір ключів і однакову структуру', () => {
     expect(shape(dictionaries.ua)).toEqual(shape(dictionaries.en));
@@ -34,7 +38,7 @@ describe('словник', () => {
 
   it('не містить невикористаних ключів макета і ключів старої версії', () => {
     for (const dict of Object.values(dictionaries)) {
-      for (const key of [...DROPPED_KEYS, ...LEGACY_KEYS, ...REVIEW_KEYS]) {
+      for (const key of [...DROPPED_KEYS, ...LEGACY_KEYS, ...REVIEW_KEYS, ...OLD_COURSE_KEYS]) {
         expect(dict).not.toHaveProperty(key);
       }
     }
@@ -43,10 +47,9 @@ describe('словник', () => {
   it('має очікувані обсяги контенту для кожної сторінки', () => {
     for (const dict of Object.values(dictionaries)) {
       expect(dict.istats).toHaveLength(3);
-      expect(dict.workTiles).toHaveLength(3);
-      expect(dict.miniFlow).toHaveLength(5);
+      expect(dict.workTiles).toHaveLength(2);
       expect(dict.stackKey).toHaveLength(8);
-      expect(dict.cases).toHaveLength(4);
+      expect(dict.cases).toHaveLength(3);
       expect(dict.prof).toHaveLength(4);
       expect(dict.jobs).toHaveLength(2);
       expect(dict.aiCards).toHaveLength(3);
@@ -54,12 +57,42 @@ describe('словник', () => {
     }
   });
 
-  it('кейс AI Chat має єдине непорожнє посилання на GitHub, решта кейсів — лише заглушки', () => {
+  it('кейси мають лише заглушки замість посилань', () => {
     for (const dict of Object.values(dictionaries)) {
-      // Непорожні адреси всіх кейсів по черзі
+      // Непорожні адреси всіх кейсів
       const hrefs = dict.cases.flatMap((item) => item.links.map((link) => link.href).filter((href) => href !== ''));
-      expect(hrefs).toEqual(['https://github.com/BogdanHnidenko']);
-      expect(dict.cases[3].title).toBe('AI Chat');
+      expect(hrefs).toEqual([]);
+    }
+  });
+
+  it('має тексти плитки агентів з таблиць дизайну обома мовами', () => {
+    // Словники обох мов для порівняння з таблицями дизайну
+    const { en, ua } = dictionaries;
+    expect(en).toMatchObject({
+      teaserLbl: 'Built by me',
+      teaserTitle: 'My own team of AI agents',
+      teaserText: 'Orchestrator, builders, security pre-tester and QA: one job each, every change verified.',
+    });
+    expect(ua).toMatchObject({
+      teaserLbl: 'Моя розробка',
+      teaserTitle: 'Моя команда AI-агентів',
+      teaserText: 'Оркестратор, розробники, security пре-тестер і QA: у кожного одна роль, кожна зміна перевірена.',
+    });
+  });
+
+  it('має тексти для кожного курсу з даних і підпис для кожного посилання результату', () => {
+    for (const dict of Object.values(dictionaries)) {
+      expect(Object.keys(dict.courses).sort()).toEqual(COURSES.map((course) => course.id).sort());
+      for (const course of COURSES) {
+        // Тексти курсу цією мовою
+        const text = dict.courses[course.id];
+        expect(text.description).not.toBe('');
+        if (course.resultLink) {
+          expect(text.result?.text).toBeTruthy();
+          expect(text.result?.linkLabel).toBeTruthy();
+        }
+      }
+      expect(dict.courseCertificateAria).toContain('{title}');
     }
   });
 
@@ -136,12 +169,14 @@ describe('словник', () => {
       home: 'Bohdan Hnidenko — Full-Stack Developer',
       work: 'Work — Bohdan Hnidenko',
       about: 'About — Bohdan Hnidenko',
+      courses: 'Courses — Bohdan Hnidenko',
       contact: 'Contact — Bohdan Hnidenko',
     });
     expect(dictionaries.ua.titles).toEqual({
       home: 'Богдан Гніденко — Full-Stack розробник',
       work: 'Роботи — Богдан Гніденко',
       about: 'Про мене — Богдан Гніденко',
+      courses: 'Курси — Богдан Гніденко',
       contact: 'Контакти — Богдан Гніденко',
     });
     expect(htmlLang).toEqual({ en: 'en', ua: 'uk' });

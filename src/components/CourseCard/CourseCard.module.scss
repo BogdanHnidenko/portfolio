@@ -1,0 +1,189 @@
+// Картка курсу на /courses: сітка «печатка | заголовок | кнопка сертифіката», тіло під заголовком,
+// оранжевий блок результату. Значення — з docs/design/courses-tab.md.
+@use '../../styles/breakpoints' as *;
+
+// Ширина самої картки (а не сторінки) вирішує, коли переходити на вузьку розкладку.
+// Без overflow: hidden, щоб не обрізати обвідку фокуса посилань.
+.course {
+  container: course / inline-size;
+}
+
+// Відступи картки задані на сітці: container query не може змінити стилі самого контейнера
+.grid {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'seal head cert'
+    '. body body';
+  column-gap: 20px;
+  row-gap: 20px;
+  align-items: start;
+  padding: 32px 36px;
+}
+
+// Печатка «перевірено» — синя, колір ролі «AI / перевірено»
+.seal {
+  grid-area: seal;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
+  color: var(--accent-text);
+}
+
+.head {
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 2px;
+
+  // Селектор з тегом перекриває зменшений кегль .h3 на телефоні: тут розмір залежить від ширини картки
+  h3 {
+    font-size: 26px;
+    overflow-wrap: anywhere;
+  }
+}
+
+// Подвійний селектор перекриває колір базового .lbl незалежно від порядку CSS
+.head .issuer {
+  color: var(--accent-text);
+}
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  row-gap: 6px;
+  margin: 0;
+  font: 500 12.5px/1.4 $font-mono;
+
+  div {
+    display: flex;
+    gap: 6px;
+  }
+
+  dt {
+    color: var(--faint);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text);
+  }
+}
+
+.cert {
+  grid-area: cert;
+}
+
+.body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.desc {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+.skills {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.result {
+  padding: 20px 24px 12px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in oklab, var(--accent2) 28%, transparent);
+  background:
+    linear-gradient(90deg, var(--accent2-soft), transparent 70%),
+    var(--surface);
+}
+
+.result .resultLbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent2-text);
+}
+
+.resultDot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  rotate: 45deg;
+  background: var(--accent2);
+}
+
+.resultText {
+  margin: 12px 0 4px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text);
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+// Відʼємний відступ вирівнює текст посилання з текстом блоку; довгий підпис переноситься, а не виходить за картку
+.result .resultLink {
+  height: auto;
+  min-height: 44px;
+  margin-left: -10px;
+}
+
+@container course (max-width: 620px) {
+  .grid {
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-areas:
+      'seal head'
+      'body body'
+      'cert cert';
+    column-gap: 14px;
+    row-gap: 16px;
+    padding: 22px 20px;
+  }
+
+  // Без кнопки сертифіката не лишаємо порожнього ряду з відступом унизу
+  .grid.noCert {
+    grid-template-areas:
+      'seal head'
+      'body body';
+  }
+
+  .seal {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .head h3 {
+    font-size: 22px;
+  }
+
+  .cert {
+    width: 100%;
+  }
+
+  .body {
+    gap: 16px;
+  }
+
+  .result {
+    padding: 16px 18px 8px;
+  }
+}

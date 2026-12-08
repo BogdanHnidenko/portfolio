@@ -12,9 +12,6 @@ import ui from '../styles/ui.module.scss';
 import { cx } from '../utils/cx';
 import s from './WorkPage.module.scss';
 
-/** Кількість кейсів SkyService POS (перші в словнику); решта — власні проєкти, як `prepare()` у макеті. */
-const SKY_CASES_COUNT = 3;
-
 /** Теги FieldQuote: стек застосунку і його ключова властивість (робота без мережі). */
 const OWN_APP_TAGS: readonly string[] = ['React Native', 'Expo', 'TypeScript', 'Offline-first'];
 
@@ -74,7 +71,7 @@ function Group({ anchor, children, ...head }: GroupProps) {
 
 /**
  * Сторінка Work: шапка «Selected work», групи SkyService POS (3 кейси), Mobile apps (картка FieldQuote
- * з посиланнями і скриншотами в телефонах, клієнтські застосунки під NDA) і My projects (AI Chat), банер з «Email me».
+ * з посиланнями і скриншотами в телефонах, клієнтські застосунки під NDA), банер з «Email me».
  */
 export function WorkPage() {
   // Тексти активної мови
@@ -82,10 +79,6 @@ export function WorkPage() {
   useDocumentTitle('work');
   // Підписи кроків кейсу активною мовою
   const labels: CaseStepLabels = { problem: t.lProblem, solution: t.lSolution, result: t.lResult };
-  // Кейси SkyService POS
-  const casesSky = t.cases.slice(0, SKY_CASES_COUNT);
-  // Власні проєкти (AI Chat)
-  const casesOwn = t.cases.slice(SKY_CASES_COUNT);
 
   return (
     <div className={ui.pg} data-testid="page-work">
@@ -103,9 +96,9 @@ export function WorkPage() {
       </section>
       <div className={ui.wrap}>
         <div className={s.groups}>
-          <Group anchor={WORK_ANCHORS.sky} title={t.g1} count={casesSky.length} meta={t.g1Meta}>
+          <Group anchor={WORK_ANCHORS.sky} title={t.g1} count={t.cases.length} meta={t.g1Meta}>
             <div className={s.work}>
-              {casesSky.map((item) => (
+              {t.cases.map((item) => (
                 <CaseCard key={item.title} item={item} labels={labels} className={ui.reveal} />
               ))}
             </div>
@@ -155,14 +148,6 @@ export function WorkPage() {
               </div>
               <PhonesStage />
             </article>
-          </Group>
-
-          <Group anchor={WORK_ANCHORS.own} title={t.g3} count={casesOwn.length}>
-            <div className={s.work}>
-              {casesOwn.map((item) => (
-                <CaseCard key={item.title} item={item} labels={labels} className={ui.reveal} />
-              ))}
-            </div>
           </Group>
         </div>
 

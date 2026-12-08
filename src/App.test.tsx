@@ -50,6 +50,7 @@ const PAGES = [
   { path: '/', testId: 'page-home' },
   { path: '/work', testId: 'page-work' },
   { path: '/about', testId: 'page-about' },
+  { path: '/courses', testId: 'page-courses' },
   { path: '/contact', testId: 'page-contact' },
 ] as const;
 
@@ -96,7 +97,7 @@ describe('App — маршрутизація', () => {
     for (const prefix of ['nav-link', 'mmenu-link']) {
       expect(screen.getByTestId(`${prefix}-home`)).toHaveAttribute('aria-current', 'page');
       expect(screen.getByTestId(`${prefix}-home`)).toHaveClass('on');
-      for (const id of ['work', 'about', 'contact']) {
+      for (const id of ['work', 'about', 'courses', 'contact']) {
         expect(screen.getByTestId(`${prefix}-${id}`)).not.toHaveAttribute('aria-current');
       }
     }
@@ -115,7 +116,7 @@ describe('App — маршрутизація', () => {
     renderAt('/work');
     // Пункти десктопного меню в порядку DOM
     const items = within(screen.getByTestId('nav-desktop')).getAllByRole('link');
-    expect(items.map((item) => item.textContent)).toEqual(['Home', 'Work', 'About', 'Contact']);
+    expect(items.map((item) => item.textContent)).toEqual(['Home', 'Work', 'About', 'Courses', 'Contact']);
     expect(screen.getByTestId('nav-link-home')).toHaveAttribute('href', '/');
     fireEvent.click(screen.getByTestId('nav-link-home'));
     expect(screen.getByTestId('page-home')).toBeInTheDocument();
@@ -124,20 +125,19 @@ describe('App — маршрутизація', () => {
 
   it('пункти меню, лого і внутрішні посилання — справжні <a href> на правильні адреси', () => {
     renderAt('/');
-    for (const [id, href] of [['home', '/'], ['work', '/work'], ['about', '/about'], ['contact', '/contact']]) {
+    for (const [id, href] of [['home', '/'], ['work', '/work'], ['about', '/about'], ['courses', '/courses'], ['contact', '/contact']]) {
       expect(screen.getByTestId(`nav-link-${id}`)).toHaveAttribute('href', href);
       expect(screen.getByTestId(`mmenu-link-${id}`)).toHaveAttribute('href', href);
     }
     expect(screen.getByTestId('logo-link')).toHaveAttribute('href', '/');
     expect(screen.getByTestId('skip-link')).toHaveAttribute('href', '#main');
     expect(screen.getByTestId('view-work')).toHaveAttribute('href', '/work');
-    // Плитки робіт по порядку: POS-термінал, FieldQuote, AI Chat — кожна на свою групу Work
+    // Плитки робіт по порядку: POS-термінал, FieldQuote — кожна на свою групу Work
     const workTiles = screen.getAllByTestId('home-work-tile');
-    expect(workTiles.map((tile) => tile.tagName)).toEqual(['A', 'A', 'A']);
+    expect(workTiles.map((tile) => tile.tagName)).toEqual(['A', 'A']);
     expect(workTiles.map((tile) => tile.getAttribute('href'))).toEqual([
       '/work#work-sky',
       '/work#work-apps',
-      '/work#work-own',
     ]);
     expect(screen.getByTestId('home-ai-tile')).toHaveAttribute('href', '/about#ai');
     expect(screen.getByTestId('home-stack-tile')).toHaveAttribute('href', '/about#stack');
@@ -204,13 +204,16 @@ describe('App — маршрутизація', () => {
 });
 
 describe('App — контент сторінок', () => {
-  it('Home: 3 показники, 3 плитки робіт, AI-тизер з 5 кроків, 8 тегів стеку, CTA і 4 рядки контактів', () => {
+  it('Home: 3 показники, 2 плитки робіт, плитка агентів, 8 тегів стеку, CTA і 4 рядки контактів', () => {
     renderAt('/');
     expect(screen.getAllByTestId('home-stat')).toHaveLength(3);
-    expect(screen.getAllByTestId('home-work-tile')).toHaveLength(3);
+    expect(screen.getAllByTestId('home-work-tile')).toHaveLength(2);
     expect(screen.getAllByTestId('home-work-tile')[1]).toHaveTextContent('FieldQuote');
     expect(screen.getAllByTestId('home-work-tile')[1]).toHaveTextContent('On App Store & Google Play');
-    expect(screen.getByTestId('home-ai-tile').querySelectorAll('span[class~="mf"]')).toHaveLength(5);
+    // Плитка агентів стоїть у ряду робіт одразу після FieldQuote і сама не містить вкладених посилань
+    expect(screen.getAllByTestId('home-work-tile')[1]?.nextElementSibling).toBe(screen.getByTestId('home-ai-tile'));
+    expect(screen.getAllByTestId('home-ai-tile')).toHaveLength(1);
+    expect(screen.getByTestId('home-ai-tile').querySelectorAll('a, button')).toHaveLength(0);
     expect(screen.getByTestId('home-stack-tile').querySelectorAll('span[class~="tag"]')).toHaveLength(8);
     expect(screen.getByTestId('home-cta')).toBeInTheDocument();
     expect(within(screen.getByTestId('home-links')).getAllByRole('link')).toHaveLength(4);
@@ -220,17 +223,16 @@ describe('App — контент сторінок', () => {
     expect(within(screen.getByTestId('home-photo')).getByTestId('photo-placeholder')).toBeInTheDocument();
   });
 
-  it('Work: 3 групи з лічильниками 3 / 2 / 1, 4 кейси, картка застосунків і банер', () => {
+  it('Work: 2 групи з лічильниками 3 / 2, 3 кейси, картка застосунків і банер', () => {
     renderAt('/work');
-    expect(screen.getAllByTestId('work-group')).toHaveLength(3);
-    expect(screen.getAllByTestId('work-group').map((el) => el.id)).toEqual(['work-sky', 'work-apps', 'work-own']);
+    expect(screen.getAllByTestId('work-group')).toHaveLength(2);
+    expect(screen.getAllByTestId('work-group').map((el) => el.id)).toEqual(['work-sky', 'work-apps']);
     expect(screen.getAllByTestId('work-group-title').map((el) => el.textContent)).toEqual([
       'SkyService POS',
       'Mobile apps',
-      'My projects',
     ]);
-    expect(screen.getAllByTestId('work-group-count').map((el) => el.textContent)).toEqual(['3', '2', '1']);
-    expect(screen.getAllByTestId('case-card')).toHaveLength(4);
+    expect(screen.getAllByTestId('work-group-count').map((el) => el.textContent)).toEqual(['3', '2']);
+    expect(screen.getAllByTestId('case-card')).toHaveLength(3);
     expect(screen.getByTestId('apps-card')).toBeInTheDocument();
     expect(screen.getByTestId('app-title')).toHaveTextContent('FieldQuote');
     expect(screen.getByTestId('app-live-badge')).toHaveTextContent('On App Store & Google Play');
@@ -265,6 +267,40 @@ describe('App — контент сторінок', () => {
     expect(within(screen.getByTestId('about-avatar')).getByTestId('photo-placeholder')).toBeInTheDocument();
   });
 
+  it.each([
+    { lang: 'en', label: 'Built by me', title: 'My own team of AI agents', repo: 'Agent team repository on GitHub' },
+    { lang: 'ua', label: 'Моя розробка', title: 'Моя команда AI-агентів', repo: 'Репозиторій команди агентів на GitHub' },
+  ] as const)('плитка агентів веде на блок агентів з репозиторієм (мова $lang)', (copy) => {
+    act(() => {
+      useSettings.setState({ lang: copy.lang });
+    });
+    renderAt('/');
+    expect(screen.getByTestId('home-ai-tile')).toHaveTextContent(copy.label);
+    expect(screen.getByTestId('home-ai-tile')).toHaveTextContent(copy.title);
+
+    fireEvent.click(screen.getByTestId('home-ai-tile'));
+    // Посилання на репозиторій команди агентів у секції #ai
+    const link = within(screen.getByTestId('section-ai')).getByTestId('ai-repo-link');
+    expect(link).toHaveTextContent(copy.repo);
+    expect(link).toHaveAttribute('href', 'https://github.com/BogdanHnidenko/claude-team-kit');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.getByTestId('ai-tools')).toContainElement(link);
+  });
+
+  it.each(['en', 'ua'] as const)('на Home, About і Work немає згадок курсів і сертифікатів (мова %s)', (lang) => {
+    act(() => {
+      useSettings.setState({ lang });
+    });
+    for (const path of ['/', '/about', '/work']) {
+      // Рендер однієї сторінки; після перевірки прибирається, щоб не дублювати елементи
+      const { unmount } = renderAt(path);
+      // Текст лише вмісту сторінки: пункт меню «Courses» живе в хедері
+      expect(screen.getByTestId('main').textContent).not.toMatch(/course|certificat|курс|сертифікат|academy/i);
+      unmount();
+    }
+  });
+
   it('Contact: email і 4 картки', () => {
     renderAt('/contact');
     expect(screen.getByTestId('contact-title')).toHaveTextContent('Open to full-time, contract and freelance remote work.');
@@ -272,6 +308,93 @@ describe('App — контент сторінок', () => {
     for (const id of ['contact-linkedin', 'contact-github', 'contact-telegram', 'cv-contact']) {
       expect(screen.getByTestId(id)).toBeInTheDocument();
     }
+  });
+});
+
+describe('App — курси', () => {
+  it.each([
+    {
+      lang: 'en',
+      title: 'Courses — Bohdan Hnidenko',
+      heading: 'Courses & certificates',
+      issued: ['Issued December 8, 2026', 'Issued December 7, 2026'],
+      validUntil: 'Valid until June 7, 2027',
+      certificate: 'View certificate',
+      aria: 'View certificate: AI Foundations (opens in a new tab)',
+      skills: ['AI and LLM fundamentals', 'Prompt writing', 'Context setting', 'Output evaluation', 'Responsible AI use'],
+      result: 'What I built with it',
+      resultLink: 'See the agent team',
+    },
+    {
+      lang: 'ua',
+      title: 'Курси — Богдан Гніденко',
+      heading: 'Курси та сертифікати',
+      issued: ['Видано8 грудня 2026 р.', 'Видано7 грудня 2026 р.'],
+      validUntil: 'Діє до7 червня 2027 р.',
+      certificate: 'Переглянути сертифікат',
+      aria: 'Переглянути сертифікат: AI Foundations (відкриється в новій вкладці)',
+      skills: ['Основи AI та LLM', 'Написання промптів', 'Задання контексту', 'Оцінка відповідей', 'Відповідальне використання AI'],
+      result: 'Що я зробив завдяки курсу',
+      resultLink: 'Переглянути команду агентів',
+    },
+  ] as const)('сторінка показує обидва курси, новіший першим (мова $lang)', (copy) => {
+    act(() => {
+      useSettings.setState({ lang: copy.lang });
+    });
+    renderAt('/courses');
+    expect(document.title).toBe(copy.title);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(copy.heading);
+    // Картки курсів у порядку DOM
+    const cards = within(screen.getByTestId('page-courses')).getAllByRole('article');
+    expect(cards.map((card) => card.getAttribute('data-testid'))).toEqual([
+      'course-claude-code-in-action',
+      'course-openai-ai-foundations',
+    ]);
+    // Картки обох курсів
+    const [claude, openai] = cards as [HTMLElement, HTMLElement];
+    expect(within(claude).getByRole('heading', { level: 3 })).toHaveTextContent('Claude Code in action');
+    expect(claude).toHaveTextContent('Claude Academy · Anthropic');
+    expect(openai).toHaveTextContent('OpenAI Academy');
+    // Між підписом і значенням дати відступ задає CSS (gap), тому порівнюємо без пробілів
+    const compact = (element: HTMLElement) => (element.querySelector('dl')?.textContent ?? '').replace(/\s/g, '');
+    expect(compact(claude)).toBe(copy.issued[0].replace(/\s/g, ''));
+    expect(compact(openai)).toBe((copy.issued[1] + copy.validUntil).replace(/\s/g, ''));
+
+    for (const [id, href] of [
+      ['claude-code-in-action', 'https://academy.claude.com/verify/bbaa5bd422356f9752d446b5a9f035d7'],
+      ['openai-ai-foundations', 'https://oaiacademy.credential.net/aff5342e-0a6e-4852-b60b-defff527917d#acc.GNIsnZQF'],
+    ]) {
+      // Кнопка сертифіката курсу
+      const certificate = screen.getByTestId(`course-${id}-certificate`);
+      expect(certificate).toHaveTextContent(copy.certificate);
+      expect(certificate).toHaveAttribute('href', href);
+      expect(certificate).toHaveAttribute('target', '_blank');
+      expect(certificate).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+    expect(screen.getByTestId('course-openai-ai-foundations-certificate')).toHaveAttribute('aria-label', copy.aria);
+    for (const skill of copy.skills) expect(within(openai).getByText(skill)).toBeInTheDocument();
+    expect(screen.queryByTestId('course-openai-ai-foundations-result')).not.toBeInTheDocument();
+    expect(screen.getByTestId('course-claude-code-in-action-result')).toHaveTextContent(copy.result);
+    expect(screen.getByTestId('course-claude-code-in-action-result-link')).toHaveTextContent(copy.resultLink);
+  });
+
+  it('посилання результату відкриває /about у тій самій вкладці й прокручує до блоку агентів', () => {
+    // Відстань блоку агентів від верху вікна, px
+    const AI_TOP = 640;
+    // jsdom не рахує розкладку, тому задаємо позицію лише блоку #ai
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return { top: this.id === 'ai' ? AI_TOP : 0 } as DOMRect;
+    });
+    renderAt('/courses');
+    // Посилання з блоку результату
+    const link = screen.getByTestId('course-claude-code-in-action-result-link');
+    expect(link).toHaveAttribute('href', '/about#ai');
+    expect(link).not.toHaveAttribute('target');
+
+    fireEvent.click(link);
+
+    expect(screen.getByTestId('page-about')).toBeInTheDocument();
+    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: AI_TOP, left: 0, behavior: 'instant' });
   });
 });
 
@@ -335,10 +458,9 @@ describe('App — посилання', () => {
     expect(screen.getByTestId('contact-telegram')).toHaveAttribute('href', 'https://t.me/Bohdan_Hnidenko');
   });
 
-  it('серед посилань кейсів лише GitHub у AI Chat', () => {
+  it('кейси без реальних адрес не показують жодного посилання', () => {
     renderAt('/work');
-    expect(screen.getAllByTestId('case-link').map((el) => el.textContent)).toEqual(['GitHub']);
-    expect(screen.getByTestId('case-link')).toHaveAttribute('href', 'https://github.com/BogdanHnidenko');
+    expect(screen.queryByTestId('case-link')).not.toBeInTheDocument();
   });
 });
 

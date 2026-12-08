@@ -3,6 +3,8 @@ import type { Dictionary } from './types';
 
 /**
  * Англійські тексти сайту, дослівно з `COPY.en` макета (docs/design/portfolio.dc.html).
+ * Тексти плитки агентів (`teaser*`) — з docs/design/remove-ai-chat.md, сторінки курсів (`course*`, `aiRepo`) —
+ * з docs/design/courses-tab.md і docs/specs/courses-tab.md.
  * Перенесено лише ключі, які використовує розмітка; додано заголовки вкладок (`titles`), пункт меню `navHome`
  * і службові підписи доступності (`navPrimaryLabel`, `langLabel`, `menuOpen`, `menuClose`).
  * Порожній `href` у посиланнях кейсу — заглушка (`#top` у макеті): таке посилання не показується.
@@ -12,11 +14,13 @@ export const en = {
     home: 'Bohdan Hnidenko — Full-Stack Developer',
     work: 'Work — Bohdan Hnidenko',
     about: 'About — Bohdan Hnidenko',
+    courses: 'Courses — Bohdan Hnidenko',
     contact: 'Contact — Bohdan Hnidenko',
   },
   navHome: 'Home',
   navWork: 'Work',
   navAbout: 'About',
+  navCourses: 'Courses',
   navContact: 'Contact',
   homeLabel: 'Bohdan Hnidenko — home',
   navPrimaryLabel: 'Primary',
@@ -52,17 +56,11 @@ export const en = {
       text: 'Offline-first quotes, invoices and client signatures for contractors.',
       metric: 'On App Store & Google Play',
     },
-    {
-      lbl: 'My projects',
-      title: 'AI Chat',
-      text: 'Chat with AI and authentication, built full-stack.',
-      metric: 'Vue 3 · Node.js · PostgreSQL',
-    },
   ],
   stackKey: ['React Native', 'Expo', 'TypeScript', 'Vue.js 3', 'Node.js', 'PostgreSQL', 'WebSockets', 'Claude Code'],
-  teaserLbl: 'How I build',
-  teaserTitle: 'With my own team of AI agents',
-  miniFlow: ['PM / Orchestrator', 'Backend · Frontend · Mobile', 'Security pre-tester', 'QA agent', 'Verified'],
+  teaserLbl: 'Built by me',
+  teaserTitle: 'My own team of AI agents',
+  teaserText: 'Orchestrator, builders, security pre-tester and QA: one job each, every change verified.',
   cHeadA: 'Open to full-time, contract and freelance',
   cHeadB: 'remote work.',
   cSub: 'I reply within a day.',
@@ -74,7 +72,6 @@ export const en = {
   g1: 'SkyService POS',
   g1Meta: 'May 2023 – Jun 2026',
   g2: 'Mobile apps',
-  g3: 'My projects',
   appsOwn: 'Own projects',
   appsClient: 'Client products',
   appLive: 'On App Store & Google Play',
@@ -123,19 +120,6 @@ export const en = {
       r: 'One REST backend with third-party POS API integrations.',
       tags: ['Node.js', 'Express', 'PostgreSQL', 'REST'],
       links: [{ label: 'Case study', href: '' }],
-    },
-    {
-      title: 'AI Chat',
-      metric: 'Chat + auth',
-      p: 'Own project: an AI product built end to end.',
-      s: 'Chat with AI and authentication on a Vue 3 + Node.js + PostgreSQL stack.',
-      r: 'A working full-stack app — live demo and source on GitHub.',
-      tags: ['Vue 3', 'TypeScript', 'Node.js', 'PostgreSQL'],
-      links: [
-        { label: 'Live demo', href: '' },
-        { label: 'GitHub', href: 'https://github.com/BogdanHnidenko' },
-        { label: 'Case study', href: '' },
-      ],
     },
   ],
   aboutTitleA: 'About',
@@ -195,6 +179,30 @@ export const en = {
     { k: 'Speed', t: 'App MVP in ~1' + NB + 'week instead of 1–2' + NB + 'months.' },
   ],
   tools: 'Tools',
+  aiRepo: 'Agent team repository on GitHub',
+  coursesTitleA: 'Courses &',
+  coursesTitleB: 'certificates',
+  coursesLead: 'What I study, with certificates you can verify, and what each course changed in my work.',
+  courseIssued: 'Issued',
+  courseValidUntil: 'Valid until',
+  courseSkills: 'Skills',
+  courseResult: 'What I built with it',
+  courseCertificate: 'View certificate',
+  courseCertificateAria: 'View certificate: {title} (opens in a new tab)',
+  courses: {
+    'claude-code-in-action': {
+      description: 'A course on working with Claude Code in real projects.',
+      result: {
+        text: 'Improved my agent team: hooks and dedicated rules instead of a single CLAUDE.md. Agents spend fewer tokens and work better.',
+        linkLabel: 'See the agent team',
+      },
+    },
+    'openai-ai-foundations': {
+      description:
+        'Basics of AI, large language models and ChatGPT: clear instructions, useful context, reviewing outputs and responsible use.',
+      skills: ['AI and LLM fundamentals', 'Prompt writing', 'Context setting', 'Output evaluation', 'Responsible AI use'],
+    },
+  },
   stackTitle: 'Stack',
   stack: [
     { name: 'Mobile', items: ['React Native', 'Expo', 'TypeScript'] },

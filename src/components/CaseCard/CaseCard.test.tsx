@@ -35,8 +35,16 @@ describe('CaseCard', () => {
     expect(container.querySelectorAll('a')).toHaveLength(0);
   });
 
-  it('у кейсі AI Chat показує лише GitHub і відкриває його в новій вкладці', () => {
-    render(<CaseCard item={dictionaries.en.cases[3]} labels={LABELS} />);
+  it('показує лише непорожнє зовнішнє посилання і відкриває його в новій вкладці', () => {
+    render(
+      <CaseCard
+        item={makeCase([
+          { label: 'Live demo', href: '' },
+          { label: 'GitHub', href: 'https://github.com/BogdanHnidenko' },
+        ])}
+        labels={LABELS}
+      />,
+    );
     // Усі видимі посилання кейсу
     const links = screen.getAllByTestId('case-link');
     expect(links).toHaveLength(1);

@@ -1,4 +1,4 @@
-// Сторінка About: шапка з анкетою й фото, таймлайн досвіду, картки AI-процесу, рядки стеку.
+// Сторінка About: шапка з анкетою й фото, таймлайн досвіду, картки AI-процесу, рядок інструментів з репозиторієм, рядки стеку.
 @use '../styles/breakpoints' as *;
 
 .aboutHead {
@@ -151,6 +151,11 @@
   margin-top: 24px;
 }
 
+// Кнопка репозиторію агентів притиснута до правого краю рядка інструментів
+.repo {
+  margin-left: auto;
+}
+
 .stack {
   margin-top: 40px;
   border-top: 1px solid var(--line);
@@ -194,6 +199,18 @@
 }
 
 @include phone {
+  // Кнопка репозиторію окремим рядком на всю ширину; довгий UA-підпис переноситься, щоб не було скролу на 360 px.
+  // Селектор з тегом перекриває висоту й nowrap базової кнопки
+  .tools a.repo {
+    margin-left: 0;
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    padding-block: 8px;
+    white-space: normal;
+    text-align: center;
+  }
+
   .chiprow {
     gap: 14px;
   }

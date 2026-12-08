@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>remove-ai-chat: mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+/* Токени — копія src/styles/_tokens.scss (світла тема за замовчуванням, темна за prefers-color-scheme або ?theme=dark) */
+:root{--bg:#f6f6f4;--bg2:#eeeeeb;--surface:#fff;--surface2:#f4f4f2;--line:rgba(14,15,20,.08);--line2:rgba(14,15,20,.15);--text:#111318;--muted:#4d515c;--faint:#61656f;--accent:#1c5fe0;--accent-text:#1a4fc0;--accent-soft:rgba(28,95,224,.08);--accent2:#f2683a;--accent2-text:#c2410c;--accent2-hi:#ea7a4a;--accent2-soft:rgba(242,104,58,.09);--on-accent2:#1a0a05;--ok:#178a57;--shadow:0 1px 2px rgba(10,20,48,.04),0 18px 36px -26px rgba(10,20,48,.22)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#08090d;--bg2:#0d0f15;--surface:#121419;--surface2:#191c23;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);--text:#f1f2f5;--muted:#a6aab4;--faint:#8c909b;--accent:#2f7bff;--accent-text:#86b4ff;--accent-soft:rgba(47,123,255,.13);--accent2:#ff7a45;--accent2-text:#ff9466;--accent2-hi:#ffb892;--accent2-soft:rgba(255,122,69,.12);--ok:#5bd69b;--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 24px 48px -28px rgba(0,0,0,.8)}}
+:root[data-theme=dark]{--bg:#08090d;--bg2:#0d0f15;--surface:#121419;--surface2:#191c23;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);--text:#f1f2f5;--muted:#a6aab4;--faint:#8c909b;--accent:#2f7bff;--accent-text:#86b4ff;--accent-soft:rgba(47,123,255,.13);--accent2:#ff7a45;--accent2-text:#ff9466;--accent2-hi:#ffb892;--accent2-soft:rgba(255,122,69,.12);--ok:#5bd69b;--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 24px 48px -28px rgba(0,0,0,.8)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Geist,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+.note{font:500 12px/1.4 'Geist Mono',monospace;color:var(--faint);padding:24px 0 12px;letter-spacing:.06em;text-transform:uppercase}
+.lbl{font:500 11.5px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.metric{display:inline-flex;align-self:flex-start;align-items:center;min-height:30px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);font:500 13px/1.2 'Geist Mono',monospace}
+.tag{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);font:500 12px/1 'Geist Mono',monospace;color:var(--muted);white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:500;text-decoration:none;border:1px solid var(--line2);color:var(--text);background:var(--surface);white-space:nowrap}
+.btn.sm{height:44px;padding:0 16px;font-size:14px;border-radius:10px}
+.btn:hover{background:var(--surface2)}
+.btn svg{color:var(--faint)}
+.btn:focus-visible,a.tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- Головна: bento ---------- */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.tile{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:28px;background:var(--surface);padding:28px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow);transition:border-color .25s,transform .35s cubic-bezier(.2,.7,.2,1)}
+a.tile{text-decoration:none;color:var(--text)}
+a.tile:hover{border-color:var(--line2);transform:translateY(-3px)}
+.tIntro{grid-column:span 7;padding:44px;min-height:420px;justify-content:center}
+.tIntro h1{font-size:56px;line-height:.98;letter-spacing:-.052em;font-weight:600;margin:0}
+.tIntro p{font-size:17px;line-height:1.6;color:var(--muted);margin:0;max-width:52ch}
+.tPhoto{grid-column:span 5;padding:0;min-height:420px;background:linear-gradient(160deg,#c9cacb,#8f9092)}
+.tW{grid-column:span 4;min-height:250px}
+.tW>:last-child{margin-top:auto}
+.tTop{display:flex;align-items:center;justify-content:space-between}
+.arrC{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);color:var(--faint);transition:background .25s,color .25s,rotate .35s}
+a.tile:hover .arrC{background:var(--accent2);border-color:transparent;color:var(--on-accent2);rotate:45deg}
+.tH{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:600;letter-spacing:-.025em}
+.tP{margin:0;font-size:15.5px;line-height:1.55;color:var(--muted);text-wrap:pretty}
+
+/* НОВЕ: плитка агентів у ряду робіт — синій «AI»-акцент (той самий, що в AiFlow на About) */
+.tAi{border-color:color-mix(in oklab,var(--accent) 28%,transparent);background:radial-gradient(130% 100% at 100% 0%,var(--accent-soft),transparent 62%),var(--surface)}
+a.tAi:hover{border-color:color-mix(in oklab,var(--accent) 50%,transparent)}
+.own{display:inline-flex;align-items:center;gap:8px;color:var(--accent-text)}
+.own i{width:7px;height:7px;border-radius:2px;rotate:45deg;background:var(--accent)}
+/* Згадка курсу внизу плитки (home-ai-course) */
+.course{margin-top:auto;display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
+.ck{flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 35%,transparent);color:var(--accent-text)}
+.cT{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cN{font-size:14px;line-height:1.3;font-weight:500;color:var(--text)}
+.cM{font:500 12px/1.3 'Geist Mono',monospace;color:var(--faint)}
+
+/* Стек: на десктопі смуга на всю ширину (НОВЕ розташування) */
+.tStack{grid-column:span 12;flex-direction:row;align-items:center;gap:24px;padding:22px 28px}
+.tStack .tTop{display:contents}
+.tStack .lbl{flex:0 0 auto;min-width:72px}
+.tStack .tags{flex:1 1 auto;order:1}
+.tStack .arrC{order:2;flex:0 0 auto}
+.tCta{grid-column:span 8;padding:40px;border:0;color:var(--on-accent2);background:radial-gradient(90% 120% at 100% 100%,rgba(255,255,255,.28),transparent 60%),linear-gradient(120deg,var(--accent2),var(--accent2-hi));justify-content:center}
+.tCta h2{margin:0;font-size:36px;line-height:1.08;font-weight:600;letter-spacing:-.04em;max-width:20ch}
+.tLinks{grid-column:span 4;gap:8px}
+.lrow{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--line);font-size:16px;font-weight:500}
+.lrow:last-child{border-bottom:0}
+
+/* ---------- About #ai: картки й курс ---------- */
+.aiCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--shadow)}
+.aiCard{padding:24px;display:flex;flex-direction:column;gap:16px}
+.aiCard p{margin:0;font-size:16.5px;line-height:1.5;letter-spacing:-.01em}
+/* НОВЕ: блок курсу (ai-course) */
+.aiCourse{margin-top:16px;padding:28px;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:24px;align-items:center;border-color:color-mix(in oklab,var(--accent) 28%,transparent);background:radial-gradient(90% 140% at 100% 0%,var(--accent-soft),transparent 60%),var(--surface)}
+.seal{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 35%,transparent);color:var(--accent-text)}
+.seal svg{width:24px;height:24px}
+.acBody{display:flex;flex-direction:column;gap:8px;min-width:0}
+.acTitle{margin:0;font-size:20px;line-height:1.18;letter-spacing:-.032em;font-weight:600}
+.acMeta{font:500 12.5px/1.4 'Geist Mono',monospace;color:var(--faint)}
+.acText{margin:4px 0 0;font-size:16px;line-height:1.6;color:var(--muted);max-width:62ch;text-wrap:pretty}
+.tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:24px}
+
+/* Планшет ≤1100: Stack і Contact по 6, CTA під ними на всю ширину */
+@media (max-width:1100px){
+  .tCta{grid-column:span 12;order:1}
+  .tStack,.tLinks{grid-column:span 6}
+  .tStack{flex-direction:column;align-items:stretch;gap:14px;padding:28px}
+  .tStack .tTop{display:flex}
+  .tStack .tags{flex:0 0 auto;margin-top:auto}
+}
+/* Вузький ≤900: менші відступи й кегль, курс-картки в одну колонку */
+@media (max-width:900px){
+  .tW,.tStack,.tLinks{padding:22px}
+  .tW{min-height:0}
+  .tH{font-size:19px}
+  .tP{font-size:14.5px}
+  .aiCards{grid-template-columns:1fr}
+}
+/* Телефон ≤720: усе на всю ширину */
+@media (max-width:720px){
+  .wrap{padding:0 20px}
+  .bento{gap:12px}
+  .tIntro,.tPhoto,.tW,.tStack,.tLinks{grid-column:span 12}
+  .tile{border-radius:22px}
+  .tIntro{padding:26px 22px;min-height:0}
+  .tIntro h1{font-size:42px}
+  .tPhoto{min-height:0;aspect-ratio:4/5}
+  .tH{font-size:22px}
+  .tP{font-size:15.5px}
+  .tCta{padding:28px 22px}
+  .tCta h2{font-size:28px}
+  .aiCourse{grid-template-columns:48px minmax(0,1fr);gap:16px;padding:22px;align-items:start}
+  .seal{width:48px;height:48px;border-radius:14px}
+  .aiCourse .btn{grid-column:1 / -1;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="note">Home / — bento (EN)</div>
+  <div class="bento">
+    <section class="tile tIntro"><h1>Bohdan Hnidenko</h1><p>4 years shipping production products — from a cloud POS used by 1,000+ venues to my own mobile apps.</p></section>
+    <div class="tile tPhoto" aria-label="photo"></div>
+
+    <a class="tile tW" href="#" data-testid="home-work-tile">
+      <div class="tTop"><span class="lbl">SkyService POS</span><span class="arrC"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div>
+      <h2 class="tH">POS terminal</h2>
+      <p class="tP">Catalog render for 1,000+ items on low-end POS devices.</p>
+      <span class="metric">10–20 s → &lt;1 s</span>
+    </a>
+    <a class="tile tW" href="#" data-testid="home-work-tile">
+      <div class="tTop"><span class="lbl">Own projects</span><span class="arrC"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div>
+      <h2 class="tH">FieldQuote</h2>
+      <p class="tP">Offline-first quotes, invoices and client signatures for contractors.</p>
+      <span class="metric">On App Store &amp; Google Play</span>
+    </a>
+    <a class="tile tW tAi" href="#" data-testid="home-ai-tile">
+      <div class="tTop"><span class="lbl own"><i></i><span data-i18n="own">Built by me</span></span><span class="arrC"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div>
+      <h2 class="tH" data-i18n="aiTitle">My own team of AI agents</h2>
+      <p class="tP" data-i18n="aiText">Orchestrator, builders, security pre-tester and QA: one job each, every change verified.</p>
+      <div class="course" data-testid="home-ai-course">
+        <span class="ck"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></span>
+        <span class="cT"><span class="cN">Claude Code in action</span><span class="cM" data-i18n="courseMeta">Anthropic course · completed</span></span>
+      </div>
+    </a>
+
+    <a class="tile tStack" href="#" data-testid="home-stack-tile">
+      <div class="tTop"><span class="lbl" data-i18n="stack">Stack</span><span class="arrC"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div>
+      <div class="tags"><span class="tag">React Native</span><span class="tag">Expo</span><span class="tag">TypeScript</span><span class="tag">Vue.js 3</span><span class="tag">Node.js</span><span class="tag">PostgreSQL</span><span class="tag">WebSockets</span><span class="tag">Claude Code</span></div>
+    </a>
+    <div class="tile tCta"><h2>Open to full-time, contract and freelance remote work.</h2></div>
+    <div class="tile tLinks"><span class="lbl">Contact</span><div><div class="lrow">LinkedIn</div><div class="lrow">GitHub</div><div class="lrow">Telegram</div><div class="lrow">All contacts</div></div></div>
+  </div>
+
+  <div class="note">About /about#ai — after ai cards</div>
+  <div class="aiCards">
+    <article class="card aiCard"><span class="lbl">Security</span><p>Caught a missing OAuth state / CSRF check in Google sign-in before release.</p></article>
+    <article class="card aiCard"><span class="lbl">Automation</span><p>Routine agent checks my email, monitors project status and alerts me when something goes down.</p></article>
+    <article class="card aiCard"><span class="lbl">Speed</span><p>App MVP in ~1 week instead of 1–2 months.</p></article>
+  </div>
+  <article class="card aiCourse" data-testid="ai-course">
+    <span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></span>
+    <div class="acBody">
+      <span class="lbl" data-i18n="courseLbl">Course</span>
+      <h3 class="acTitle">Claude Code in action</h3>
+      <span class="acMeta" data-i18n="issuer">Claude Academy by Anthropic · Issued Dec 8, 2026</span>
+      <p class="acText" data-i18n="courseText">It helped me tune my agents even better: they spend fewer tokens and the work is more precise.</p>
+    </div>
+    <a class="btn sm" href="https://academy.claude.com/verify/bbaa5bd422356f9752d446b5a9f035d7" target="_blank" rel="noopener noreferrer" data-testid="ai-course-link"><span data-i18n="verify">Verify on Claude Academy</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+  </article>
+  <div class="tools"><span class="lbl">Tools</span><div class="tags"><span class="tag">Claude Code</span><span class="tag">Gemini</span><span class="tag">ChatGPT</span></div></div>
+  <div style="height:64px"></div>
+</div>
+<script>
+// Перемикачі для перевірки: ?lang=ua і ?theme=dark|light
+const q = new URLSearchParams(location.search || '?lang=ua&theme=dark');
+if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme');
+const UA = {own:'Моя розробка',aiTitle:'Моя команда AI-агентів',aiText:'Оркестратор, розробники, security пре-тестер і QA: у кожного одна роль, кожна зміна перевірена.',courseMeta:'Курс Anthropic · пройдено',stack:'Стек',courseLbl:'Курс',issuer:'Claude Academy від Anthropic · Видано 8 грудня 2026',courseText:'Курс допоміг мені ще краще налаштувати агентів: вони витрачають менше токенів, а робота стала чіткішою.',verify:'Перевірити на Claude Academy'};
+if (q.get('lang') === 'ua') document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = UA[el.dataset.i18n] ?? el.textContent; });
+</script>
+</body>
+</html>

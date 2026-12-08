@@ -1,8 +1,10 @@
+import type { CourseId } from '../data/courses';
+
 /** Підтримувані мови інтерфейсу (код `ua` — внутрішній; у `<html lang>` він стає `uk`). */
 export type Lang = 'en' | 'ua';
 
 /** Сторінки сайту; кожна має власну адресу (див. src/data/routes.ts). */
-export type PageId = 'home' | 'work' | 'about' | 'contact';
+export type PageId = 'home' | 'work' | 'about' | 'courses' | 'contact';
 
 /** Показник у плитці-інтро на Home: значення і підпис. */
 export interface StatItem {
@@ -62,6 +64,14 @@ export interface StackGroup {
   items: string[];
 }
 
+/** Перекладні тексти одного курсу; необовʼязкові частини, яких немає, не показуються. */
+export interface CourseText {
+  description: string;
+  skills?: string[];
+  /** Що зроблено й покращено завдяки курсу; `linkLabel` потрібен, лише коли в даних курсу є посилання */
+  result?: { text: string; linkLabel?: string };
+}
+
 /** Підписи (alt) скриншотів FieldQuote у трьох телефонах сцени на Work. */
 export interface AppScreenAlts {
   left: string;
@@ -78,6 +88,7 @@ export interface Dictionary {
   navHome: string;
   navWork: string;
   navAbout: string;
+  navCourses: string;
   navContact: string;
   homeLabel: string;
   navPrimaryLabel: string;
@@ -95,11 +106,11 @@ export interface Dictionary {
   viewWork: string;
   photoAlt: string;
   istats: [StatItem, StatItem, StatItem];
-  workTiles: [WorkTileItem, WorkTileItem, WorkTileItem];
+  workTiles: [WorkTileItem, WorkTileItem];
   stackKey: string[];
   teaserLbl: string;
   teaserTitle: string;
-  miniFlow: string[];
+  teaserText: string;
   cHeadA: string;
   cHeadB: string;
   cSub: string;
@@ -111,7 +122,6 @@ export interface Dictionary {
   g1: string;
   g1Meta: string;
   g2: string;
-  g3: string;
   appsOwn: string;
   appsClient: string;
   appLive: string;
@@ -125,7 +135,7 @@ export interface Dictionary {
   lProblem: string;
   lSolution: string;
   lResult: string;
-  cases: [CaseItem, CaseItem, CaseItem, CaseItem];
+  cases: [CaseItem, CaseItem, CaseItem];
   aboutTitleA: string;
   aboutTitleB: string;
   prof: ProfileRow[];
@@ -150,6 +160,18 @@ export interface Dictionary {
   rail: string;
   aiCards: AiCardItem[];
   tools: string;
+  aiRepo: string;
+  coursesTitleA: string;
+  coursesTitleB: string;
+  coursesLead: string;
+  courseIssued: string;
+  courseValidUntil: string;
+  courseSkills: string;
+  courseResult: string;
+  courseCertificate: string;
+  /** `{title}` замінюється на назву курсу, щоб кнопки сертифікатів відрізнялися для скрінрідера */
+  courseCertificateAria: string;
+  courses: Record<CourseId, CourseText>;
   stackTitle: string;
   stack: StackGroup[];
   cvPdf: string;

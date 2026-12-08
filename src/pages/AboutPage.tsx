@@ -1,12 +1,14 @@
 import { AiFlow } from '../components/AiFlow/AiFlow';
 import { CtaBand } from '../components/CtaBand/CtaBand';
+import { ArrowUpRightIcon } from '../components/icons/Icons';
 import { Photo } from '../components/Photo/Photo';
-import { CV_FILENAME, CV_HREF } from '../data/contacts';
+import { AGENTS_REPO_HREF, CV_FILENAME, CV_HREF } from '../data/contacts';
 import { ABOUT_ANCHORS } from '../data/routes';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import ui from '../styles/ui.module.scss';
 import { cx } from '../utils/cx';
+import { externalLinkProps } from '../utils/links';
 import s from './AboutPage.module.scss';
 
 /** AI-інструменти під картками AI-процесу, як у макеті. */
@@ -36,7 +38,7 @@ function SectionEyebrow({ index, title }: SectionEyebrowProps) {
 
 /**
  * Сторінка About: шапка з анкетою й фото (на вузьких екранах — круглий аватар), досвід,
- * AI-процес (схема, картки, інструменти), стек і банер із кнопкою CV.
+ * AI-процес (схема, картки, інструменти й репозиторій команди агентів), стек і банер із кнопкою CV.
  */
 export function AboutPage() {
   // Тексти активної мови
@@ -126,6 +128,15 @@ export function AboutPage() {
                 </span>
               ))}
             </div>
+            <a
+              className={cx(ui.btn, ui.sm, s.repo)}
+              href={AGENTS_REPO_HREF}
+              {...externalLinkProps(AGENTS_REPO_HREF)}
+              data-testid="ai-repo-link"
+            >
+              {t.aiRepo}
+              <ArrowUpRightIcon />
+            </a>
           </div>
         </div>
       </section>

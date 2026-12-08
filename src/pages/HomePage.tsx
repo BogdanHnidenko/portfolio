@@ -18,13 +18,12 @@ const EXTERNAL_ROWS: readonly { id: string; label: string; href: string }[] = [
 ];
 
 /**
- * Адреси плиток робіт за їх порядком у `workTiles`: POS-термінал → SkyService POS, FieldQuote → Mobile apps,
- * AI Chat → My projects. Кортеж тієї ж довжини, що й `workTiles`, тож TypeScript не дасть їм розійтися.
+ * Адреси плиток робіт за їх порядком у `workTiles`: POS-термінал → SkyService POS, FieldQuote → Mobile apps.
+ * Кортеж тієї ж довжини, що й `workTiles`, тож TypeScript не дасть їм розійтися.
  */
-const WORK_TILE_HREFS: readonly [string, string, string] = [
+const WORK_TILE_HREFS: readonly [string, string] = [
   withAnchor(PATHS.work, WORK_ANCHORS.sky),
   withAnchor(PATHS.work, WORK_ANCHORS.apps),
-  withAnchor(PATHS.work, WORK_ANCHORS.own),
 ];
 
 /**
@@ -39,8 +38,9 @@ function TileArrow() {
 }
 
 /**
- * Головна сторінка — bento-огляд: інтро з іменем і показниками, фото, три плитки робіт (→ відповідна група на /work),
- * тизер AI-процесу і стек (→ свої секції на /about), оранжева CTA-плитка з email і плитка контактів.
+ * Головна сторінка — bento-огляд: інтро з іменем і показниками, фото, дві плитки робіт (→ відповідна група на /work),
+ * третя в тому ж ряду — плитка власної команди AI-агентів, далі стек (обидві → свої секції
+ * на /about), оранжева CTA-плитка з email і плитка контактів.
  */
 export function HomePage() {
   // Тексти активної мови
@@ -121,22 +121,19 @@ export function HomePage() {
           ))}
 
           <RouteLink
-            className={cx(s.tile, s.tAi, ui.reveal)}
+            className={cx(s.tile, s.tW, s.tAi, ui.reveal)}
             to={withAnchor(PATHS.about, ABOUT_ANCHORS.ai)}
             data-testid="home-ai-tile"
           >
             <div className={s.tTop}>
-              <span className={ui.lbl}>{t.teaserLbl}</span>
+              <span className={cx(ui.lbl, s.ownLbl)}>
+                <span className={s.ownDot} aria-hidden="true" />
+                {t.teaserLbl}
+              </span>
               <TileArrow />
             </div>
             <h2 className={s.tH}>{t.teaserTitle}</h2>
-            <div className={s.miniFlow}>
-              {t.miniFlow.map((step, i) => (
-                <span key={step} className={cx(s.mf, i === t.miniFlow.length - 1 && s.done)}>
-                  {step}
-                </span>
-              ))}
-            </div>
+            <p className={s.tP}>{t.teaserText}</p>
           </RouteLink>
 
           <RouteLink
@@ -145,10 +142,10 @@ export function HomePage() {
             data-testid="home-stack-tile"
           >
             <div className={s.tTop}>
-              <span className={ui.lbl}>{t.stackTitle}</span>
+              <span className={cx(ui.lbl, s.stackLbl)}>{t.stackTitle}</span>
               <TileArrow />
             </div>
-            <div className={ui.tags}>
+            <div className={cx(ui.tags, s.stackTags)}>
               {t.stackKey.map((tech) => (
                 <span key={tech} className={ui.tag}>
                   {tech}

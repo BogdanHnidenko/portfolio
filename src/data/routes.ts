@@ -5,13 +5,14 @@ export const PATHS: Readonly<Record<PageId, string>> = {
   home: '/',
   work: '/work',
   about: '/about',
+  courses: '/courses',
   contact: '/contact',
 };
 
 /** Пункт навігації: сторінка, ключ словника з її назвою і чи активний він лише при точному збігу адреси. */
 export interface NavItem {
   id: PageId;
-  labelKey: 'navHome' | 'navWork' | 'navAbout' | 'navContact';
+  labelKey: 'navHome' | 'navWork' | 'navAbout' | 'navCourses' | 'navContact';
   /** `end` для NavLink: Home (`/`) інакше був би активним на кожній сторінці */
   end: boolean;
 }
@@ -21,6 +22,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'home', labelKey: 'navHome', end: true },
   { id: 'work', labelKey: 'navWork', end: false },
   { id: 'about', labelKey: 'navAbout', end: false },
+  { id: 'courses', labelKey: 'navCourses', end: false },
   { id: 'contact', labelKey: 'navContact', end: false },
 ];
 
@@ -38,7 +40,6 @@ export function navLabel(t: Dictionary, item: NavItem): string {
 export const WORK_ANCHORS = {
   sky: 'work-sky',
   apps: 'work-apps',
-  own: 'work-own',
 } as const;
 
 /** Якорі (атрибут `id`) секцій сторінки About, на які ведуть плитки головної. */
