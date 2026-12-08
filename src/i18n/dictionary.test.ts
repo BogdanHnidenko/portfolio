@@ -43,10 +43,9 @@ describe('словник', () => {
   it('має очікувані обсяги контенту для кожної сторінки', () => {
     for (const dict of Object.values(dictionaries)) {
       expect(dict.istats).toHaveLength(3);
-      expect(dict.workTiles).toHaveLength(3);
-      expect(dict.miniFlow).toHaveLength(5);
+      expect(dict.workTiles).toHaveLength(2);
       expect(dict.stackKey).toHaveLength(8);
-      expect(dict.cases).toHaveLength(4);
+      expect(dict.cases).toHaveLength(3);
       expect(dict.prof).toHaveLength(4);
       expect(dict.jobs).toHaveLength(2);
       expect(dict.aiCards).toHaveLength(3);
@@ -54,13 +53,37 @@ describe('словник', () => {
     }
   });
 
-  it('кейс AI Chat має єдине непорожнє посилання на GitHub, решта кейсів — лише заглушки', () => {
+  it('кейси мають лише заглушки замість посилань', () => {
     for (const dict of Object.values(dictionaries)) {
-      // Непорожні адреси всіх кейсів по черзі
+      // Непорожні адреси всіх кейсів
       const hrefs = dict.cases.flatMap((item) => item.links.map((link) => link.href).filter((href) => href !== ''));
-      expect(hrefs).toEqual(['https://github.com/BogdanHnidenko']);
-      expect(dict.cases[3].title).toBe('AI Chat');
+      expect(hrefs).toEqual([]);
     }
+  });
+
+  it('має тексти плитки агентів і курсу з таблиць дизайну обома мовами', () => {
+    // Словники обох мов для порівняння з таблицями дизайну
+    const { en, ua } = dictionaries;
+    expect(en).toMatchObject({
+      teaserLbl: 'Built by me',
+      teaserTitle: 'My own team of AI agents',
+      teaserText: 'Orchestrator, builders, security pre-tester and QA: one job each, every change verified.',
+      courseHomeMeta: 'Anthropic course · completed',
+      courseLbl: 'Course',
+      courseIssuer: 'Claude Academy by Anthropic · Issued Dec 8, 2026',
+      courseText: 'It helped me tune my agents even better: they spend fewer tokens and the work is more precise.',
+      courseVerify: 'Verify on Claude Academy',
+    });
+    expect(ua).toMatchObject({
+      teaserLbl: 'Моя розробка',
+      teaserTitle: 'Моя команда AI-агентів',
+      teaserText: 'Оркестратор, розробники, security пре-тестер і QA: у кожного одна роль, кожна зміна перевірена.',
+      courseHomeMeta: 'Курс Anthropic · пройдено',
+      courseLbl: 'Курс',
+      courseIssuer: 'Claude Academy від Anthropic · Видано 8 грудня 2026',
+      courseText: 'Курс допоміг мені ще краще налаштувати агентів: вони витрачають менше токенів, а робота стала чіткішою.',
+      courseVerify: 'Перевірити на Claude Academy',
+    });
   });
 
   it('не містить старого статусу «на рев\'ю» в жодному тексті (крім кроку Review AI-процесу)', () => {

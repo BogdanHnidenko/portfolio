@@ -131,13 +131,12 @@ describe('App — маршрутизація', () => {
     expect(screen.getByTestId('logo-link')).toHaveAttribute('href', '/');
     expect(screen.getByTestId('skip-link')).toHaveAttribute('href', '#main');
     expect(screen.getByTestId('view-work')).toHaveAttribute('href', '/work');
-    // Плитки робіт по порядку: POS-термінал, FieldQuote, AI Chat — кожна на свою групу Work
+    // Плитки робіт по порядку: POS-термінал, FieldQuote — кожна на свою групу Work
     const workTiles = screen.getAllByTestId('home-work-tile');
-    expect(workTiles.map((tile) => tile.tagName)).toEqual(['A', 'A', 'A']);
+    expect(workTiles.map((tile) => tile.tagName)).toEqual(['A', 'A']);
     expect(workTiles.map((tile) => tile.getAttribute('href'))).toEqual([
       '/work#work-sky',
       '/work#work-apps',
-      '/work#work-own',
     ]);
     expect(screen.getByTestId('home-ai-tile')).toHaveAttribute('href', '/about#ai');
     expect(screen.getByTestId('home-stack-tile')).toHaveAttribute('href', '/about#stack');
@@ -204,13 +203,16 @@ describe('App — маршрутизація', () => {
 });
 
 describe('App — контент сторінок', () => {
-  it('Home: 3 показники, 3 плитки робіт, AI-тизер з 5 кроків, 8 тегів стеку, CTA і 4 рядки контактів', () => {
+  it('Home: 3 показники, 2 плитки робіт, плитка агентів, 8 тегів стеку, CTA і 4 рядки контактів', () => {
     renderAt('/');
     expect(screen.getAllByTestId('home-stat')).toHaveLength(3);
-    expect(screen.getAllByTestId('home-work-tile')).toHaveLength(3);
+    expect(screen.getAllByTestId('home-work-tile')).toHaveLength(2);
     expect(screen.getAllByTestId('home-work-tile')[1]).toHaveTextContent('FieldQuote');
     expect(screen.getAllByTestId('home-work-tile')[1]).toHaveTextContent('On App Store & Google Play');
-    expect(screen.getByTestId('home-ai-tile').querySelectorAll('span[class~="mf"]')).toHaveLength(5);
+    // Плитка агентів стоїть у ряду робіт одразу після FieldQuote і сама не містить вкладених посилань
+    expect(screen.getAllByTestId('home-work-tile')[1]?.nextElementSibling).toBe(screen.getByTestId('home-ai-tile'));
+    expect(screen.getAllByTestId('home-ai-tile')).toHaveLength(1);
+    expect(screen.getByTestId('home-ai-tile').querySelectorAll('a, button')).toHaveLength(0);
     expect(screen.getByTestId('home-stack-tile').querySelectorAll('span[class~="tag"]')).toHaveLength(8);
     expect(screen.getByTestId('home-cta')).toBeInTheDocument();
     expect(within(screen.getByTestId('home-links')).getAllByRole('link')).toHaveLength(4);
@@ -220,17 +222,16 @@ describe('App — контент сторінок', () => {
     expect(within(screen.getByTestId('home-photo')).getByTestId('photo-placeholder')).toBeInTheDocument();
   });
 
-  it('Work: 3 групи з лічильниками 3 / 2 / 1, 4 кейси, картка застосунків і банер', () => {
+  it('Work: 2 групи з лічильниками 3 / 2, 3 кейси, картка застосунків і банер', () => {
     renderAt('/work');
-    expect(screen.getAllByTestId('work-group')).toHaveLength(3);
-    expect(screen.getAllByTestId('work-group').map((el) => el.id)).toEqual(['work-sky', 'work-apps', 'work-own']);
+    expect(screen.getAllByTestId('work-group')).toHaveLength(2);
+    expect(screen.getAllByTestId('work-group').map((el) => el.id)).toEqual(['work-sky', 'work-apps']);
     expect(screen.getAllByTestId('work-group-title').map((el) => el.textContent)).toEqual([
       'SkyService POS',
       'Mobile apps',
-      'My projects',
     ]);
-    expect(screen.getAllByTestId('work-group-count').map((el) => el.textContent)).toEqual(['3', '2', '1']);
-    expect(screen.getAllByTestId('case-card')).toHaveLength(4);
+    expect(screen.getAllByTestId('work-group-count').map((el) => el.textContent)).toEqual(['3', '2']);
+    expect(screen.getAllByTestId('case-card')).toHaveLength(3);
     expect(screen.getByTestId('apps-card')).toBeInTheDocument();
     expect(screen.getByTestId('app-title')).toHaveTextContent('FieldQuote');
     expect(screen.getByTestId('app-live-badge')).toHaveTextContent('On App Store & Google Play');
@@ -263,6 +264,49 @@ describe('App — контент сторінок', () => {
     expect(screen.getByTestId('section-stack')).toHaveAttribute('id', 'stack');
     expect(within(screen.getByTestId('about-photo')).getByTestId('photo-placeholder')).toBeInTheDocument();
     expect(within(screen.getByTestId('about-avatar')).getByTestId('photo-placeholder')).toBeInTheDocument();
+  });
+
+  it.each([
+    {
+      lang: 'en',
+      label: 'Built by me',
+      title: 'My own team of AI agents',
+      meta: 'Anthropic course · completed',
+      issuer: 'Claude Academy by Anthropic · Issued Dec 8, 2026',
+      verify: 'Verify on Claude Academy',
+    },
+    {
+      lang: 'ua',
+      label: 'Моя розробка',
+      title: 'Моя команда AI-агентів',
+      meta: 'Курс Anthropic · пройдено',
+      issuer: 'Claude Academy від Anthropic · Видано 8 грудня 2026',
+      verify: 'Перевірити на Claude Academy',
+    },
+  ] as const)('курс згадано на плитці агентів і показано на About (мова $lang)', (copy) => {
+    act(() => {
+      useSettings.setState({ lang: copy.lang });
+    });
+    renderAt('/');
+    expect(screen.getByTestId('home-ai-tile')).toHaveTextContent(copy.label);
+    expect(screen.getByTestId('home-ai-tile')).toHaveTextContent(copy.title);
+    expect(screen.getByTestId('home-ai-course')).toHaveTextContent('Claude Code in action');
+    expect(screen.getByTestId('home-ai-course')).toHaveTextContent(copy.meta);
+
+    fireEvent.click(screen.getByTestId('home-ai-tile'));
+    // Картка курсу всередині секції #ai
+    const course = within(screen.getByTestId('section-ai')).getByTestId('ai-course');
+    expect(within(course).getByRole('heading', { level: 3 })).toHaveTextContent('Claude Code in action');
+    expect(course).toHaveTextContent(copy.issuer);
+    // Порядок у секції: AI-картки, курс, інструменти
+    expect(course.previousElementSibling).toContainElement(screen.getAllByTestId('ai-card')[0] ?? null);
+    expect(course.nextElementSibling).toBe(screen.getByTestId('ai-tools'));
+    // Посилання перевірки бейджа
+    const link = within(course).getByTestId('ai-course-link');
+    expect(link).toHaveTextContent(copy.verify);
+    expect(link).toHaveAttribute('href', 'https://academy.claude.com/verify/bbaa5bd422356f9752d446b5a9f035d7');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('Contact: email і 4 картки', () => {
@@ -335,10 +379,9 @@ describe('App — посилання', () => {
     expect(screen.getByTestId('contact-telegram')).toHaveAttribute('href', 'https://t.me/Bohdan_Hnidenko');
   });
 
-  it('серед посилань кейсів лише GitHub у AI Chat', () => {
+  it('кейси без реальних адрес не показують жодного посилання', () => {
     renderAt('/work');
-    expect(screen.getAllByTestId('case-link').map((el) => el.textContent)).toEqual(['GitHub']);
-    expect(screen.getByTestId('case-link')).toHaveAttribute('href', 'https://github.com/BogdanHnidenko');
+    expect(screen.queryByTestId('case-link')).not.toBeInTheDocument();
   });
 });
 

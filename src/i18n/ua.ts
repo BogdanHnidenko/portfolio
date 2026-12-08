@@ -3,6 +3,7 @@ import type { Dictionary } from './types';
 
 /**
  * Українські тексти сайту, дослівно з `COPY.ua` макета (docs/design/portfolio.dc.html).
+ * Тексти плитки агентів (`teaser*`) і курсу (`course*`) — з docs/design/remove-ai-chat.md.
  * Перенесено лише ключі, які використовує розмітка; додано заголовки вкладок (`titles`), пункт меню `navHome`
  * і службові підписи доступності (`navPrimaryLabel`, `langLabel`, `menuOpen`, `menuClose`).
  * Порожній `href` у посиланнях кейсу — заглушка (`#top` у макеті): таке посилання не показується.
@@ -54,17 +55,12 @@ export const ua = {
       text: 'Офлайн-кошториси, інвойси та підпис клієнта для контракторів.',
       metric: 'В App Store і Google Play',
     },
-    {
-      lbl: 'Мої проєкти',
-      title: 'AI Chat',
-      text: 'Чат з AI та авторизація, повний стек.',
-      metric: 'Vue 3 · Node.js · PostgreSQL',
-    },
   ],
   stackKey: ['React Native', 'Expo', 'TypeScript', 'Vue.js 3', 'Node.js', 'PostgreSQL', 'WebSockets', 'Claude Code'],
-  teaserLbl: 'Як я будую',
-  teaserTitle: 'З власною командою AI-агентів',
-  miniFlow: ['PM / Оркестратор', 'Backend · Frontend · Mobile', 'Security пре-тестер', 'QA-агент', 'Перевірено'],
+  teaserLbl: 'Моя розробка',
+  teaserTitle: 'Моя команда AI-агентів',
+  teaserText: 'Оркестратор, розробники, security пре-тестер і QA: у кожного одна роль, кожна зміна перевірена.',
+  courseHomeMeta: 'Курс Anthropic · пройдено',
   cHeadA: 'Відкритий до повної зайнятості, контракту та фрилансу —',
   cHeadB: 'віддалено.',
   cSub: 'Відповідаю протягом доби.',
@@ -79,7 +75,6 @@ export const ua = {
   g1: 'SkyService POS',
   g1Meta: 'трав. 2023 – черв. 2026',
   g2: 'Мобільні застосунки',
-  g3: 'Мої проєкти',
   appsOwn: 'Власні проєкти',
   appsClient: 'Клієнтські продукти',
   appLive: 'В App Store і Google Play',
@@ -130,19 +125,6 @@ export const ua = {
       r: 'Єдиний REST-бекенд з інтеграціями сторонніх POS API.',
       tags: ['Node.js', 'Express', 'PostgreSQL', 'REST'],
       links: [{ label: 'Кейс', href: '' }],
-    },
-    {
-      title: 'AI Chat',
-      metric: 'Чат + авторизація',
-      p: 'Власний проєкт: AI-продукт від початку до кінця.',
-      s: 'Чат з AI та авторизація на стеку Vue 3 + Node.js + PostgreSQL.',
-      r: 'Робочий full-stack застосунок — live-демо та код на GitHub.',
-      tags: ['Vue 3', 'TypeScript', 'Node.js', 'PostgreSQL'],
-      links: [
-        { label: 'Live-демо', href: '' },
-        { label: 'GitHub', href: 'https://github.com/BogdanHnidenko' },
-        { label: 'Кейс', href: '' },
-      ],
     },
   ],
   aboutTitleA: 'Про',
@@ -201,6 +183,10 @@ export const ua = {
     },
     { k: 'Швидкість', t: 'MVP застосунку за ~1' + NB + 'тиждень замість 1–2' + NB + 'місяців.' },
   ],
+  courseLbl: 'Курс',
+  courseIssuer: 'Claude Academy від Anthropic · Видано 8 грудня 2026',
+  courseText: 'Курс допоміг мені ще краще налаштувати агентів: вони витрачають менше токенів, а робота стала чіткішою.',
+  courseVerify: 'Перевірити на Claude Academy',
   tools: 'Інструменти',
   stackTitle: 'Стек',
   stack: [

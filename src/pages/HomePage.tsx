@@ -1,7 +1,8 @@
-import { ArrowRightIcon, ArrowUpRightIcon, DownloadIcon, GlobeIcon, MailIcon } from '../components/icons/Icons';
+import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon, DownloadIcon, GlobeIcon, MailIcon } from '../components/icons/Icons';
 import { Photo } from '../components/Photo/Photo';
 import { RouteLink } from '../components/RouteLink/RouteLink';
 import { CV_FILENAME, CV_HREF, EMAIL_HREF, GITHUB_HREF, LINKEDIN_HREF, TELEGRAM_HREF } from '../data/contacts';
+import { COURSE_TITLE } from '../data/course';
 import { ABOUT_ANCHORS, PATHS, WORK_ANCHORS, withAnchor } from '../data/routes';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
@@ -18,13 +19,12 @@ const EXTERNAL_ROWS: readonly { id: string; label: string; href: string }[] = [
 ];
 
 /**
- * Адреси плиток робіт за їх порядком у `workTiles`: POS-термінал → SkyService POS, FieldQuote → Mobile apps,
- * AI Chat → My projects. Кортеж тієї ж довжини, що й `workTiles`, тож TypeScript не дасть їм розійтися.
+ * Адреси плиток робіт за їх порядком у `workTiles`: POS-термінал → SkyService POS, FieldQuote → Mobile apps.
+ * Кортеж тієї ж довжини, що й `workTiles`, тож TypeScript не дасть їм розійтися.
  */
-const WORK_TILE_HREFS: readonly [string, string, string] = [
+const WORK_TILE_HREFS: readonly [string, string] = [
   withAnchor(PATHS.work, WORK_ANCHORS.sky),
   withAnchor(PATHS.work, WORK_ANCHORS.apps),
-  withAnchor(PATHS.work, WORK_ANCHORS.own),
 ];
 
 /**
@@ -39,8 +39,9 @@ function TileArrow() {
 }
 
 /**
- * Головна сторінка — bento-огляд: інтро з іменем і показниками, фото, три плитки робіт (→ відповідна група на /work),
- * тизер AI-процесу і стек (→ свої секції на /about), оранжева CTA-плитка з email і плитка контактів.
+ * Головна сторінка — bento-огляд: інтро з іменем і показниками, фото, дві плитки робіт (→ відповідна група на /work),
+ * третя в тому ж ряду — плитка власної команди AI-агентів зі згадкою курсу, далі стек (обидві → свої секції
+ * на /about), оранжева CTA-плитка з email і плитка контактів.
  */
 export function HomePage() {
   // Тексти активної мови
@@ -121,21 +122,28 @@ export function HomePage() {
           ))}
 
           <RouteLink
-            className={cx(s.tile, s.tAi, ui.reveal)}
+            className={cx(s.tile, s.tW, s.tAi, ui.reveal)}
             to={withAnchor(PATHS.about, ABOUT_ANCHORS.ai)}
             data-testid="home-ai-tile"
           >
             <div className={s.tTop}>
-              <span className={ui.lbl}>{t.teaserLbl}</span>
+              <span className={cx(ui.lbl, s.ownLbl)}>
+                <span className={s.ownDot} aria-hidden="true" />
+                {t.teaserLbl}
+              </span>
               <TileArrow />
             </div>
             <h2 className={s.tH}>{t.teaserTitle}</h2>
-            <div className={s.miniFlow}>
-              {t.miniFlow.map((step, i) => (
-                <span key={step} className={cx(s.mf, i === t.miniFlow.length - 1 && s.done)}>
-                  {step}
-                </span>
-              ))}
+            <p className={s.tP}>{t.teaserText}</p>
+            {/* Не посилання: уся плитка вже є посиланням */}
+            <div className={s.course} data-testid="home-ai-course">
+              <span className={s.courseSeal} aria-hidden="true">
+                <CheckIcon />
+              </span>
+              <span className={s.courseText}>
+                <span className={s.courseName}>{COURSE_TITLE}</span>
+                <span className={s.courseMeta}>{t.courseHomeMeta}</span>
+              </span>
             </div>
           </RouteLink>
 
@@ -145,10 +153,10 @@ export function HomePage() {
             data-testid="home-stack-tile"
           >
             <div className={s.tTop}>
-              <span className={ui.lbl}>{t.stackTitle}</span>
+              <span className={cx(ui.lbl, s.stackLbl)}>{t.stackTitle}</span>
               <TileArrow />
             </div>
-            <div className={ui.tags}>
+            <div className={cx(ui.tags, s.stackTags)}>
               {t.stackKey.map((tech) => (
                 <span key={tech} className={ui.tag}>
                   {tech}

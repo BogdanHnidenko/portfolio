@@ -38,7 +38,6 @@ export function navLabel(t: Dictionary, item: NavItem): string {
 export const WORK_ANCHORS = {
   sky: 'work-sky',
   apps: 'work-apps',
-  own: 'work-own',
 } as const;
 
 /** Якорі (атрибут `id`) секцій сторінки About, на які ведуть плитки головної. */

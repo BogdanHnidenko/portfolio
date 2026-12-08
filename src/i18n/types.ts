@@ -95,11 +95,12 @@ export interface Dictionary {
   viewWork: string;
   photoAlt: string;
   istats: [StatItem, StatItem, StatItem];
-  workTiles: [WorkTileItem, WorkTileItem, WorkTileItem];
+  workTiles: [WorkTileItem, WorkTileItem];
   stackKey: string[];
   teaserLbl: string;
   teaserTitle: string;
-  miniFlow: string[];
+  teaserText: string;
+  courseHomeMeta: string;
   cHeadA: string;
   cHeadB: string;
   cSub: string;
@@ -111,7 +112,6 @@ export interface Dictionary {
   g1: string;
   g1Meta: string;
   g2: string;
-  g3: string;
   appsOwn: string;
   appsClient: string;
   appLive: string;
@@ -125,7 +125,7 @@ export interface Dictionary {
   lProblem: string;
   lSolution: string;
   lResult: string;
-  cases: [CaseItem, CaseItem, CaseItem, CaseItem];
+  cases: [CaseItem, CaseItem, CaseItem];
   aboutTitleA: string;
   aboutTitleB: string;
   prof: ProfileRow[];
@@ -149,6 +149,10 @@ export interface Dictionary {
   nDone: string;
   rail: string;
   aiCards: AiCardItem[];
+  courseLbl: string;
+  courseIssuer: string;
+  courseText: string;
+  courseVerify: string;
   tools: string;
   stackTitle: string;
   stack: StackGroup[];

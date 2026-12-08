@@ -3,6 +3,7 @@ import type { Dictionary } from './types';
 
 /**
  * Англійські тексти сайту, дослівно з `COPY.en` макета (docs/design/portfolio.dc.html).
+ * Тексти плитки агентів (`teaser*`) і курсу (`course*`) — з docs/design/remove-ai-chat.md.
  * Перенесено лише ключі, які використовує розмітка; додано заголовки вкладок (`titles`), пункт меню `navHome`
  * і службові підписи доступності (`navPrimaryLabel`, `langLabel`, `menuOpen`, `menuClose`).
  * Порожній `href` у посиланнях кейсу — заглушка (`#top` у макеті): таке посилання не показується.
@@ -52,17 +53,12 @@ export const en = {
       text: 'Offline-first quotes, invoices and client signatures for contractors.',
       metric: 'On App Store & Google Play',
     },
-    {
-      lbl: 'My projects',
-      title: 'AI Chat',
-      text: 'Chat with AI and authentication, built full-stack.',
-      metric: 'Vue 3 · Node.js · PostgreSQL',
-    },
   ],
   stackKey: ['React Native', 'Expo', 'TypeScript', 'Vue.js 3', 'Node.js', 'PostgreSQL', 'WebSockets', 'Claude Code'],
-  teaserLbl: 'How I build',
-  teaserTitle: 'With my own team of AI agents',
-  miniFlow: ['PM / Orchestrator', 'Backend · Frontend · Mobile', 'Security pre-tester', 'QA agent', 'Verified'],
+  teaserLbl: 'Built by me',
+  teaserTitle: 'My own team of AI agents',
+  teaserText: 'Orchestrator, builders, security pre-tester and QA: one job each, every change verified.',
+  courseHomeMeta: 'Anthropic course · completed',
   cHeadA: 'Open to full-time, contract and freelance',
   cHeadB: 'remote work.',
   cSub: 'I reply within a day.',
@@ -74,7 +70,6 @@ export const en = {
   g1: 'SkyService POS',
   g1Meta: 'May 2023 – Jun 2026',
   g2: 'Mobile apps',
-  g3: 'My projects',
   appsOwn: 'Own projects',
   appsClient: 'Client products',
   appLive: 'On App Store & Google Play',
@@ -123,19 +118,6 @@ export const en = {
       r: 'One REST backend with third-party POS API integrations.',
       tags: ['Node.js', 'Express', 'PostgreSQL', 'REST'],
       links: [{ label: 'Case study', href: '' }],
-    },
-    {
-      title: 'AI Chat',
-      metric: 'Chat + auth',
-      p: 'Own project: an AI product built end to end.',
-      s: 'Chat with AI and authentication on a Vue 3 + Node.js + PostgreSQL stack.',
-      r: 'A working full-stack app — live demo and source on GitHub.',
-      tags: ['Vue 3', 'TypeScript', 'Node.js', 'PostgreSQL'],
-      links: [
-        { label: 'Live demo', href: '' },
-        { label: 'GitHub', href: 'https://github.com/BogdanHnidenko' },
-        { label: 'Case study', href: '' },
-      ],
     },
   ],
   aboutTitleA: 'About',
@@ -194,6 +176,10 @@ export const en = {
     },
     { k: 'Speed', t: 'App MVP in ~1' + NB + 'week instead of 1–2' + NB + 'months.' },
   ],
+  courseLbl: 'Course',
+  courseIssuer: 'Claude Academy by Anthropic · Issued Dec 8, 2026',
+  courseText: 'It helped me tune my agents even better: they spend fewer tokens and the work is more precise.',
+  courseVerify: 'Verify on Claude Academy',
   tools: 'Tools',
   stackTitle: 'Stack',
   stack: [

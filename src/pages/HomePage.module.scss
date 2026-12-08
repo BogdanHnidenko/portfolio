@@ -1,4 +1,4 @@
-// Головна сторінка: bento-сітка на 12 колонок з плитками інтро, фото, робіт, AI-тизера, стеку, CTA і контактів.
+// Головна сторінка: bento-сітка на 12 колонок з плитками інтро, фото, робіт, команди AI-агентів, стеку, CTA і контактів.
 // Значення — з блоків «home hero» / «home bento» макета разом із перекриттями `.t-intro .name` тощо.
 @use '../styles/breakpoints' as *;
 
@@ -253,44 +253,101 @@ a.tile:hover .arrC {
   text-wrap: pretty;
 }
 
+// Плитка власної команди AI-агентів: розмір і сітка як у робіт (`.tW`), але синя — колір ролі «AI» на сайті
 .tAi {
-  grid-column: span 8;
+  border-color: color-mix(in oklab, var(--accent) 28%, transparent);
+  background:
+    radial-gradient(130% 100% at 100% 0%, var(--accent-soft), transparent 62%),
+    var(--surface);
 }
 
-// Міні-схема AI-процесу; останній крок підсвічено
-.miniFlow {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: auto;
+a.tAi:hover {
+  border-color: color-mix(in oklab, var(--accent) 50%, transparent);
 }
 
-.mf {
+// Лейбл «Built by me»; подвійний селектор перекриває колір базового .lbl незалежно від порядку CSS
+.tAi .ownLbl {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  padding: 0 11px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--bg2);
-  font-size: 13px;
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.mf.done {
-  border-color: color-mix(in oklab, var(--accent) 50%, transparent);
-  background: var(--accent-soft);
+  gap: 8px;
   color: var(--accent-text);
 }
 
-.tStack {
-  grid-column: span 4;
+.ownDot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  rotate: 45deg;
+  background: var(--accent);
+}
 
-  // Теги притиснуті до низу плитки
-  > :last-child {
-    margin-top: auto;
+// Згадка курсу внизу плитки агентів (притискається донизу правилом `.tW > :last-child`)
+.course {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.courseSeal {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
+  color: var(--accent-text);
+}
+
+.courseText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.courseName {
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.courseMeta {
+  font: 500 12px/1.3 $font-mono;
+  color: var(--faint);
+}
+
+// Стек на десктопі — смуга на всю ширину: лейбл, теги в один ряд, стрілка праворуч
+.tStack {
+  grid-column: span 12;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 28px;
+
+  // Лейбл і стрілка стають прямими елементами смуги, щоб теги стали між ними (DOM не змінюється)
+  .tTop {
+    display: contents;
+  }
+
+  .stackLbl {
+    flex: 0 0 auto;
+    min-width: 72px;
+  }
+
+  .stackTags {
+    flex: 1 1 auto;
+    order: 1;
+  }
+
+  .arrC {
+    flex: 0 0 auto;
+    order: 2;
   }
 }
 
@@ -422,15 +479,11 @@ a.tile:hover .arrC {
   }
 }
 
-// 901–1100 і вужче: рівні ряди без порожніх половин — intro 7 + фото 5, роботи 4 + 4 + 4, AI на всю ширину,
+// 901–1100 і вужче: рівні ряди без порожніх половин — intro 7 + фото 5, роботи й агенти 4 + 4 + 4,
 // Stack і Contact links по 6 в одному ряду, CTA після них на всю ширину (лише `order`, DOM-порядок той самий)
 @include tablet {
-  .tAi,
   .tCta {
     grid-column: span 12;
-  }
-
-  .tCta {
     order: 1;
   }
 
@@ -438,12 +491,28 @@ a.tile:hover .arrC {
   .tLinks {
     grid-column: span 6;
   }
+
+  // Stack знову звичайна плитка стовпчиком, теги притиснуті до низу
+  .tStack {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 28px;
+
+    .tTop {
+      display: flex;
+    }
+
+    .stackTags {
+      flex: 0 0 auto;
+      margin-top: auto;
+    }
+  }
 }
 
 // 721–900: колонки ті самі, що й на планшеті, але плитки вужчі — менші відступи й кегль, щоб текст не вилазив
 @include narrow {
   .tW,
-  .tAi,
   .tStack,
   .tLinks {
     padding: 22px;
