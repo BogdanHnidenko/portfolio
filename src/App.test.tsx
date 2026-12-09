@@ -219,7 +219,7 @@ describe('App — контент сторінок', () => {
     expect(within(screen.getByTestId('home-links')).getAllByRole('link')).toHaveLength(4);
     expect(screen.getByTestId('hero-name')).toHaveAttribute('aria-label', 'Bohdan Hnidenko');
     expect(screen.getByTestId('hero-status')).toHaveTextContent('Open to remote work · Worldwide');
-    expect(screen.getByTestId('photo-badge')).toHaveTextContent('English B1 · Ukrainian native');
+    expect(screen.getByTestId('photo-badge')).toHaveTextContent('English B2 · Ukrainian native');
     expect(within(screen.getByTestId('home-photo')).getByTestId('photo-placeholder')).toBeInTheDocument();
   });
 
@@ -249,14 +249,14 @@ describe('App — контент сторінок', () => {
     expect(screen.getByTestId('work-title')).toHaveTextContent('Selected work');
   });
 
-  it('About: анкета з 4 рядків, 2 посади, AI-схема, 3 AI-картки, 6 рядків стеку, банер', () => {
+  it('About: анкета з 4 рядків, 2 посади, AI-схема, 3 AI-картки, 7 рядків стеку, банер', () => {
     renderAt('/about');
     expect(screen.getAllByTestId('profile-row')).toHaveLength(4);
     expect(screen.getAllByTestId('job')).toHaveLength(2);
     expect(screen.getByTestId('ai-flow')).toBeInTheDocument();
     expect(screen.getAllByTestId('ai-card')).toHaveLength(3);
     expect(screen.getByTestId('ai-tools')).toHaveTextContent('Claude Code');
-    expect(screen.getAllByTestId('stack-row')).toHaveLength(6);
+    expect(screen.getAllByTestId('stack-row')).toHaveLength(7);
     expect(screen.getByTestId('cta-band')).toBeInTheDocument();
     for (const id of ['section-experience', 'section-ai', 'section-stack']) {
       expect(screen.getByTestId(id)).toBeInTheDocument();
@@ -418,7 +418,7 @@ describe('App — посилання', () => {
     'усі кнопки CV ведуть на /cv.pdf і зберігають файл під назвою автора (мова %s)',
     (lang) => {
       // Очікувана назва файлу при завантаженні — однакова для EN і UA
-      const fileName = 'Bohdan_Hnidenko_React_Native_CV.pdf';
+      const fileName = 'Bohdan_Hnidenko_Developer_CV.pdf';
       act(() => {
         useSettings.setState({ lang });
       });
@@ -512,7 +512,7 @@ describe('App — мова', () => {
   });
 
   it.each([
-    { path: '/', en: 'Bohdan Hnidenko — Full-Stack Developer', ua: 'Богдан Гніденко — Full-Stack розробник' },
+    { path: '/', en: 'Bohdan Hnidenko — React / Next.js Developer', ua: 'Богдан Гніденко — React / Next.js розробник' },
     { path: '/contact', en: 'Contact — Bohdan Hnidenko', ua: 'Контакти — Богдан Гніденко' },
   ])('title на $path відповідає сторінці й мові', ({ path, en, ua }) => {
     renderAt(path);

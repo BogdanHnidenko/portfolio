@@ -108,7 +108,7 @@ for (const lang of ['en', 'ua'] as const) {
     // Мова з localStorage
     await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [STORAGE_KEY, JSON.stringify({ state: { theme: 'dark', lang }, version: 0 })]);
     await page.goto('/');
-    await expect(page).toHaveTitle(lang === 'ua' ? 'Богдан Гніденко — Full-Stack розробник' : 'Bohdan Hnidenko — Full-Stack Developer');
+    await expect(page).toHaveTitle(lang === 'ua' ? 'Богдан Гніденко — React / Next.js розробник' : 'Bohdan Hnidenko — React / Next.js Developer');
     await expect(page.locator('head link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
   });
 }

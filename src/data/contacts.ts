@@ -2,7 +2,7 @@
 export const CV_HREF = '/cv.pdf';
 
 /** Назва, під якою браузер зберігає CV (значення атрибута `download` на всіх кнопках CV). */
-export const CV_FILENAME = 'Bohdan_Hnidenko_React_Native_CV.pdf';
+export const CV_FILENAME = 'Bohdan_Hnidenko_Developer_CV.pdf';
 
 /** Адреса пошти для картки email. */
 export const EMAIL = 'bodyaghnidenko@gmail.com';
