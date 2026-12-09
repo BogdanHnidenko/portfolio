@@ -11,7 +11,7 @@ import type { Dictionary } from './types';
  */
 export const ua = {
   titles: {
-    home: 'Богдан Гніденко — Full-Stack розробник',
+    home: 'Богдан Гніденко — React / Next.js розробник',
     work: 'Роботи — Богдан Гніденко',
     about: 'Про мене — Богдан Гніденко',
     courses: 'Курси — Богдан Гніденко',
@@ -33,23 +33,23 @@ export const ua = {
   status: 'Відкритий до віддаленої роботи',
   name: 'Богдан Гніденко',
   nameWords: ['Богдан', 'Гніденко'],
-  hl: ['Full-Stack розробник', 'React Native', 'Робота з AI-агентами'],
+  hl: ['React / Next.js розробник', 'Vue.js · TypeScript', 'Full-Stack'],
   pitch:
-    '4 роки випускаю продакшн-продукти — від хмарного POS, яким користуються 1' +
+    '4 роки комерційного досвіду з TypeScript. На хмарній POS-платформі, якою користуються 1' +
     NB +
-    '000+ закладів, до власних мобільних застосунків. Будую від початку до кінця з власною командою AI-агентів.',
+    '000+ ресторанів і магазинів в Україні, я створив QR-меню / онлайн-магазин на Next.js і систему кухонних екранів (KDS) на React. Випускаю продукти від початку до кінця — FieldQuote уже в App Store і Google Play.',
   viewWork: 'Мої роботи',
   photoAlt: 'Місце для фото',
   istats: [
-    { v: '4' + NB + 'роки', l: 'комерційного досвіду' },
-    { v: '1' + NB + '000+', l: 'закладів на POS, над яким я працював' },
-    { v: '~7' + NB + 'днів', l: 'MVP застосунку з AI-агентами' },
+    { v: '4' + NB + 'роки', l: 'комерційного досвіду з TypeScript' },
+    { v: '1' + NB + '000+', l: 'ресторанів і магазинів на POS, над яким я працював' },
+    { v: '~7' + NB + 'днів', l: 'MVP FieldQuote з AI-агентами' },
   ],
   workTiles: [
     {
       lbl: 'SkyService POS',
       title: 'POS-термінал',
-      text: 'Рендер каталогу з 1' + NB + '000+ позицій на слабких POS-пристроях.',
+      text: 'Рендер каталогу з 1' + NB + '000+ позицій у POS-терміналі на Vue.js 3.',
       metric: '10–20' + NB + 'с → <1' + NB + 'с',
     },
     {
@@ -59,10 +59,10 @@ export const ua = {
       metric: 'В App Store і Google Play',
     },
   ],
-  stackKey: ['React Native', 'Expo', 'TypeScript', 'Vue.js 3', 'Node.js', 'PostgreSQL', 'WebSockets', 'Claude Code'],
+  stackKey: ['React', 'Next.js', 'TypeScript', 'Vue.js 3', 'React Native', 'Node.js', 'PostgreSQL', 'Claude Code'],
   teaserLbl: 'Моя розробка',
   teaserTitle: 'Моя команда AI-агентів',
-  teaserText: 'Оркестратор, розробники, security пре-тестер і QA: у кожного одна роль, кожна зміна перевірена.',
+  teaserText: 'Оркестратор, розробники, пре-тестер і QA: у кожного одна роль, кожна зміна перевірена й протестована.',
   cHeadA: 'Відкритий до повної зайнятості, контракту та фрилансу —',
   cHeadB: 'віддалено.',
   cSub: 'Відповідаю протягом доби.',
@@ -71,9 +71,9 @@ export const ua = {
   workTitleA: 'Вибрані',
   workTitleB: 'роботи',
   workLead:
-    '4 роки випускаю продакшн-продукти — від хмарного POS, яким користуються 1' +
+    '4 роки комерційного досвіду з TypeScript — від хмарного POS, яким користуються 1' +
     NB +
-    '000+ закладів, до власних мобільних застосунків.',
+    '000+ ресторанів і магазинів в Україні, до власного мобільного застосунку.',
   g1: 'SkyService POS',
   g1Meta: 'трав. 2023 – черв. 2026',
   g2: 'Мобільні застосунки',
@@ -91,41 +91,42 @@ export const ua = {
     right: 'FieldQuote — перегляд і підпис клієнта',
   },
   ndaTitle: 'Клієнтські застосунки під NDA',
-  ndaBody: 'Кросплатформні застосунки на React Native / Expo, створені за вимогами клієнтів.',
+  ndaBody:
+    'Клієнтські застосунки на React, React Native і TypeScript: функціонал, інтеграція з API, доставка; домени, DNS, SSL і хостинг на Cloudflare (Pages).',
   lProblem: 'Проблема',
   lSolution: 'Рішення',
   lResult: 'Результат',
   cases: [
     {
-      title: 'POS-термінал',
-      metric: '10–20' + NB + 'с → <1' + NB + 'с',
-      p:
-        'Каталог з 1' +
-        NB +
-        '000+ позицій рендерився 10–20' +
-        NB +
-        'с на слабких POS-пристроях, а замовлення й оплати мали лишатися realtime.',
-      s: 'Realtime-замовлення та оплати через WebSockets; рендер каталогу перероблено під слабке залізо.',
-      r: 'Рендер каталогу з 1' + NB + '000+ позицій скорочено з 10–20' + NB + 'с до менш ніж 1' + NB + 'с.',
-      tags: ['Vue.js 3', 'TypeScript', 'Vuex/Pinia', 'WebSockets'],
+      title: 'QR-меню / онлайн-магазин',
+      metric: 'Next.js · 1,5' + NB + 'року',
+      p: 'Ресторанам і магазинам потрібна була вітрина для гостей: перегляд каталогу та замовлення.',
+      s: 'Сторінки вітрини, каталог товарів і UI замовлення для гостя на Next.js, React і TypeScript, інтегровані з Node.js REST API.',
+      r: 'Створено січ. 2025 – черв. 2026 для платформи, якою користуються 1' + NB + '000+ закладів в Україні.',
+      tags: ['Next.js', 'React', 'TypeScript', 'REST API'],
       links: [{ label: 'Кейс', href: '' }],
     },
     {
       title: 'Kitchen Display System',
       metric: '100+ замовлень / день / заклад',
-      p: 'Кухні потрібно бачити кожне замовлення одразу, синхронно з POS.',
-      s: 'Realtime-екрани KDS з керуванням стоп-листом і синхронізацією з POS.',
-      r: 'Обробляє 100+ замовлень на день у кожному закладі в реальному часі.',
-      tags: ['Vue.js', 'Vuex', 'WebSockets'],
+      p: 'Кухні потрібно бачити кожне замовлення на екрані одразу, як воно надходить.',
+      s: 'Realtime-екрани замовлень на React через WebSockets.',
+      r: 'Обробляє 100+ замовлень на день у кожному закладі.',
+      tags: ['React', 'TypeScript', 'WebSockets'],
       links: [{ label: 'Кейс', href: '' }],
     },
     {
-      title: 'Модуль маркетплейсу',
-      metric: 'БД → API → UI',
-      p: 'Товарами треба було керувати в одному місці та підключити сторонні POS-системи.',
-      s: 'PostgreSQL + Node.js / Express REST API + UI: CRUD товарів із серверною валідацією та пайплайном завантаження зображень.',
-      r: 'Єдиний REST-бекенд з інтеграціями сторонніх POS API.',
-      tags: ['Node.js', 'Express', 'PostgreSQL', 'REST'],
+      title: 'Admin-панель і POS-термінал',
+      metric: '10–20' + NB + 'с → <1' + NB + 'с',
+      p:
+        'Каталог POS з 1' +
+        NB +
+        '000+ позицій рендерився 10–20' +
+        NB +
+        'с, а в admin-частині потрібен був модуль marketplace.',
+      s: 'Admin-панель і POS-термінал на Vue.js 3 (Composition API, Pinia, Vue Router), зокрема модуль marketplace від початку до кінця — PostgreSQL, REST API, admin UI. Перероблено рендер списків і реактивний потік даних.',
+      r: 'Рендер каталогу з 1' + NB + '000+ позицій скорочено з 10–20' + NB + 'с до менш ніж 1' + NB + 'с.',
+      tags: ['Vue.js 3', 'Pinia', 'Vue Router', 'PostgreSQL'],
       links: [{ label: 'Кейс', href: '' }],
     },
   ],
@@ -133,18 +134,21 @@ export const ua = {
   aboutTitleB: 'мене',
   prof: [
     { k: 'Зараз', v: 'FieldQuote — мій застосунок, уже в App Store і Google Play' },
-    { k: 'Раніше', v: 'SkyService POS · 2023–2026 · заступник тімліда' },
+    { k: 'Раніше', v: 'SkyService POS · трав. 2023 – черв. 2026 · заступник тімліда' },
     { k: 'Формат', v: 'Віддалено · повна зайнятість, контракт, фриланс' },
-    { k: 'Мови', v: 'Англійська B1 · Українська — рідна' },
+    { k: 'Мови', v: 'Англійська B2 · Українська — рідна' },
   ],
   expTitle: 'Досвід',
   jobs: [
     {
-      role: 'React Native розробник',
+      role: 'React / React Native розробник',
       org: 'Фриланс і власні продукти',
       period: '2025 – дотепер',
       place: 'Віддалено',
-      bullets: ['Власний продукт FieldQuote — уже в App Store і Google Play.', 'Кросплатформні клієнтські застосунки під NDA.'],
+      bullets: [
+        'Власний продукт FieldQuote — уже в App Store і Google Play.',
+        'Клієнтські застосунки під NDA на React, React Native і TypeScript; хостинг на Cloudflare (Pages).',
+      ],
     },
     {
       role: 'Frontend / Full-Stack розробник',
@@ -152,10 +156,12 @@ export const ua = {
       period: 'трав. 2023 – черв. 2026',
       place: 'Віддалено',
       bullets: [
-        'Заступник тімліда в команді з чотирьох.',
-        'Realtime POS і KDS.',
-        'Google та Apple OAuth.',
-        'Замінив застарілий polling на обробку через колбеки та async/await, усунувши цілий клас race-condition багів.',
+        'Розробив QR-меню / онлайн-магазин на Next.js, React і TypeScript (січ. 2025 – черв. 2026).',
+        'Створив систему кухонних екранів (KDS) на React — realtime-екрани замовлень через WebSockets, 100+ замовлень на день у кожному закладі.',
+        'Створив admin-панель і POS-термінал на Vue.js 3, зокрема модуль marketplace від початку до кінця.',
+        'Скоротив час рендеру каталогу POS з 1' + NB + '000+ позицій з 10–20' + NB + 'с до менш ніж 1' + NB + 'с.',
+        'Заступник тімліда в команді з чотирьох — замінював тімліда, робив code review, ухвалював щоденні технічні рішення.',
+        'Замінив застарілий polling на async/await, усунувши race-condition баги; реалізував вхід через Google та Apple OAuth 2.0.',
       ],
     },
   ],
@@ -163,7 +169,7 @@ export const ua = {
   aiTitleA: 'Як я будую',
   aiTitleB: 'з AI',
   aiLead:
-    'Команда агентів Claude Code з чіткими ролями, у кожного одна задача. Кожна зміна завершується перевіркою на реальному пристрої або в браузері.',
+    'Власна команда AI-агентів у Claude Code: PM / оркестратор планує роботу; backend-, frontend- і mobile-агенти її виконують; пре-тестер робить рев’ю, а QA-агент тестує.',
   stPlan: 'План',
   stBuild: 'Розробка',
   stReview: "Рев'ю",
@@ -173,17 +179,17 @@ export const ua = {
   nBack: 'Backend-агент',
   nFront: 'Frontend-агент',
   nMobile: 'Mobile-агент',
-  nSec: 'Security пре-тестер',
+  nSec: 'Пре-тестер',
   nQa: 'QA-агент',
-  nDone: 'Перевірено на пристрої / в браузері',
-  rail: 'Правила CLAUDE.md тримають код узгодженим для всіх агентів.',
+  nDone: 'Перевірено QA-агентом',
+  rail: 'Hooks і окремі правила роблять усіх агентів надійнішими й економнішими за токенами.',
   aiCards: [
-    { k: 'Безпека', t: 'Виявив відсутню перевірку OAuth state / CSRF у Google sign-in ще до релізу.' },
+    { k: 'Безпека', t: 'Агенти знайшли й виправили реальний баг: відсутню перевірку OAuth state / CSRF.' },
     {
       k: 'Автоматизація',
-      t: 'Рутинний агент перевіряє мою пошту, стежить за статусом проєктів і сповіщає, коли щось падає.',
+      t: 'Агент рутинної автоматизації перевіряє мою пошту й стежить за статусом проєктів.',
     },
-    { k: 'Швидкість', t: 'MVP застосунку за ~1' + NB + 'тиждень замість 1–2' + NB + 'місяців.' },
+    { k: 'Швидкість', t: 'MVP FieldQuote зайняв ~1' + NB + 'тиждень.' },
   ],
   tools: 'Інструменти',
   aiRepo: 'Репозиторій команди агентів на GitHub',
@@ -198,28 +204,37 @@ export const ua = {
   courseCertificateAria: 'Переглянути сертифікат: {title} (відкриється в новій вкладці)',
   courses: {
     'claude-code-in-action': {
-      description: 'Курс про роботу з Claude Code у реальних проєктах.',
+      description: 'Hooks, правила та робочі процеси агентів для реальних проєктів — застосовано до моєї команди агентів.',
       result: {
         text: 'Покращив роботу своїх агентів: hooks і окремі правила замість одного CLAUDE.md. Агенти витрачають менше токенів і працюють краще.',
         linkLabel: 'Переглянути команду агентів',
       },
     },
+    'vertex-ai-gemini-api': {
+      description:
+        'Бейдж середнього рівня від Google Cloud: Gemini, генеративний ШІ, Python, Vertex AI.',
+      skills: ['Gemini', 'Генеративний ШІ', 'Python', 'Vertex AI'],
+    },
     'openai-ai-foundations': {
       description:
-        'Основи AI, великих мовних моделей і ChatGPT: чіткі інструкції, корисний контекст, перевірка відповідей і відповідальне використання.',
+        'Основи LLM, написання промптів, задання контексту, оцінка відповідей, відповідальне використання AI.',
       skills: ['Основи AI та LLM', 'Написання промптів', 'Задання контексту', 'Оцінка відповідей', 'Відповідальне використання AI'],
     },
   },
   stackTitle: 'Стек',
   stack: [
-    { name: 'Мобільна', items: ['React Native', 'Expo', 'TypeScript'] },
-    { name: 'Frontend', items: ['React', 'Vue.js 3', 'Pinia', 'Vuex', 'Vue Router'] },
-    { name: 'Backend', items: ['Node.js', 'Express', 'REST APIs', 'WebSockets', 'OAuth 2.0'] },
-    { name: 'Дані', items: ['PostgreSQL', 'Оптимізація запитів', 'Індексація'] },
-    { name: 'AI', items: ['Команда агентів Claude Code', 'Gemini', 'ChatGPT'] },
-    { name: 'Інструменти', items: ['Git', 'Vite', 'Webpack', 'Postman'] },
+    { name: 'React', items: ['React', 'Next.js', 'React Native', 'Expo', 'TypeScript', 'JavaScript (ES6+)', 'Керування станом', 'Форми'] },
+    { name: 'Vue', items: ['Vue.js 3 (Composition API)', 'Pinia', 'Vuex', 'Vue Router'] },
+    { name: 'Web', items: ['HTML5', 'CSS3 / SCSS', 'Адаптивний UI'] },
+    { name: 'Backend', items: ['Node.js', 'Express', 'REST APIs', 'WebSockets', 'OAuth 2.0 / JWT'] },
+    { name: 'Дані', items: ['PostgreSQL', 'SQL', 'Оптимізація запитів', 'Індексація'] },
+    { name: 'AI-інструменти', items: ['Claude Code (команда агентів, hooks, rules)', 'Gemini API (Vertex AI)', 'ChatGPT'] },
+    {
+      name: 'Деплой та інструменти',
+      items: ['Cloudflare (DNS, SSL, Pages)', 'Реліз в App Store і Google Play', 'Git', 'Vite', 'Webpack', 'npm', 'Postman', 'Chrome DevTools'],
+    },
   ],
   cvPdf: 'Завантажити CV (PDF)',
   copy: '© 2026 Богдан Гніденко',
-  langs: 'Англійська B1 · Українська — рідна',
+  langs: 'Англійська B2 · Українська — рідна',
 } satisfies Dictionary;

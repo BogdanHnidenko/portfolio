@@ -11,7 +11,7 @@ import type { Dictionary } from './types';
  */
 export const en = {
   titles: {
-    home: 'Bohdan Hnidenko — Full-Stack Developer',
+    home: 'Bohdan Hnidenko — React / Next.js Developer',
     work: 'Work — Bohdan Hnidenko',
     about: 'About — Bohdan Hnidenko',
     courses: 'Courses — Bohdan Hnidenko',
@@ -33,21 +33,21 @@ export const en = {
   status: 'Open to remote work · Worldwide',
   name: 'Bohdan Hnidenko',
   nameWords: ['Bohdan', 'Hnidenko'],
-  hl: ['Full-Stack Developer', 'React Native', 'AI Agent Workflows'],
+  hl: ['React / Next.js Developer', 'Vue.js · TypeScript', 'Full-Stack'],
   pitch:
-    '4 years shipping production products — from a cloud POS used by 1,000+ venues to my own mobile apps. I build end to end with my own team of AI agents.',
+    '4 years of commercial TypeScript experience. On a cloud POS platform used by 1,000+ restaurants and stores across Ukraine I built the QR menu / online store with Next.js and the kitchen display system with React. I ship products end to end — FieldQuote is live on the App Store and Google Play.',
   viewWork: 'View work',
   photoAlt: 'Photo placeholder',
   istats: [
-    { v: '4' + NB + 'yrs', l: 'commercial experience' },
-    { v: '1,000+', l: 'venues on the POS I worked on' },
-    { v: '~1' + NB + 'week', l: 'app MVP with my AI agents' },
+    { v: '4' + NB + 'yrs', l: 'commercial TypeScript experience' },
+    { v: '1,000+', l: 'restaurants and stores on the POS I worked on' },
+    { v: '~1' + NB + 'week', l: 'FieldQuote MVP with my AI agents' },
   ],
   workTiles: [
     {
       lbl: 'SkyService POS',
       title: 'POS terminal',
-      text: 'Catalog render for 1,000+ items on low-end POS devices.',
+      text: 'Catalog render for 1,000+ items in the Vue.js 3 POS terminal.',
       metric: '10–20' + NB + 's → <1' + NB + 's',
     },
     {
@@ -57,10 +57,10 @@ export const en = {
       metric: 'On App Store & Google Play',
     },
   ],
-  stackKey: ['React Native', 'Expo', 'TypeScript', 'Vue.js 3', 'Node.js', 'PostgreSQL', 'WebSockets', 'Claude Code'],
+  stackKey: ['React', 'Next.js', 'TypeScript', 'Vue.js 3', 'React Native', 'Node.js', 'PostgreSQL', 'Claude Code'],
   teaserLbl: 'Built by me',
   teaserTitle: 'My own team of AI agents',
-  teaserText: 'Orchestrator, builders, security pre-tester and QA: one job each, every change verified.',
+  teaserText: 'Orchestrator, builders, pre-tester and QA: one job each, every change reviewed and tested.',
   cHeadA: 'Open to full-time, contract and freelance',
   cHeadB: 'remote work.',
   cSub: 'I reply within a day.',
@@ -68,7 +68,8 @@ export const en = {
   allContacts: 'All contacts',
   workTitleA: 'Selected',
   workTitleB: 'work',
-  workLead: '4 years shipping production products — from a cloud POS used by 1,000+ venues to my own mobile apps.',
+  workLead:
+    '4 years of commercial TypeScript — from a cloud POS used by 1,000+ restaurants and stores across Ukraine to my own mobile app.',
   g1: 'SkyService POS',
   g1Meta: 'May 2023 – Jun 2026',
   g2: 'Mobile apps',
@@ -86,39 +87,40 @@ export const en = {
     right: 'FieldQuote — preview and client signature',
   },
   ndaTitle: 'Client apps under NDA',
-  ndaBody: 'Cross-platform React Native / Expo apps delivered to client requirements.',
+  ndaBody:
+    'Client apps built with React, React Native and TypeScript: features, API integration, delivery; domains, DNS, SSL and hosting on Cloudflare (Pages).',
   lProblem: 'Problem',
   lSolution: 'Solution',
   lResult: 'Result',
   cases: [
     {
-      title: 'POS terminal',
-      metric: '10–20' + NB + 's → <1' + NB + 's',
-      p:
-        'A catalog of 1,000+ items took 10–20' +
-        NB +
-        's to render on low-end POS devices, while ordering and payments had to stay realtime.',
-      s: 'Realtime ordering and payments over WebSockets; catalog rendering reworked for low-end hardware.',
-      r: 'Catalog render for 1,000+ items cut from 10–20' + NB + 's to under 1' + NB + 's.',
-      tags: ['Vue.js 3', 'TypeScript', 'Vuex/Pinia', 'WebSockets'],
+      title: 'QR menu / online store',
+      metric: 'Next.js · 1.5' + NB + 'yrs',
+      p: 'Restaurants and stores needed a guest-facing storefront for browsing the catalog and ordering.',
+      s: 'Storefront pages, product catalog and guest ordering UI built with Next.js, React and TypeScript, integrated with the Node.js REST API.',
+      r: 'Built Jan 2025 – Jun 2026 for a platform used by 1,000+ venues across Ukraine.',
+      tags: ['Next.js', 'React', 'TypeScript', 'REST API'],
       links: [{ label: 'Case study', href: '' }],
     },
     {
       title: 'Kitchen Display System',
       metric: '100+ orders / day / venue',
-      p: 'Kitchens need every order on screen as it comes in, in sync with the POS.',
-      s: 'Realtime KDS screens with stop-list management and POS sync.',
-      r: 'Handles 100+ orders a day per venue in realtime.',
-      tags: ['Vue.js', 'Vuex', 'WebSockets'],
+      p: 'Kitchens need every order on screen as it comes in.',
+      s: 'Realtime order screens built in React over WebSockets.',
+      r: 'Handles 100+ orders a day per venue.',
+      tags: ['React', 'TypeScript', 'WebSockets'],
       links: [{ label: 'Case study', href: '' }],
     },
     {
-      title: 'Marketplace module',
-      metric: 'DB → API → UI',
-      p: 'Products had to be managed in one place and connected to third-party POS systems.',
-      s: 'PostgreSQL + Node.js / Express REST API + UI: product CRUD with server-side validation and an image upload pipeline.',
-      r: 'One REST backend with third-party POS API integrations.',
-      tags: ['Node.js', 'Express', 'PostgreSQL', 'REST'],
+      title: 'Admin panel & POS terminal',
+      metric: '10–20' + NB + 's → <1' + NB + 's',
+      p:
+        'A POS catalog of 1,000+ items took 10–20' +
+        NB +
+        's to render, and the admin side had to include a marketplace module.',
+      s: 'Admin panel and POS terminal on Vue.js 3 (Composition API, Pinia, Vue Router), incl. the marketplace module end to end — PostgreSQL, REST API, admin UI. Redesigned list rendering and reactive data flow.',
+      r: 'Catalog render for 1,000+ items cut from 10–20' + NB + 's to under 1' + NB + 's.',
+      tags: ['Vue.js 3', 'Pinia', 'Vue Router', 'PostgreSQL'],
       links: [{ label: 'Case study', href: '' }],
     },
   ],
@@ -126,18 +128,21 @@ export const en = {
   aboutTitleB: 'me',
   prof: [
     { k: 'Now', v: 'FieldQuote — my own app, live on App Store & Google Play' },
-    { k: 'Before', v: 'SkyService POS · 2023–2026 · deputy team lead' },
+    { k: 'Before', v: 'SkyService POS · May 2023 – Jun 2026 · deputy team lead' },
     { k: 'Format', v: 'Remote · full-time, contract, freelance' },
-    { k: 'Languages', v: 'English B1 · Ukrainian native' },
+    { k: 'Languages', v: 'English B2 · Ukrainian native' },
   ],
   expTitle: 'Experience',
   jobs: [
     {
-      role: 'React Native Developer',
+      role: 'React / React Native Developer',
       org: 'Freelance & Own Products',
       period: '2025 – Present',
       place: 'Remote',
-      bullets: ['Own product FieldQuote — live on the App Store and Google Play.', 'Cross-platform client apps under NDA.'],
+      bullets: [
+        'Own product FieldQuote — live on the App Store and Google Play.',
+        'Client apps under NDA with React, React Native and TypeScript; Cloudflare (Pages) hosting.',
+      ],
     },
     {
       role: 'Frontend / Full-Stack Developer',
@@ -145,10 +150,12 @@ export const en = {
       period: 'May 2023 – Jun 2026',
       place: 'Remote',
       bullets: [
-        'Deputy team lead in a team of four.',
-        'Realtime POS & KDS.',
-        'Google and Apple OAuth.',
-        'Replaced legacy polling with callback-driven handling and async/await, eliminating a class of race-condition bugs.',
+        'Developed the QR menu / online store with Next.js, React and TypeScript (Jan 2025 – Jun 2026).',
+        'Built the kitchen display system (KDS) in React — realtime order screens over WebSockets, 100+ orders a day per venue.',
+        'Built the admin panel and POS terminal with Vue.js 3, incl. the marketplace module end to end.',
+        'Cut POS catalog render time for 1,000+ items from 10–20' + NB + 's to under 1' + NB + 's.',
+        'Deputy team lead in a team of four — covered for the team lead, reviewed code, made day-to-day technical decisions.',
+        'Replaced legacy polling with async/await, eliminating race-condition bugs; implemented Google and Apple OAuth 2.0 sign-in.',
       ],
     },
   ],
@@ -156,7 +163,7 @@ export const en = {
   aiTitleA: 'How I build',
   aiTitleB: 'with AI',
   aiLead:
-    'A team of role-based Claude Code agents, one job each. Every change ends verified on a real device or in the browser.',
+    'My own team of AI agents in Claude Code: a PM / orchestrator plans the work; backend, frontend and mobile agents implement it; a pre-tester reviews and a QA agent tests.',
   stPlan: 'Plan',
   stBuild: 'Build',
   stReview: 'Review',
@@ -166,17 +173,17 @@ export const en = {
   nBack: 'Backend agent',
   nFront: 'Frontend agent',
   nMobile: 'Mobile agent',
-  nSec: 'Security pre-tester',
+  nSec: 'Pre-tester',
   nQa: 'QA agent',
-  nDone: 'Verified on device / in browser',
-  rail: 'CLAUDE.md rules keep the code consistent across every agent.',
+  nDone: 'Verified by the QA agent',
+  rail: 'Hooks and dedicated rules keep every agent reliable and token-efficient.',
   aiCards: [
-    { k: 'Security', t: 'Caught a missing OAuth state / CSRF check in Google sign-in before release.' },
+    { k: 'Security', t: 'The agents caught and fixed a real bug: a missing OAuth state / CSRF check.' },
     {
       k: 'Automation',
-      t: 'Routine agent checks my email, monitors project status and alerts me when something goes down.',
+      t: 'A routine-automation agent checks my email and monitors project status.',
     },
-    { k: 'Speed', t: 'App MVP in ~1' + NB + 'week instead of 1–2' + NB + 'months.' },
+    { k: 'Speed', t: 'FieldQuote’s MVP took ~1' + NB + 'week.' },
   ],
   tools: 'Tools',
   aiRepo: 'Agent team repository on GitHub',
@@ -191,28 +198,37 @@ export const en = {
   courseCertificateAria: 'View certificate: {title} (opens in a new tab)',
   courses: {
     'claude-code-in-action': {
-      description: 'A course on working with Claude Code in real projects.',
+      description: 'Hooks, rules and agent workflows for real projects — applied to my agent team.',
       result: {
         text: 'Improved my agent team: hooks and dedicated rules instead of a single CLAUDE.md. Agents spend fewer tokens and work better.',
         linkLabel: 'See the agent team',
       },
     },
+    'vertex-ai-gemini-api': {
+      description:
+        'Intermediate Google Cloud skill badge: Gemini, Generative AI, Python, Vertex AI.',
+      skills: ['Gemini', 'Generative AI', 'Python', 'Vertex AI'],
+    },
     'openai-ai-foundations': {
       description:
-        'Basics of AI, large language models and ChatGPT: clear instructions, useful context, reviewing outputs and responsible use.',
+        'LLM fundamentals, prompt writing, context setting, output evaluation, responsible AI use.',
       skills: ['AI and LLM fundamentals', 'Prompt writing', 'Context setting', 'Output evaluation', 'Responsible AI use'],
     },
   },
   stackTitle: 'Stack',
   stack: [
-    { name: 'Mobile', items: ['React Native', 'Expo', 'TypeScript'] },
-    { name: 'Frontend', items: ['React', 'Vue.js 3', 'Pinia', 'Vuex', 'Vue Router'] },
-    { name: 'Backend', items: ['Node.js', 'Express', 'REST APIs', 'WebSockets', 'OAuth 2.0'] },
-    { name: 'Data', items: ['PostgreSQL', 'Query optimization', 'Indexing'] },
-    { name: 'AI', items: ['Claude Code agent team', 'Gemini', 'ChatGPT'] },
-    { name: 'Tooling', items: ['Git', 'Vite', 'Webpack', 'Postman'] },
+    { name: 'React', items: ['React', 'Next.js', 'React Native', 'Expo', 'TypeScript', 'JavaScript (ES6+)', 'State management', 'Forms'] },
+    { name: 'Vue', items: ['Vue.js 3 (Composition API)', 'Pinia', 'Vuex', 'Vue Router'] },
+    { name: 'Web', items: ['HTML5', 'CSS3 / SCSS', 'Responsive UI'] },
+    { name: 'Backend', items: ['Node.js', 'Express', 'REST APIs', 'WebSockets', 'OAuth 2.0 / JWT'] },
+    { name: 'Data', items: ['PostgreSQL', 'SQL', 'Query optimization', 'Indexing'] },
+    { name: 'AI tools', items: ['Claude Code (agent team, hooks, rules)', 'Gemini API (Vertex AI)', 'ChatGPT'] },
+    {
+      name: 'Deploy & Tools',
+      items: ['Cloudflare (DNS, SSL, Pages)', 'App Store & Google Play release', 'Git', 'Vite', 'Webpack', 'npm', 'Postman', 'Chrome DevTools'],
+    },
   ],
   cvPdf: 'Download CV (PDF)',
   copy: '© 2026 Bohdan Hnidenko',
-  langs: 'English B1 · Ukrainian native',
+  langs: 'English B2 · Ukrainian native',
 } satisfies Dictionary;

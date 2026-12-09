@@ -6,7 +6,7 @@ import { WIDTHS, eachWidth, checkLayout } from './_helpers/layout-checks';
 /** Ключ localStorage зі збереженими налаштуваннями (тема/мова). */
 const STORAGE_KEY = 'portfolio-settings';
 /** Очікувана назва файлу при збереженні. */
-const FILENAME = 'Bohdan_Hnidenko_React_Native_CV.pdf';
+const FILENAME = 'Bohdan_Hnidenko_Developer_CV.pdf';
 /** Поточний CV із public/, з яким порівнюємо розмір і вміст. */
 const ORIGINAL = path.resolve(__dirname, '../public/cv.pdf');
 /** Сторінки з кнопкою CV та її тест-ідентифікатор. */

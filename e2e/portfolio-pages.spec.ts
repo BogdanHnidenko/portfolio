@@ -18,7 +18,7 @@ const EXT = {
 
 /** Сторінки сайту: адреса, testid, заголовки вкладки EN/UA. */
 const PAGES = [
-  { path: '/', id: 'page-home', en: 'Bohdan Hnidenko — Full-Stack Developer', ua: 'Богдан Гніденко — Full-Stack розробник' },
+  { path: '/', id: 'page-home', en: 'Bohdan Hnidenko — React / Next.js Developer', ua: 'Богдан Гніденко — React / Next.js розробник' },
   { path: '/work', id: 'page-work', en: 'Work — Bohdan Hnidenko', ua: 'Роботи — Богдан Гніденко' },
   { path: '/about', id: 'page-about', en: 'About — Bohdan Hnidenko', ua: 'Про мене — Богдан Гніденко' },
   { path: '/contact', id: 'page-contact', en: 'Contact — Bohdan Hnidenko', ua: 'Контакти — Богдан Гніденко' },
@@ -159,35 +159,33 @@ test.describe('AC-1 сторінки й контент', () => {
     await open(page, '/');
     await expect(page.getByTestId('page-home')).toBeVisible();
     await expect(page.getByTestId('home-stat')).toHaveCount(3);
-    await expect(page.getByTestId('home-work-tile')).toHaveCount(3);
-    await expect(page.getByTestId('home-ai-tile').locator('> div').last().locator('> span')).toHaveCount(5);
+    await expect(page.getByTestId('home-work-tile')).toHaveCount(2);
     await expect(page.getByTestId('home-stack-tile').locator('> div').last().locator('> span')).toHaveCount(8);
     await expect(page.getByTestId('home-cta')).toBeVisible();
     await expect(page.getByTestId('home-links').locator('a')).toHaveCount(4);
     await expect(page.getByTestId('hero-name')).toHaveText(/Bohdan\s*Hnidenko/);
     await expect(page.getByTestId('hero-status')).toHaveText('Open to remote work · Worldwide');
     await expectTexts(page, [
-      'Full-Stack Developer', 'React Native', 'AI Agent Workflows',
-      '4 years shipping production products — from a cloud POS used by 1,000+ venues to my own mobile apps. I build end to end with my own team of AI agents.',
-      'Download CV', 'View work', '4 yrs', 'commercial experience', '1,000+', 'venues on the POS I worked on', '~1 week', 'app MVP with my AI agents',
-      'English B1 · Ukrainian native', 'SkyService POS', 'POS terminal', 'Catalog render for 1,000+ items on low-end POS devices.', '10–20 s → <1 s',
+      'React / Next.js Developer', 'Vue.js · TypeScript', 'Full-Stack',
+      '4 years of commercial TypeScript experience. On a cloud POS platform used by 1,000+ restaurants and stores across Ukraine I built the QR menu / online store with Next.js and the kitchen display system with React. I ship products end to end — FieldQuote is live on the App Store and Google Play.',
+      'Download CV', 'View work', '4 yrs', 'commercial TypeScript experience', '1,000+', 'restaurants and stores on the POS I worked on', '~1 week', 'FieldQuote MVP with my AI agents',
+      'English B2 · Ukrainian native', 'SkyService POS', 'POS terminal', 'Catalog render for 1,000+ items in the Vue.js 3 POS terminal.', '10–20 s → <1 s',
       'Own projects', 'FieldQuote', 'Offline-first quotes, invoices and client signatures for contractors.', 'On App Store & Google Play',
-      'My projects', 'AI Chat', 'Chat with AI and authentication, built full-stack.', 'Vue 3 · Node.js · PostgreSQL',
-      'How I build', 'With my own team of AI agents', 'PM / Orchestrator', 'Backend · Frontend · Mobile', 'Security pre-tester', 'QA agent', 'Verified',
-      'Stack', 'Vue.js 3', 'Node.js', 'PostgreSQL', 'WebSockets', 'Claude Code',
+      'Built by me', 'My own team of AI agents', 'Orchestrator, builders, pre-tester and QA: one job each, every change reviewed and tested.',
+      'Stack', 'React', 'Next.js', 'TypeScript', 'Vue.js 3', 'React Native', 'Node.js', 'PostgreSQL', 'Claude Code',
       'Open to full-time, contract and freelance remote work.', 'I reply within a day.', 'Email me', 'All contacts', '© 2026 Bohdan Hnidenko',
     ]);
   });
 
-  test('AC-1 [happy] Work: групи 3/2/1, 4 кейси, застосунки, банер, EN-тексти', async ({ page }) => {
+  test('AC-1 [happy] Work: групи 3/2, 3 кейси, застосунки, банер, EN-тексти', async ({ page }) => {
     await open(page, '/work');
     await expect(page.getByTestId('page-work')).toBeVisible();
-    await expect(page.getByTestId('work-group')).toHaveCount(3);
-    await expect(page.getByTestId('work-group-count')).toHaveText(['3', '2', '1']);
-    await expect(page.getByTestId('work-group-title')).toHaveText(['SkyService POS', 'Mobile apps', 'My projects']);
-    await expect(page.getByTestId('case-card')).toHaveCount(4);
-    await expect(page.getByTestId('case-title')).toHaveText(['POS terminal', 'Kitchen Display System', 'Marketplace module', 'AI Chat']);
-    await expect(page.getByTestId('case-metric')).toHaveCount(4);
+    await expect(page.getByTestId('work-group')).toHaveCount(2);
+    await expect(page.getByTestId('work-group-count')).toHaveText(['3', '2']);
+    await expect(page.getByTestId('work-group-title')).toHaveText(['SkyService POS', 'Mobile apps']);
+    await expect(page.getByTestId('case-card')).toHaveCount(3);
+    await expect(page.getByTestId('case-title')).toHaveText(['QR menu / online store', 'Kitchen Display System', 'Admin panel & POS terminal']);
+    await expect(page.getByTestId('case-metric')).toHaveCount(3);
     await expect(page.getByTestId('apps-card')).toBeVisible();
     await expect(page.getByTestId('app-own')).toBeVisible();
     await expect(page.getByTestId('app-nda')).toBeVisible();
@@ -195,29 +193,26 @@ test.describe('AC-1 сторінки й контент', () => {
     await expect(page.getByTestId('cta-band')).toBeVisible();
     await expect(page.getByTestId('work-title')).toHaveText(/Selected\s*work/i);
     await expectTexts(page, [
-      '4 years shipping production products — from a cloud POS used by 1,000+ venues to my own mobile apps.',
-      'May 2023 – Jun 2026', '10–20 s → <1 s', '100+ orders / day / venue', 'DB → API → UI', 'Chat + auth',
-      'A catalog of 1,000+ items took 10–20 s to render on low-end POS devices, while ordering and payments had to stay realtime.',
-      'Realtime ordering and payments over WebSockets; catalog rendering reworked for low-end hardware.',
+      '4 years of commercial TypeScript — from a cloud POS used by 1,000+ restaurants and stores across Ukraine to my own mobile app.',
+      'May 2023 – Jun 2026', '10–20 s → <1 s', '100+ orders / day / venue', 'Next.js · 1.5 yrs',
+      'Restaurants and stores needed a guest-facing storefront for browsing the catalog and ordering.',
+      'Storefront pages, product catalog and guest ordering UI built with Next.js, React and TypeScript, integrated with the Node.js REST API.',
+      'Built Jan 2025 – Jun 2026 for a platform used by 1,000+ venues across Ukraine.',
+      'Kitchens need every order on screen as it comes in.',
+      'Realtime order screens built in React over WebSockets.',
+      'Handles 100+ orders a day per venue.',
+      'A POS catalog of 1,000+ items took 10–20 s to render, and the admin side had to include a marketplace module.',
+      'Admin panel and POS terminal on Vue.js 3 (Composition API, Pinia, Vue Router), incl. the marketplace module end to end — PostgreSQL, REST API, admin UI. Redesigned list rendering and reactive data flow.',
       'Catalog render for 1,000+ items cut from 10–20 s to under 1 s.',
-      'Kitchens need every order on screen as it comes in, in sync with the POS.',
-      'Realtime KDS screens with stop-list management and POS sync.',
-      'Handles 100+ orders a day per venue in realtime.',
-      'Products had to be managed in one place and connected to third-party POS systems.',
-      'PostgreSQL + Node.js / Express REST API + UI: product CRUD with server-side validation and an image upload pipeline.',
-      'One REST backend with third-party POS API integrations.',
-      'Own project: an AI product built end to end.',
-      'Chat with AI and authentication on a Vue 3 + Node.js + PostgreSQL stack.',
-      'A working full-stack app — live demo and source on GitHub.',
-      'Problem', 'Solution', 'Result', 'Vuex/Pinia', 'Kitchen Display System',
+      'Problem', 'Solution', 'Result', 'Pinia', 'Kitchen Display System',
       'On App Store & Google Play', 'Quote on site. Get paid before you leave. An offline-first iOS & Android app for solo contractors: estimates, invoices, PDFs and client signatures right on the job.',
       'Get it on Google Play', 'Client apps under NDA', 'NDA',
-      'Cross-platform React Native / Expo apps delivered to client requirements.',
+      'Client apps built with React, React Native and TypeScript: features, API integration, delivery; domains, DNS, SSL and hosting on Cloudflare (Pages).',
       'Open to full-time, contract and freelance remote work.', 'Email me', 'All contacts',
     ]);
   });
 
-  test('AC-1 [happy] About: анкета, 2 посади, AI-схема, 3 картки, 6 рядків стеку, банер', async ({ page }) => {
+  test('AC-1 [happy] About: анкета, 2 посади, AI-схема, 3 картки, 7 рядків стеку, банер', async ({ page }) => {
     await open(page, '/about');
     await expect(page.getByTestId('page-about')).toBeVisible();
     await expect(page.getByTestId('profile-row')).toHaveCount(4);
@@ -225,23 +220,29 @@ test.describe('AC-1 сторінки й контент', () => {
     await expect(page.getByTestId('ai-flow')).toBeVisible();
     await expect(page.getByTestId('ai-card')).toHaveCount(3);
     await expect(page.getByTestId('ai-tools')).toBeVisible();
-    await expect(page.getByTestId('stack-row')).toHaveCount(6);
+    await expect(page.getByTestId('stack-row')).toHaveCount(7);
     await expect(page.getByTestId('cta-band')).toBeVisible();
     await expect(page.getByTestId('about-title')).toBeVisible();
     await expectTexts(page, [
-      'Now', 'FieldQuote — my own app, live on App Store & Google Play', 'Before', 'SkyService POS · 2023–2026 · deputy team lead',
-      'Format', 'Remote · full-time, contract, freelance', 'Languages', 'English B1 · Ukrainian native',
-      'Experience', '2025 – Present', 'React Native Developer', 'Freelance & Own Products',
-      'Own product FieldQuote — live on the App Store and Google Play.', 'Cross-platform client apps under NDA.',
-      'May 2023 – Jun 2026', 'Frontend / Full-Stack Developer', 'Deputy team lead in a team of four.', 'Realtime POS & KDS.', 'Google and Apple OAuth.',
-      'Replaced legacy polling with callback-driven handling and async/await, eliminating a class of race-condition bugs.',
-      'AI Workflow', 'A team of role-based Claude Code agents, one job each. Every change ends verified on a real device or in the browser.',
-      'Plan', 'Build', 'Review', 'Test', 'Verify', 'PM / Orchestrator', 'Backend agent', 'Frontend agent', 'Mobile agent', 'Security pre-tester', 'QA agent',
-      'Verified on device / in browser', 'CLAUDE.md rules keep the code consistent across every agent.',
-      'Caught a missing OAuth state / CSRF check in Google sign-in before release.',
-      'Routine agent checks my email, monitors project status and alerts me when something goes down.',
-      'App MVP in ~1 week instead of 1–2 months.', 'Tools', 'Gemini', 'ChatGPT', 'Stack',
-      'Query optimization', 'Indexing', 'Claude Code agent team', 'Webpack', 'Postman', 'Vue Router', 'OAuth 2.0',
+      'Now', 'FieldQuote — my own app, live on App Store & Google Play', 'Before', 'SkyService POS · May 2023 – Jun 2026 · deputy team lead',
+      'Format', 'Remote · full-time, contract, freelance', 'Languages', 'English B2 · Ukrainian native',
+      'Experience', '2025 – Present', 'React / React Native Developer', 'Freelance & Own Products',
+      'Own product FieldQuote — live on the App Store and Google Play.',
+      'Client apps under NDA with React, React Native and TypeScript; Cloudflare (Pages) hosting.',
+      'May 2023 – Jun 2026', 'Frontend / Full-Stack Developer',
+      'Developed the QR menu / online store with Next.js, React and TypeScript (Jan 2025 – Jun 2026).',
+      'Built the kitchen display system (KDS) in React — realtime order screens over WebSockets, 100+ orders a day per venue.',
+      'Built the admin panel and POS terminal with Vue.js 3, incl. the marketplace module end to end.',
+      'Cut POS catalog render time for 1,000+ items from 10–20 s to under 1 s.',
+      'Deputy team lead in a team of four — covered for the team lead, reviewed code, made day-to-day technical decisions.',
+      'Replaced legacy polling with async/await, eliminating race-condition bugs; implemented Google and Apple OAuth 2.0 sign-in.',
+      'AI Workflow', 'My own team of AI agents in Claude Code: a PM / orchestrator plans the work; backend, frontend and mobile agents implement it; a pre-tester reviews and a QA agent tests.',
+      'Plan', 'Build', 'Review', 'Test', 'Verify', 'PM / Orchestrator', 'Backend agent', 'Frontend agent', 'Mobile agent', 'Pre-tester', 'QA agent',
+      'Verified by the QA agent', 'Hooks and dedicated rules keep every agent reliable and token-efficient.',
+      'The agents caught and fixed a real bug: a missing OAuth state / CSRF check.',
+      'A routine-automation agent checks my email and monitors project status.',
+      'FieldQuote’s MVP took ~1 week.', 'Tools', 'Gemini', 'ChatGPT', 'Stack',
+      'Query optimization', 'Indexing', 'Claude Code (agent team, hooks, rules)', 'Webpack', 'Postman', 'Vue Router', 'OAuth 2.0 / JWT', 'Chrome DevTools',
       'Download CV', 'All contacts',
     ]);
   });
@@ -304,9 +305,9 @@ test.describe('AC-1 сторінки й контент', () => {
   test('AC-1 [boundary] кожен data-testid зі списку обовʼязкових присутній рівно стільки разів, скільки в специфікації', async ({ page }) => {
     // Очікувана кількість testid для кожної сторінки
     const expected: Record<string, Record<string, number>> = {
-      '/': { 'home-stat': 3, 'home-work-tile': 3, 'home-ai-tile': 1, 'home-stack-tile': 1, 'home-cta': 1, 'home-email': 1, 'home-links': 1, 'photo-badge': 1, 'home-photo': 1, 'cv-hero': 1, 'view-work': 1 },
-      '/work': { 'work-group': 3, 'case-card': 4, 'case-link': 1, 'apps-card': 1, 'app-own': 1, 'app-nda': 1, 'apps-stage': 1, 'cta-band': 1, 'band-primary': 1, 'band-contacts': 1 },
-      '/about': { 'profile-row': 4, 'job': 2, 'ai-card': 3, 'stack-row': 6, 'about-avatar': 1, 'about-photo': 1, 'section-experience': 1, 'section-ai': 1, 'section-stack': 1, 'ai-flow': 1, 'ai-tools': 1, 'cta-band': 1 },
+      '/': { 'home-stat': 3, 'home-work-tile': 2, 'home-ai-tile': 1, 'home-stack-tile': 1, 'home-cta': 1, 'home-email': 1, 'home-links': 1, 'photo-badge': 1, 'home-photo': 1, 'cv-hero': 1, 'view-work': 1 },
+      '/work': { 'work-group': 2, 'case-card': 3, 'case-link': 0, 'apps-card': 1, 'app-own': 1, 'app-nda': 1, 'apps-stage': 1, 'cta-band': 1, 'band-primary': 1, 'band-contacts': 1 },
+      '/about': { 'profile-row': 4, 'job': 2, 'ai-card': 3, 'stack-row': 7, 'about-avatar': 1, 'about-photo': 1, 'section-experience': 1, 'section-ai': 1, 'section-stack': 1, 'ai-flow': 1, 'ai-tools': 1, 'cta-band': 1 },
       '/contact': { 'contact-email': 1, 'contact-linkedin': 1, 'contact-github': 1, 'contact-telegram': 1, 'cv-contact': 1 },
     };
     for (const [path, ids] of Object.entries(expected)) {
@@ -610,20 +611,20 @@ test.describe('AC-4 мова', () => {
   /** UA-тексти для перевірки на кожній сторінці. */
   const UA: Record<string, string[]> = {
     '/': [
-      'Роботи', 'Про мене', 'Контакти', 'Завантажити CV', 'Відкритий до віддаленої роботи', 'Богдан', 'Гніденко', 'Full-Stack розробник', 'Робота з AI-агентами',
-      '4 роки випускаю продакшн-продукти — від хмарного POS, яким користуються 1 000+ закладів, до власних мобільних застосунків. Будую від початку до кінця з власною командою AI-агентів.',
-      'Мої роботи', '4 роки', 'комерційного досвіду', '1 000+', 'закладів на POS, над яким я працював', '~7 днів', 'MVP застосунку з AI-агентами',
-      'POS-термінал', 'Рендер каталогу з 1 000+ позицій на слабких POS-пристроях.', '10–20 с → <1 с', 'Власні проєкти', 'FieldQuote',
-      'Офлайн-кошториси, інвойси та підпис клієнта для контракторів.', 'В App Store і Google Play', 'Мої проєкти', 'Чат з AI та авторизація, повний стек.', 'Як я будую', 'З власною командою AI-агентів',
-      'PM / Оркестратор', 'Security пре-тестер', 'QA-агент', 'Перевірено',
+      'Роботи', 'Про мене', 'Контакти', 'Завантажити CV', 'Відкритий до віддаленої роботи', 'Богдан', 'Гніденко', 'React / Next.js розробник', 'Vue.js · TypeScript', 'Full-Stack',
+      '4 роки комерційного досвіду з TypeScript. На хмарній POS-платформі, якою користуються 1 000+ ресторанів і магазинів в Україні, я створив QR-меню / онлайн-магазин на Next.js і систему кухонних екранів (KDS) на React. Випускаю продукти від початку до кінця — FieldQuote уже в App Store і Google Play.',
+      'Мої роботи', '4 роки', 'комерційного досвіду з TypeScript', '1 000+', 'ресторанів і магазинів на POS, над яким я працював', '~7 днів', 'MVP FieldQuote з AI-агентами',
+      'POS-термінал', 'Рендер каталогу з 1 000+ позицій у POS-терміналі на Vue.js 3.', '10–20 с → <1 с', 'Власні проєкти', 'FieldQuote',
+      'Офлайн-кошториси, інвойси та підпис клієнта для контракторів.', 'В App Store і Google Play', 'Моя розробка', 'Моя команда AI-агентів',
+      'Оркестратор, розробники, пре-тестер і QA: у кожного одна роль, кожна зміна перевірена й протестована.',
       'Відкритий до повної зайнятості, контракту та фрилансу', 'віддалено.', 'Відповідаю протягом доби.', 'Написати на email', 'Усі контакти',
     ],
     '/work': [
-      'Роботи', 'Вибрані', 'трав. 2023 – черв. 2026', 'Мобільні застосунки', 'Мої проєкти', 'Проблема', 'Рішення', 'Результат', 'В App Store',
+      'Роботи', 'Вибрані', 'трав. 2023 – черв. 2026', 'Мобільні застосунки', 'Проблема', 'Рішення', 'Результат', 'В App Store',
       'FieldQuote', 'Клієнтські застосунки під NDA', 'Клієнтські продукти', 'Усі контакти', 'Написати на email',
       'Завантажити з Google Play',
       'Кошторис на обʼєкті — оплата ще до відʼїзду. Офлайн-застосунок для iOS та Android для контракторів-одинаків: кошториси, інвойси, PDF і підпис клієнта просто на місці.',
-      'Кросплатформні застосунки на React Native / Expo, створені за вимогами клієнтів.',
+      'Клієнтські застосунки на React, React Native і TypeScript: функціонал, інтеграція з API, доставка; домени, DNS, SSL і хостинг на Cloudflare (Pages).',
     ],
     '/about': [
       'Про мене', 'Досвід', 'Формат', 'Мови', 'Усі контакти', 'Завантажити CV', 'Стек',
@@ -668,12 +669,12 @@ test.describe('AC-4 мова', () => {
 
   test('AC-4 [happy] UA: кейси Work мають переклад зі словника макета', async ({ page }) => {
     await open(page, '/work', { lang: 'ua' });
-    await expect(page.getByTestId('work-group-title')).toHaveCount(3);
-    await expect(page.getByTestId('case-card')).toHaveCount(4);
-    await expect(page.getByTestId('case-link')).toHaveCount(1);
+    await expect(page.getByTestId('work-group-title')).toHaveCount(2);
+    await expect(page.getByTestId('case-card')).toHaveCount(3);
+    await expect(page.getByTestId('case-link')).toHaveCount(0);
     // Жоден заголовок кейсу не пустий і не англомовний «undefined»
     for (const t of await page.getByTestId('case-title').allInnerTexts()) expect(t.trim().length).toBeGreaterThan(2);
-    await expect(page.getByTestId('case-title').first()).toHaveText('POS-термінал');
+    await expect(page.getByTestId('case-title').first()).toHaveText('QR-меню / онлайн-магазин');
   });
 
   test('AC-4 [navigation] мова зберігається при переходах і після перезавантаження', async ({ page }) => {
@@ -894,7 +895,7 @@ test.describe('AC-6 фото', () => {
     await expect(page.getByTestId('home-photo').getByTestId('photo-placeholder')).toBeVisible();
     await expect(page.getByTestId('photo-img')).toHaveCount(0);
     await expect(page.getByTestId('photo-badge')).toBeVisible();
-    await expect(page.getByTestId('photo-badge')).toHaveText('English B1 · Ukrainian native');
+    await expect(page.getByTestId('photo-badge')).toHaveText('English B2 · Ukrainian native');
     await expect(page.getByTestId('home-photo')).not.toContainText(/Your photo|Твоє фото/);
   });
 
@@ -999,7 +1000,7 @@ test.describe('AC-6 фото', () => {
     await mockPhoto(page, '404');
     await page.reload();
     await expect(page.getByTestId('photo-placeholder')).toBeVisible();
-    await expect(page.getByTestId('photo-badge')).toContainText('Англійська B1');
+    await expect(page.getByTestId('photo-badge')).toContainText('Англійська B2');
   });
 
   test('AC-6 [interrupt] фото вдалося пізніше (повільна відповідь): спочатку не зламана іконка, потім зображення', async ({ page }) => {
@@ -1051,13 +1052,9 @@ test.describe('AC-7 посилання', () => {
     }
   });
 
-  test('AC-7 [data] case-link: лише «GitHub» в AI Chat, URL правильний', async ({ page }) => {
+  test('AC-7 [data] case-link: у кейсах немає посилань (заглушки не рендеряться)', async ({ page }) => {
     await open(page, '/work');
-    await expect(page.getByTestId('case-link')).toHaveCount(1);
-    await expect(page.getByTestId('case-link')).toHaveText('GitHub');
-    await expect(page.getByTestId('case-link')).toHaveAttribute('href', EXT.github);
-    await expect(page.getByTestId('case-card').nth(3)).toContainText('AI Chat');
-    await expect(page.getByTestId('case-card').nth(3).getByTestId('case-link')).toHaveCount(1);
+    await expect(page.getByTestId('case-link')).toHaveCount(0);
     for (let i = 0; i < 3; i++) await expect(page.getByTestId('case-card').nth(i).locator('a')).toHaveCount(0);
   });
 
@@ -1087,7 +1084,7 @@ test.describe('AC-7 посилання', () => {
     await expect(page.getByTestId('cv-contact')).toHaveAttribute('href', '/cv.pdf');
     await expect(page.getByTestId('contact-github')).toHaveAttribute('href', EXT.github);
     await page.goto('/work');
-    await expect(page.getByTestId('case-link')).toHaveCount(1);
+    await expect(page.getByTestId('case-link')).toHaveCount(0);
     await expect(page.getByTestId('band-primary')).toHaveAttribute('href', MAIL);
   });
 
@@ -1096,7 +1093,7 @@ test.describe('AC-7 посилання', () => {
     await page.route('**/cv.pdf', (r) => r.fulfill({ status: 200, contentType: 'application/pdf', body: '%PDF-1.4' }));
     // Подія завантаження
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('band-primary').click()]);
-    expect(download.suggestedFilename()).toBe('Bohdan_Hnidenko_React_Native_CV.pdf');
+    expect(download.suggestedFilename()).toBe('Bohdan_Hnidenko_Developer_CV.pdf');
     await expect(page).toHaveURL(/\/about$/);
     await expect(page.getByTestId('page-about')).toBeVisible();
   });

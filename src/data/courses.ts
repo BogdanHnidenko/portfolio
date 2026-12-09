@@ -30,6 +30,13 @@ interface CourseRecord {
  */
 const RECORDS = [
   {
+    id: 'vertex-ai-gemini-api',
+    title: 'Explore Generative AI with the Vertex AI Gemini API Skill Badge',
+    issuer: 'Google Cloud',
+    issuedAt: '2026-12-09',
+    certificateUrl: 'https://www.credly.com/badges/a96e5f27-2872-46ec-bbd8-f97a9ddcf6ce/public_url',
+  },
+  {
     id: 'claude-code-in-action',
     title: 'Claude Code in action',
     issuer: 'Claude Academy · Anthropic',

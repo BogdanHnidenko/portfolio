@@ -53,7 +53,7 @@ describe('словник', () => {
       expect(dict.prof).toHaveLength(4);
       expect(dict.jobs).toHaveLength(2);
       expect(dict.aiCards).toHaveLength(3);
-      expect(dict.stack).toHaveLength(6);
+      expect(dict.stack).toHaveLength(7);
     }
   });
 
@@ -71,12 +71,12 @@ describe('словник', () => {
     expect(en).toMatchObject({
       teaserLbl: 'Built by me',
       teaserTitle: 'My own team of AI agents',
-      teaserText: 'Orchestrator, builders, security pre-tester and QA: one job each, every change verified.',
+      teaserText: 'Orchestrator, builders, pre-tester and QA: one job each, every change reviewed and tested.',
     });
     expect(ua).toMatchObject({
       teaserLbl: 'Моя розробка',
       teaserTitle: 'Моя команда AI-агентів',
-      teaserText: 'Оркестратор, розробники, security пре-тестер і QA: у кожного одна роль, кожна зміна перевірена.',
+      teaserText: 'Оркестратор, розробники, пре-тестер і QA: у кожного одна роль, кожна зміна перевірена й протестована.',
     });
   });
 
@@ -158,7 +158,7 @@ describe('словник', () => {
   });
 
   it('зберігає нерозривні пробіли з макета', () => {
-    expect(dictionaries.en.cases[0].metric).toBe('10–20 s → <1 s');
+    expect(dictionaries.en.cases[2].metric).toBe('10–20 s → <1 s');
     expect(dictionaries.en.istats[0].v).toBe('4 yrs');
     expect(dictionaries.ua.istats[1].v).toBe('1 000+');
     expect(dictionaries.ua.istats[2].v).toBe('~7 днів');
@@ -166,14 +166,14 @@ describe('словник', () => {
 
   it('має заголовки вкладок для кожної сторінки й коди мови html', () => {
     expect(dictionaries.en.titles).toEqual({
-      home: 'Bohdan Hnidenko — Full-Stack Developer',
+      home: 'Bohdan Hnidenko — React / Next.js Developer',
       work: 'Work — Bohdan Hnidenko',
       about: 'About — Bohdan Hnidenko',
       courses: 'Courses — Bohdan Hnidenko',
       contact: 'Contact — Bohdan Hnidenko',
     });
     expect(dictionaries.ua.titles).toEqual({
-      home: 'Богдан Гніденко — Full-Stack розробник',
+      home: 'Богдан Гніденко — React / Next.js розробник',
       work: 'Роботи — Богдан Гніденко',
       about: 'Про мене — Богдан Гніденко',
       courses: 'Курси — Богдан Гніденко',
