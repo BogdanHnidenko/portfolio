@@ -197,6 +197,11 @@ export const en = {
         linkLabel: 'See the agent team',
       },
     },
+    'vertex-ai-gemini-api': {
+      description:
+        'Intermediate Google Cloud skill badge: building generative AI applications with the Gemini API on Vertex AI.',
+      skills: ['Gemini', 'Generative AI', 'Python', 'Vertex AI'],
+    },
     'openai-ai-foundations': {
       description:
         'Basics of AI, large language models and ChatGPT: clear instructions, useful context, reviewing outputs and responsible use.',

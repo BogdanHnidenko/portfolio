@@ -204,6 +204,11 @@ export const ua = {
         linkLabel: 'Переглянути команду агентів',
       },
     },
+    'vertex-ai-gemini-api': {
+      description:
+        'Бейдж середнього рівня від Google Cloud: створення застосунків із генеративним ШІ за допомогою Gemini API у Vertex AI.',
+      skills: ['Gemini', 'Генеративний ШІ', 'Python', 'Vertex AI'],
+    },
     'openai-ai-foundations': {
       description:
         'Основи AI, великих мовних моделей і ChatGPT: чіткі інструкції, корисний контекст, перевірка відповідей і відповідальне використання.',

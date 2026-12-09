@@ -317,10 +317,12 @@ describe('App — курси', () => {
       lang: 'en',
       title: 'Courses — Bohdan Hnidenko',
       heading: 'Courses & certificates',
-      issued: ['Issued December 8, 2026', 'Issued December 7, 2026'],
+      issued: ['Issued December 9, 2026', 'Issued December 8, 2026', 'Issued December 7, 2026'],
       validUntil: 'Valid until June 7, 2027',
       certificate: 'View certificate',
       aria: 'View certificate: AI Foundations (opens in a new tab)',
+      geminiAria: 'View certificate: Explore Generative AI with the Vertex AI Gemini API Skill Badge (opens in a new tab)',
+      geminiSkills: ['Gemini', 'Generative AI', 'Python', 'Vertex AI'],
       skills: ['AI and LLM fundamentals', 'Prompt writing', 'Context setting', 'Output evaluation', 'Responsible AI use'],
       result: 'What I built with it',
       resultLink: 'See the agent team',
@@ -329,15 +331,17 @@ describe('App — курси', () => {
       lang: 'ua',
       title: 'Курси — Богдан Гніденко',
       heading: 'Курси та сертифікати',
-      issued: ['Видано8 грудня 2026 р.', 'Видано7 грудня 2026 р.'],
+      issued: ['Видано9 грудня 2026 р.', 'Видано8 грудня 2026 р.', 'Видано7 грудня 2026 р.'],
       validUntil: 'Діє до7 червня 2027 р.',
       certificate: 'Переглянути сертифікат',
       aria: 'Переглянути сертифікат: AI Foundations (відкриється в новій вкладці)',
+      geminiAria: 'Переглянути сертифікат: Explore Generative AI with the Vertex AI Gemini API Skill Badge (відкриється в новій вкладці)',
+      geminiSkills: ['Gemini', 'Генеративний ШІ', 'Python', 'Vertex AI'],
       skills: ['Основи AI та LLM', 'Написання промптів', 'Задання контексту', 'Оцінка відповідей', 'Відповідальне використання AI'],
       result: 'Що я зробив завдяки курсу',
       resultLink: 'Переглянути команду агентів',
     },
-  ] as const)('сторінка показує обидва курси, новіший першим (мова $lang)', (copy) => {
+  ] as const)('сторінка показує всі три курси, новіший першим (мова $lang)', (copy) => {
     act(() => {
       useSettings.setState({ lang: copy.lang });
     });
@@ -347,20 +351,28 @@ describe('App — курси', () => {
     // Картки курсів у порядку DOM
     const cards = within(screen.getByTestId('page-courses')).getAllByRole('article');
     expect(cards.map((card) => card.getAttribute('data-testid'))).toEqual([
+      'course-vertex-ai-gemini-api',
       'course-claude-code-in-action',
       'course-openai-ai-foundations',
     ]);
-    // Картки обох курсів
-    const [claude, openai] = cards as [HTMLElement, HTMLElement];
+    // Картки всіх курсів
+    const [gemini, claude, openai] = cards as [HTMLElement, HTMLElement, HTMLElement];
+    expect(within(gemini).getByRole('heading', { level: 3 })).toHaveTextContent(
+      'Explore Generative AI with the Vertex AI Gemini API Skill Badge',
+    );
+    expect(gemini).toHaveTextContent('Google Cloud');
     expect(within(claude).getByRole('heading', { level: 3 })).toHaveTextContent('Claude Code in action');
     expect(claude).toHaveTextContent('Claude Academy · Anthropic');
     expect(openai).toHaveTextContent('OpenAI Academy');
     // Між підписом і значенням дати відступ задає CSS (gap), тому порівнюємо без пробілів
     const compact = (element: HTMLElement) => (element.querySelector('dl')?.textContent ?? '').replace(/\s/g, '');
-    expect(compact(claude)).toBe(copy.issued[0].replace(/\s/g, ''));
-    expect(compact(openai)).toBe((copy.issued[1] + copy.validUntil).replace(/\s/g, ''));
+    // Gemini-бейдж не спливає: лише дата видачі, без «дійсний до»
+    expect(compact(gemini)).toBe(copy.issued[0].replace(/\s/g, ''));
+    expect(compact(claude)).toBe(copy.issued[1].replace(/\s/g, ''));
+    expect(compact(openai)).toBe((copy.issued[2] + copy.validUntil).replace(/\s/g, ''));
 
     for (const [id, href] of [
+      ['vertex-ai-gemini-api', 'https://www.credly.com/badges/a96e5f27-2872-46ec-bbd8-f97a9ddcf6ce/public_url'],
       ['claude-code-in-action', 'https://academy.claude.com/verify/bbaa5bd422356f9752d446b5a9f035d7'],
       ['openai-ai-foundations', 'https://oaiacademy.credential.net/aff5342e-0a6e-4852-b60b-defff527917d#acc.GNIsnZQF'],
     ]) {
@@ -372,6 +384,9 @@ describe('App — курси', () => {
       expect(certificate).toHaveAttribute('rel', 'noopener noreferrer');
     }
     expect(screen.getByTestId('course-openai-ai-foundations-certificate')).toHaveAttribute('aria-label', copy.aria);
+    expect(screen.getByTestId('course-vertex-ai-gemini-api-certificate')).toHaveAttribute('aria-label', copy.geminiAria);
+    for (const skill of copy.geminiSkills) expect(within(gemini).getByText(skill)).toBeInTheDocument();
+    expect(screen.queryByTestId('course-vertex-ai-gemini-api-result')).not.toBeInTheDocument();
     for (const skill of copy.skills) expect(within(openai).getByText(skill)).toBeInTheDocument();
     expect(screen.queryByTestId('course-openai-ai-foundations-result')).not.toBeInTheDocument();
     expect(screen.getByTestId('course-claude-code-in-action-result')).toHaveTextContent(copy.result);
