@@ -30,6 +30,14 @@ interface CourseRecord {
  */
 const RECORDS = [
   {
+    id: 'openai-scope-ai-solutions',
+    title: 'Scope AI Solutions',
+    issuer: 'OpenAI Academy',
+    issuedAt: '2026-12-14',
+    expiresAt: '2027-06-14',
+    certificateUrl: 'https://oaiacademy.credential.net/502514d4-4bc2-4b3a-9ddb-5f5102dc904a#acc.BG1LouJi',
+  },
+  {
     id: 'vertex-ai-gemini-api',
     title: 'Explore Generative AI with the Vertex AI Gemini API Skill Badge',
     issuer: 'Google Cloud',
