@@ -1,4 +1,5 @@
-// Сторінка About: шапка з анкетою й фото, таймлайн досвіду, картки AI-процесу, рядок інструментів з репозиторієм, рядки стеку.
+// Сторінка About: шапка з анкетою й фото, Summary, ключові результати, таймлайн досвіду, картки AI-проєктів,
+// панель інструментів і сертифікатів, рядки стеку.
 @use '../styles/breakpoints' as *;
 
 .aboutHead {
@@ -50,6 +51,93 @@
   // Фото по центру висоти текстової колонки, щоб під ним не лишалось порожнечі; текст лишається вирівняним по верху
   align-self: center;
   width: 100%;
+}
+
+// Summary і ключові результати виглядають одним блоком: між ними немає лінії, а відстань дорівнює нижньому відступу
+// Summary. Подвоєні селектори перекривають відступи `.sec` незалежно від порядку CSS
+.secSummary.secSummary {
+  padding-bottom: 56px;
+}
+
+.secResults.secResults {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.summary {
+  margin: 28px 0 0;
+  max-width: 34em;
+  font-size: 24px;
+  line-height: 1.5;
+  font-weight: 450;
+  letter-spacing: -0.018em;
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+// Картки з ключовими цифрами
+.results {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.res {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 232px;
+}
+
+.resK {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+// Синій ромбик — роль «AI»; подвійний селектор перекриває оранжевий колір `.grpDot`
+.dotAi.dotAi {
+  background: var(--accent);
+}
+
+.resVal {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.resPre {
+  font: 500 13px/1 $font-mono;
+  color: var(--faint);
+}
+
+.resV {
+  font-size: 48px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Відступ від числа дає нерозривний пробіл у тексті, тож скрінрідер читає число й одиницю окремими словами
+.resU {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+
+// Пояснення притиснуте донизу картки
+.resT {
+  margin: auto 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: pretty;
 }
 
 // Таймлайн досвіду
@@ -120,7 +208,7 @@
   }
 }
 
-// Картки з прикладами роботи агентів
+// Картки AI-проєктів
 .aiCards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -129,31 +217,189 @@
 }
 
 .aiCard {
-  padding: 24px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
-.aiCardT {
+.aiK {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+// Лейбл AI-картки синій; подвійний селектор перекриває колір базового `.lbl`
+.aiLbl.aiLbl {
+  color: var(--accent-text);
+}
+
+.aiH {
+  margin: 2px 0 0;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+.aiP {
   margin: 0;
-  font-size: 16.5px;
-  line-height: 1.5;
-  letter-spacing: -0.01em;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--muted);
   text-wrap: pretty;
 }
 
-.tools {
+// Плашка-доказ із галочкою
+.proof {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-top: 24px;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in oklab, var(--accent) 22%, transparent);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+
+  svg {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    color: var(--accent-text);
+  }
 }
 
-// Кнопка репозиторію агентів притиснута до правого краю рядка інструментів
-.repo {
-  margin-left: auto;
+// Посилання притиснуте донизу картки, його текст вирівняний по лівому краю вмісту
+.aiLink {
+  align-self: flex-start;
+  margin: auto 0 -8px -10px;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+// Панель «інструменти + сертифікати»: як картка, але без підйому при наведенні
+.toolbox {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.tbCol {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+
+  & + & {
+    border-left: 1px solid var(--line);
+  }
+}
+
+// Теги інструментів як у стеку; довгий підпис переноситься, щоб не було скролу на 320 px.
+// Селектор з тегом перекриває базовий `.tag` незалежно від порядку CSS
+.toolTags > span {
+  height: auto;
+  min-height: 34px;
+  padding: 6px 13px;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: normal;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.certs {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+// Рядок сертифіката: печатка, назва з видавцем, стрілка
+.cert {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 16px;
+  gap: 12px;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 8px 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--text);
+  transition: background 0.2s;
+
+  &:hover {
+    background: var(--surface2);
+  }
+
+  &:hover .certArr {
+    color: var(--accent2-text);
+    transform: translate(2px, -2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.seal {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border: 1px solid color-mix(in oklab, var(--accent) 25%, transparent);
+}
+
+// Назва курсу — щонайбільше два рядки з «…»; повна назва є в aria-label посилання
+.certT {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14.5px;
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.certI {
+  display: block;
+  margin-top: 4px;
+  font: 500 11.5px/1.2 $font-mono;
+  color: var(--faint);
+}
+
+.certArr {
+  color: var(--faint);
+  transition:
+    transform 0.25s,
+    color 0.2s;
+}
+
+.allCourses {
+  align-self: flex-start;
+  margin: -4px 0 -8px -10px;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 .stack {
@@ -169,17 +415,36 @@
   padding: 20px 0;
   border-bottom: 1px solid var(--line);
 
-  // Теги стеку більші й контрастніші за звичайні
+  // Теги стеку більші й контрастніші за звичайні; довгий пункт (Next.js з режимами) переноситься всередині тега
   > :last-child > * {
-    height: 34px;
-    padding: 0 13px;
+    height: auto;
+    min-height: 34px;
+    padding: 6px 13px;
     font-size: 13px;
+    line-height: 1.3;
+    white-space: normal;
     color: var(--text);
     background: var(--surface);
   }
 }
 
+@include tablet {
+  .results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @include narrow {
+  .toolbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // Колонки одна під одною: розділювач стає горизонтальним
+  .tbCol + .tbCol {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
   .aboutPhoto {
     display: none;
   }
@@ -199,16 +464,34 @@
 }
 
 @include phone {
-  // Кнопка репозиторію окремим рядком на всю ширину; довгий UA-підпис переноситься, щоб не було скролу на 360 px.
-  // Селектор з тегом перекриває висоту й nowrap базової кнопки
-  .tools a.repo {
-    margin-left: 0;
-    width: 100%;
-    height: auto;
-    min-height: 44px;
-    padding-block: 8px;
-    white-space: normal;
-    text-align: center;
+  .secSummary.secSummary {
+    padding-bottom: 40px;
+  }
+
+  .summary {
+    margin-top: 22px;
+    font-size: 19px;
+    line-height: 1.55;
+  }
+
+  .results {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .res {
+    min-height: 0;
+    padding: 22px;
+  }
+
+  .resV {
+    font-size: 44px;
+  }
+
+  .aiCard,
+  .tbCol {
+    padding: 22px;
   }
 
   .chiprow {
@@ -230,7 +513,7 @@
   }
 
   .stRow {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     padding: 18px 0;
   }

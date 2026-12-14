@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>resume-profile-sync — mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+/* Токени з src/styles/_tokens.scss: світла тема; темна через prefers-color-scheme (design-shot --scheme dark) */
+:root{--bg:#f6f6f4;--bg2:#eeeeeb;--surface:#fff;--surface2:#f4f4f2;--line:rgba(14,15,20,.08);--line2:rgba(14,15,20,.15);--text:#111318;--muted:#4d515c;--faint:#61656f;--accent:#1c5fe0;--accent-text:#1a4fc0;--accent-soft:rgba(28,95,224,.08);--accent2:#f2683a;--accent2-text:#c2410c;--accent2-hi:#ea7a4a;--accent2-soft:rgba(242,104,58,.09);--on-accent2:#1a0a05;--grid:rgba(10,20,48,.05);--shadow:0 1px 2px rgba(10,20,48,.04),0 18px 36px -26px rgba(10,20,48,.22);--mono:'Geist Mono',ui-monospace,monospace;--serif:'Instrument Serif',serif}
+@media (prefers-color-scheme:dark){:root{--bg:#08090d;--bg2:#0d0f15;--surface:#121419;--surface2:#191c23;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);--text:#f1f2f5;--muted:#a6aab4;--faint:#8c909b;--accent:#2f7bff;--accent-text:#86b4ff;--accent-soft:rgba(47,123,255,.13);--accent2:#ff7a45;--accent2-text:#ff9466;--accent2-hi:#ffb892;--accent2-soft:rgba(255,122,69,.12);--grid:rgba(255,255,255,.035);--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 24px 48px -28px rgba(0,0,0,.8)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.app{container:page/inline-size}
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+.lbl{font:500 11.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.eyebrow{display:flex;align-items:center;gap:10px;font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.ix{color:var(--accent2-text)}
+.ln{width:28px;height:1px;background:linear-gradient(90deg,var(--accent2),var(--line2))}
+.em{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.1em;letter-spacing:-.01em;line-height:.9;padding-right:.08em;background:linear-gradient(100deg,var(--accent2-text),var(--accent2-hi));-webkit-background-clip:text;background-clip:text;color:transparent}
+.h2{font-size:48px;line-height:1.05;letter-spacing:-.045em;font-weight:600;margin:18px 0 0;text-wrap:balance}
+.lead{font-size:18px;line-height:1.6;color:var(--muted);max-width:58ch;margin:20px 0 0;text-wrap:pretty}
+.sec{padding:96px 0;border-top:1px solid var(--line)}
+.card{position:relative;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--shadow);transition:border-color .25s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.tag{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);font:500 12px/1 var(--mono);color:var(--muted);white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.metric{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;min-height:30px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px/1.2 var(--mono);letter-spacing:-.01em}
+.grpDot{flex:0 0 auto;width:8px;height:8px;border-radius:2px;rotate:45deg;background:var(--accent2)}
+.grpDot.ai{background:var(--accent)}
+.lnk{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 10px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;color:var(--text);transition:background .2s,color .2s}
+.lnk svg{color:var(--faint);transition:transform .25s,color .2s}
+.lnk:hover{background:var(--surface2);color:var(--accent2-text)}
+.lnk:hover svg{transform:translateX(3px);color:var(--accent2-text)}
+.lnk:focus-visible,.cert:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mark{font:500 12px/1 var(--mono);color:var(--faint);letter-spacing:.1em;text-transform:uppercase;padding:24px 0 8px;border-top:1px dashed var(--line2);margin-top:24px}
+
+/* ---- NEW: Summary ---- */
+.secSummary{padding-bottom:56px}
+.summary{margin:28px 0 0;max-width:34em;font-size:24px;line-height:1.5;font-weight:450;letter-spacing:-.018em;color:var(--text);text-wrap:pretty}
+
+/* ---- NEW: Key results ---- */
+.secResults{border-top:0;padding-top:0}
+.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.res{padding:24px;display:flex;flex-direction:column;gap:12px;min-height:232px}
+.resK{display:flex;align-items:center;gap:10px}
+.resVal{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.resPre:empty::before{content:'\00a0'}
+.resPre{font:500 13px/1 var(--mono);color:var(--faint)}
+.resV{font-size:48px;line-height:1;font-weight:600;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.resU{font-size:22px;font-weight:500;letter-spacing:-.02em;color:var(--muted);margin-left:6px}
+.resT{margin:auto 0 0;font-size:15px;line-height:1.5;color:var(--muted);text-wrap:pretty}
+
+/* AiFlow — без змін, тут лише заглушка того ж розміру */
+.flowStub{margin-top:40px;border:1px solid var(--line);border-radius:22px;background:var(--bg2);height:220px;display:grid;place-items:center;color:var(--faint);font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+
+/* ---- AI project cards (замість Security / Automation / Speed) ---- */
+.aiCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.aiCard{padding:28px;display:flex;flex-direction:column;gap:14px}
+.aiK{display:flex;align-items:center;gap:10px;color:var(--accent-text)}
+.aiH{margin:2px 0 0;font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.028em;text-wrap:balance}
+.aiP{margin:0;font-size:15.5px;line-height:1.55;color:var(--muted);text-wrap:pretty}
+.proof{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 22%,transparent);font-size:14px;line-height:1.45;color:var(--text)}
+.proof svg{flex:0 0 auto;margin-top:1px;color:var(--accent-text)}
+.aiCard .lnk{margin:auto 0 -8px -10px;align-self:flex-start}
+
+/* ---- Toolbox: інструменти + сертифікати ---- */
+.toolbox{margin-top:16px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--shadow)}
+.tbCol{padding:28px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.tbCol+.tbCol{border-left:1px solid var(--line)}
+.toolTags .tag{height:34px;padding:0 13px;font-size:13px;color:var(--text);background:var(--surface)}
+.certs{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.cert{display:grid;grid-template-columns:28px minmax(0,1fr) 16px;gap:12px;align-items:center;min-height:56px;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text);border-radius:0;transition:background .2s}
+.cert:hover{background:var(--surface2)}
+.cert:hover .certArr{color:var(--accent2-text);transform:translate(2px,-2px)}
+.seal{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text);border:1px solid color-mix(in oklab,var(--accent) 25%,transparent)}
+.certT{font-size:14.5px;line-height:1.35;font-weight:500;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.certI{display:block;margin-top:4px;font:500 11.5px/1.2 var(--mono);color:var(--faint)}
+.certArr{color:var(--faint);transition:transform .25s,color .2s}
+.tbCol .lnk.all{margin:-4px 0 -8px -10px;align-self:flex-start}
+
+/* ---- Home: ряд робіт + AI-плитка ---- */
+.homeRow{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;padding:56px 0}
+.tile{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:28px;background:var(--surface);padding:28px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow);text-decoration:none;color:var(--text);grid-column:span 4;min-height:250px}
+.tile>:last-child{margin-top:auto}
+.tTop{display:flex;align-items:center;justify-content:space-between}
+.arrC{width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;color:var(--muted)}
+.tH{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:600;letter-spacing:-.025em}
+.tP{margin:0;font-size:15.5px;line-height:1.55;color:var(--muted);text-wrap:pretty}
+.tAi{border-color:color-mix(in oklab,var(--accent) 28%,transparent);background:radial-gradient(130% 100% at 100% 0%,var(--accent-soft),transparent 62%),var(--surface)}
+.ownLbl{display:inline-flex;align-items:center;gap:8px;color:var(--accent-text)}
+.ownDot{width:7px;height:7px;border-radius:2px;rotate:45deg;background:var(--accent)}
+
+@container page (max-width:1100px){
+  .results{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container page (max-width:900px){
+  .aiCards{grid-template-columns:1fr}
+  .toolbox{grid-template-columns:1fr}
+  .tbCol+.tbCol{border-left:0;border-top:1px solid var(--line)}
+  .tile{padding:22px}
+}
+@container page (max-width:720px){
+  .wrap{padding:0 20px}
+  .sec{padding:72px 0}
+  .secSummary{padding-bottom:40px}
+  .secResults{padding-top:0}
+  .h2{font-size:34px}
+  .lead{font-size:16px}
+  .summary{font-size:19px;line-height:1.55;margin-top:22px}
+  .results{grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .res{min-height:0;padding:22px}
+  .resV{font-size:44px}
+  .aiCard{padding:22px}
+  .tbCol{padding:22px}
+  .tile{grid-column:span 12;min-height:0;border-radius:22px}
+  .homeRow{gap:12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="upr" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- ===================== ABOUT (EN) ===================== -->
+<section class="sec secSummary" data-testid="section-summary">
+  <div class="wrap">
+    <div class="eyebrow"><span class="ix">01</span><span class="ln"></span>Summary</div>
+    <p class="summary">React / Next.js developer with full-stack experience and 3.5+ years of commercial work — 2 years of React, 1.5 of them on Next.js, alongside Vue.js 3. For three years I built software that 1,000+ Ukrainian restaurants and shops run every shift: the guests’ QR menu, the kitchen screen and the POS behind the counter. In parallel I shipped my own subscription app, FieldQuote, to the App Store and Google Play. TypeScript on both sides of the API; remote.</p>
+  </div>
+</section>
+
+<section class="sec secResults" data-testid="section-results">
+  <div class="wrap">
+    <div class="eyebrow"><span class="ix">02</span><span class="ln"></span>Key results</div>
+    <div class="results">
+      <article class="card res" data-testid="result-item">
+        <div class="resK"><span class="grpDot"></span><span class="lbl">POS catalog</span></div>
+        <div class="resVal"><span class="resPre">10–20 s →</span><span class="resV">&lt;1<span class="resU">s</span></span></div>
+        <p class="resT">Load time for 1,000+ items on low-end terminals after I rewrote list rendering in Vue.js.</p>
+      </article>
+      <article class="card res" data-testid="result-item">
+        <div class="resK"><span class="grpDot"></span><span class="lbl">Kitchen display</span></div>
+        <div class="resVal"><span class="resPre"></span><span class="resV">100+</span></div>
+        <p class="resT">Orders a day per venue, pushed to kitchen screens over WebSockets.</p>
+      </article>
+      <article class="card res" data-testid="result-item">
+        <div class="resK"><span class="grpDot"></span><span class="lbl">POS platform</span></div>
+        <div class="resVal"><span class="resPre"></span><span class="resV">1,000+</span></div>
+        <p class="resT">Restaurants and stores across Ukraine run the software I built.</p>
+      </article>
+      <article class="card res" data-testid="result-item">
+        <div class="resK"><span class="grpDot ai"></span><span class="lbl">FieldQuote MVP</span></div>
+        <div class="resVal"><span class="resPre"></span><span class="resV">~1<span class="resU">week</span></span></div>
+        <p class="resT">Built with my AI agent team instead of 1–2 months.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" data-testid="section-ai">
+  <div class="wrap">
+    <div class="eyebrow"><span class="ix">04</span><span class="ln"></span>AI-Assisted Engineering</div>
+    <h2 class="h2">How I build <span class="em">with AI</span></h2>
+    <p class="lead">My own team of AI agents in Claude Code: a PM / orchestrator plans the work; backend, frontend and mobile agents implement it; a pre-tester reviews and a QA agent tests.</p>
+    <div class="flowStub">AiFlow — 5 steps, unchanged</div>
+    <div class="aiCards">
+      <article class="card aiCard" data-testid="ai-card">
+        <span class="aiK"><span class="grpDot ai"></span><span class="lbl" style="color:inherit">Agent team</span></span>
+        <h3 class="aiH">A team of agents in Claude Code</h3>
+        <p class="aiP">PM, backend, frontend, mobile, reviewer and tester — one job each. Hooks and scoped rules instead of one CLAUDE.md cut token use.</p>
+        <div class="proof"><svg width="16" height="16"><use href="#check"/></svg>The reviewer caught a missing OAuth state check (CSRF) before release.</div>
+        <div class="tags"><span class="tag">Claude Code</span><span class="tag">Hooks</span><span class="tag">Scoped rules</span></div>
+        <a class="lnk" href="#" data-testid="ai-card-link">Repository on GitHub<svg width="14" height="14"><use href="#upr"/></svg></a>
+      </article>
+      <article class="card aiCard" data-testid="ai-card">
+        <span class="aiK"><span class="grpDot ai"></span><span class="lbl" style="color:inherit">Automation</span></span>
+        <h3 class="aiH">Daily Gmail → Telegram agent</h3>
+        <p class="aiP">A Claude Code scheduled task reads my inbox through MCP and sends the sorted mail to Telegram.</p>
+        <div class="proof"><svg width="16" height="16"><use href="#check"/></svg>Sorts mail into urgent, work and finance, with prompt-injection safeguards.</div>
+        <div class="tags"><span class="tag">Claude Code</span><span class="tag">MCP</span><span class="tag">Telegram Bot API</span></div>
+        <a class="lnk" href="#" data-testid="ai-card-link">Repository on GitHub<svg width="14" height="14"><use href="#upr"/></svg></a>
+      </article>
+      <article class="card aiCard" data-testid="ai-card">
+        <span class="aiK"><span class="grpDot ai"></span><span class="lbl" style="color:inherit">Product</span></span>
+        <h3 class="aiH">FieldQuote MVP in ~1 week</h3>
+        <p class="aiP">Built with the agent team instead of 1–2 months: offline-first storage, PDFs in 5 languages, e-signatures, one-tap quote → invoice.</p>
+        <div class="proof"><svg width="16" height="16"><use href="#check"/></svg>A QA agent runs end-to-end tests and screenshots every mismatch.</div>
+        <div class="tags"><span class="tag">React Native</span><span class="tag">Expo</span><span class="tag">TypeScript</span></div>
+        <a class="lnk" href="#" data-testid="ai-card-link">See FieldQuote<svg width="15" height="15"><use href="#right"/></svg></a>
+      </article>
+    </div>
+    <div class="toolbox">
+      <div class="tbCol" data-testid="ai-tools">
+        <span class="lbl">Tools</span>
+        <div class="tags toolTags"><span class="tag">Claude Code (agents, hooks, rules)</span><span class="tag">Gemini API (Vertex AI)</span><span class="tag">ChatGPT</span></div>
+      </div>
+      <div class="tbCol" data-testid="ai-certs">
+        <span class="lbl">Certificates</span>
+        <ul class="certs">
+          <li><a class="cert" href="#" data-testid="ai-cert-link"><span class="seal"><svg width="14" height="14"><use href="#check"/></svg></span><span><span class="certT">Explore Generative AI with the Vertex AI Gemini API Skill Badge</span><span class="certI">Google Cloud</span></span><svg class="certArr" width="14" height="14"><use href="#upr"/></svg></a></li>
+          <li><a class="cert" href="#" data-testid="ai-cert-link"><span class="seal"><svg width="14" height="14"><use href="#check"/></svg></span><span><span class="certT">Claude Code in action</span><span class="certI">Claude Academy · Anthropic</span></span><svg class="certArr" width="14" height="14"><use href="#upr"/></svg></a></li>
+          <li><a class="cert" href="#" data-testid="ai-cert-link"><span class="seal"><svg width="14" height="14"><use href="#check"/></svg></span><span><span class="certT">AI Foundations</span><span class="certI">OpenAI Academy</span></span><svg class="certArr" width="14" height="14"><use href="#upr"/></svg></a></li>
+        </ul>
+        <a class="lnk all" href="#" data-testid="ai-courses-link">All courses &amp; certificates<svg width="15" height="15"><use href="#right"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== HOME row (EN) ===================== -->
+<div class="wrap">
+  <div class="mark">Home · work row with AI tile</div>
+  <div class="homeRow">
+    <a class="tile" href="#"><div class="tTop"><span class="lbl">SkyService POS</span><span class="arrC"><svg width="14" height="14"><use href="#upr"/></svg></span></div><h2 class="tH">POS terminal &amp; KDS</h2><p class="tP">Cloud POS for 1,000+ restaurants and stores.</p><span class="metric">10–20 s → &lt;1 s</span></a>
+    <a class="tile" href="#"><div class="tTop"><span class="lbl">Own app</span><span class="arrC"><svg width="14" height="14"><use href="#upr"/></svg></span></div><h2 class="tH">FieldQuote</h2><p class="tP">Offline-first quotes, invoices and client signatures for contractors.</p><span class="metric">On App Store &amp; Google Play</span></a>
+    <a class="tile tAi" href="#" data-testid="home-ai-tile"><div class="tTop"><span class="lbl ownLbl"><span class="ownDot"></span>Built by me</span><span class="arrC"><svg width="14" height="14"><use href="#upr"/></svg></span></div><h2 class="tH">My own AI agents</h2><p class="tP">A Claude Code team that plans, builds, reviews and tests — plus a daily agent that sorts my Gmail into Telegram.</p><span class="metric">6 agents · Gmail → Telegram</span></a>
+  </div>
+</div>
+
+<!-- ===================== UA long-text check ===================== -->
+<div class="wrap"><div class="mark">UA — long text check</div></div>
+<section class="sec secSummary" lang="uk">
+  <div class="wrap">
+    <div class="eyebrow"><span class="ix">01</span><span class="ln"></span>Коротко</div>
+    <p class="summary">React / Next.js розробник із full-stack досвідом і 3,5+ роками комерційної роботи — 2 роки React, з них 1,5 на Next.js, паралельно з Vue.js 3. Три роки я робив софт, на якому щозміни працюють 1 000+ ресторанів і магазинів України: QR-меню для гостей, екран кухні й POS за касою. Паралельно випустив власний застосунок за підпискою, FieldQuote, в App Store і Google Play. TypeScript по обидва боки API; віддалено.</p>
+  </div>
+</section>
+<section class="sec secResults" lang="uk">
+  <div class="wrap">
+    <div class="eyebrow"><span class="ix">02</span><span class="ln"></span>Ключові результати</div>
+    <div class="results">
+      <article class="card res"><div class="resK"><span class="grpDot"></span><span class="lbl">Каталог POS</span></div><div class="resVal"><span class="resPre">10–20 с →</span><span class="resV">&lt;1<span class="resU">с</span></span></div><p class="resT">Завантаження 1 000+ позицій на слабких терміналах після переписаного рендеру списків.</p></article>
+      <article class="card res"><div class="resK"><span class="grpDot"></span><span class="lbl">Екран кухні</span></div><div class="resVal"><span class="resPre"></span><span class="resV">100+</span></div><p class="resT">Замовлень на день на заклад — одразу на екрани кухні через WebSockets.</p></article>
+      <article class="card res"><div class="resK"><span class="grpDot"></span><span class="lbl">POS-платформа</span></div><div class="resVal"><span class="resPre"></span><span class="resV">1 000+</span></div><p class="resT">Ресторанів і магазинів України працюють на софті, який я робив.</p></article>
+      <article class="card res"><div class="resK"><span class="grpDot ai"></span><span class="lbl">MVP FieldQuote</span></div><div class="resVal"><span class="resPre"></span><span class="resV">~1<span class="resU">тиждень</span></span></div><p class="resT">З моєю командою AI-агентів замість 1–2 місяців.</p></article>
+    </div>
+  </div>
+</section>
+<section class="sec" lang="uk" style="padding-top:0;border-top:0">
+  <div class="wrap">
+    <div class="eyebrow"><span class="ix">04</span><span class="ln"></span>Розробка з AI</div>
+    <div class="aiCards">
+      <article class="card aiCard"><span class="aiK"><span class="grpDot ai"></span><span class="lbl" style="color:inherit">Команда агентів</span></span><h3 class="aiH">Команда агентів у Claude Code</h3><p class="aiP">PM, backend, frontend, mobile, reviewer і tester — у кожного одна задача. Hooks і scoped rules замість одного CLAUDE.md зменшили витрату токенів.</p><div class="proof"><svg width="16" height="16"><use href="#check"/></svg>Reviewer знайшов відсутню перевірку OAuth state (CSRF) ще до релізу.</div><div class="tags"><span class="tag">Claude Code</span><span class="tag">Hooks</span><span class="tag">Scoped rules</span></div><a class="lnk" href="#">Репозиторій на GitHub<svg width="14" height="14"><use href="#upr"/></svg></a></article>
+      <article class="card aiCard"><span class="aiK"><span class="grpDot ai"></span><span class="lbl" style="color:inherit">Автоматизація</span></span><h3 class="aiH">Щоденний агент Gmail → Telegram</h3><p class="aiP">Scheduled task у Claude Code читає мою пошту через MCP і надсилає відсортовані листи в Telegram.</p><div class="proof"><svg width="16" height="16"><use href="#check"/></svg>Ділить листи на термінові, робочі й фінанси; захищений від prompt injection.</div><div class="tags"><span class="tag">Claude Code</span><span class="tag">MCP</span><span class="tag">Telegram Bot API</span></div><a class="lnk" href="#">Репозиторій на GitHub<svg width="14" height="14"><use href="#upr"/></svg></a></article>
+      <article class="card aiCard"><span class="aiK"><span class="grpDot ai"></span><span class="lbl" style="color:inherit">Продукт</span></span><h3 class="aiH">MVP FieldQuote за ~1 тиждень</h3><p class="aiP">З командою агентів замість 1–2 місяців: offline-first, PDF 5 мовами, е-підписи, quote → invoice в один дотик.</p><div class="proof"><svg width="16" height="16"><use href="#check"/></svg>QA-агент проганяє e2e-тести й робить скриншот кожної розбіжності.</div><div class="tags"><span class="tag">React Native</span><span class="tag">Expo</span><span class="tag">TypeScript</span></div><a class="lnk" href="#">Дивитись FieldQuote<svg width="15" height="15"><use href="#right"/></svg></a></article>
+    </div>
+    <div class="toolbox">
+      <div class="tbCol"><span class="lbl">Інструменти</span><div class="tags toolTags"><span class="tag">Claude Code (agents, hooks, rules)</span><span class="tag">Gemini API (Vertex AI)</span><span class="tag">ChatGPT</span></div></div>
+      <div class="tbCol"><span class="lbl">Сертифікати</span><ul class="certs"><li><a class="cert" href="#"><span class="seal"><svg width="14" height="14"><use href="#check"/></svg></span><span><span class="certT">Explore Generative AI with the Vertex AI Gemini API Skill Badge</span><span class="certI">Google Cloud</span></span><svg class="certArr" width="14" height="14"><use href="#upr"/></svg></a></li><li><a class="cert" href="#"><span class="seal"><svg width="14" height="14"><use href="#check"/></svg></span><span><span class="certT">Claude Code in action</span><span class="certI">Claude Academy · Anthropic</span></span><svg class="certArr" width="14" height="14"><use href="#upr"/></svg></a></li><li><a class="cert" href="#"><span class="seal"><svg width="14" height="14"><use href="#check"/></svg></span><span><span class="certT">AI Foundations</span><span class="certI">OpenAI Academy</span></span><svg class="certArr" width="14" height="14"><use href="#upr"/></svg></a></li></ul><a class="lnk all" href="#">Усі курси й сертифікати<svg width="15" height="15"><use href="#right"/></svg></a></div>
+    </div>
+  </div>
+</section>
+<div class="wrap">
+  <div class="homeRow" lang="uk">
+    <a class="tile" href="#"><div class="tTop"><span class="lbl">SkyService POS</span><span class="arrC"><svg width="14" height="14"><use href="#upr"/></svg></span></div><h2 class="tH">POS-термінал і KDS</h2><p class="tP">Хмарний POS для 1 000+ ресторанів і магазинів.</p><span class="metric">10–20 с → &lt;1 с</span></a>
+    <a class="tile" href="#"><div class="tTop"><span class="lbl">Власний застосунок</span><span class="arrC"><svg width="14" height="14"><use href="#upr"/></svg></span></div><h2 class="tH">FieldQuote</h2><p class="tP">Кошториси, рахунки й підписи клієнтів офлайн.</p><span class="metric">В App Store і Google Play</span></a>
+    <a class="tile tAi" href="#"><div class="tTop"><span class="lbl ownLbl"><span class="ownDot"></span>Моя розробка</span><span class="arrC"><svg width="14" height="14"><use href="#upr"/></svg></span></div><h2 class="tH">Мої власні AI-агенти</h2><p class="tP">Команда в Claude Code, що планує, пише, перевіряє й тестує, і щоденний агент, що сортує мій Gmail у Telegram.</p><span class="metric">6 агентів · Gmail → Telegram</span></a>
+  </div>
+</div>
+</div>
+</body>
+</html>

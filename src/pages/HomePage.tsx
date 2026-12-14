@@ -134,6 +134,7 @@ export function HomePage() {
             </div>
             <h2 className={s.tH}>{t.teaserTitle}</h2>
             <p className={s.tP}>{t.teaserText}</p>
+            <span className={ui.metric}>{t.teaserMetric}</span>
           </RouteLink>
 
           <RouteLink
