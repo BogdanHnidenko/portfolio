@@ -248,6 +248,11 @@ export const en = {
         'Intermediate Google Cloud skill badge: Gemini, Generative AI, Python, Vertex AI.',
       skills: ['Gemini', 'Generative AI', 'Python', 'Vertex AI'],
     },
+    'openai-scope-ai-solutions': {
+      description:
+        'Identifying AI opportunities in workflows, comparing potential value with implementation requirements, and framing a problem statement and solution plan.',
+      skills: ['AI opportunity assessment', 'Workflow analysis', 'Problem framing', 'Solution planning'],
+    },
     'openai-ai-foundations': {
       description:
         'LLM fundamentals, prompt writing, context setting, output evaluation, responsible AI use.',

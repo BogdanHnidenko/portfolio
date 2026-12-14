@@ -320,7 +320,8 @@ describe('App — контент сторінок', () => {
     expect(screen.getByTestId('ai-certs')).toHaveTextContent(copy.certs);
     // Посилання на перевірку сертифікатів: новіші першими
     const certs = screen.getAllByTestId('ai-cert-link');
-    expect(certs.map((link) => link.getAttribute('href'))).toEqual(COURSES.map((course) => course.certificateUrl));
+    // Панель показує лише три найновіші сертифікати, решта — на /courses
+    expect(certs.map((link) => link.getAttribute('href'))).toEqual(COURSES.slice(0, 3).map((course) => course.certificateUrl));
     for (const [i, link] of certs.entries()) {
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -411,8 +412,11 @@ describe('App — курси', () => {
       lang: 'en',
       title: 'Courses — Bohdan Hnidenko',
       heading: 'Courses & certificates',
-      issued: ['Issued December 9, 2026', 'Issued December 8, 2026', 'Issued December 7, 2026'],
+      issued: ['Issued December 14, 2026', 'Issued December 9, 2026', 'Issued December 8, 2026', 'Issued December 7, 2026'],
       validUntil: 'Valid until June 7, 2027',
+      scopeValidUntil: 'Valid until June 14, 2027',
+      scopeAria: 'View certificate: Scope AI Solutions (opens in a new tab)',
+      scopeSkills: ['AI opportunity assessment', 'Workflow analysis', 'Problem framing', 'Solution planning'],
       certificate: 'View certificate',
       aria: 'View certificate: AI Foundations (opens in a new tab)',
       geminiAria: 'View certificate: Explore Generative AI with the Vertex AI Gemini API Skill Badge (opens in a new tab)',
@@ -425,8 +429,11 @@ describe('App — курси', () => {
       lang: 'ua',
       title: 'Курси — Богдан Гніденко',
       heading: 'Курси та сертифікати',
-      issued: ['Видано9 грудня 2026 р.', 'Видано8 грудня 2026 р.', 'Видано7 грудня 2026 р.'],
+      issued: ['Видано14 грудня 2026 р.', 'Видано9 грудня 2026 р.', 'Видано8 грудня 2026 р.', 'Видано7 грудня 2026 р.'],
       validUntil: 'Діє до7 червня 2027 р.',
+      scopeValidUntil: 'Діє до14 червня 2027 р.',
+      scopeAria: 'Переглянути сертифікат: Scope AI Solutions (відкриється в новій вкладці)',
+      scopeSkills: ['Оцінка можливостей ШІ', 'Аналіз робочих процесів', 'Формулювання проблеми', 'Планування рішення'],
       certificate: 'Переглянути сертифікат',
       aria: 'Переглянути сертифікат: AI Foundations (відкриється в новій вкладці)',
       geminiAria: 'Переглянути сертифікат: Explore Generative AI with the Vertex AI Gemini API Skill Badge (відкриється в новій вкладці)',
@@ -435,7 +442,7 @@ describe('App — курси', () => {
       result: 'Що я зробив завдяки курсу',
       resultLink: 'Переглянути команду агентів',
     },
-  ] as const)('сторінка показує всі три курси, новіший першим (мова $lang)', (copy) => {
+  ] as const)('сторінка показує всі чотири курси, новіший першим (мова $lang)', (copy) => {
     act(() => {
       useSettings.setState({ lang: copy.lang });
     });
@@ -445,12 +452,15 @@ describe('App — курси', () => {
     // Картки курсів у порядку DOM
     const cards = within(screen.getByTestId('page-courses')).getAllByRole('article');
     expect(cards.map((card) => card.getAttribute('data-testid'))).toEqual([
+      'course-openai-scope-ai-solutions',
       'course-vertex-ai-gemini-api',
       'course-claude-code-in-action',
       'course-openai-ai-foundations',
     ]);
     // Картки всіх курсів
-    const [gemini, claude, openai] = cards as [HTMLElement, HTMLElement, HTMLElement];
+    const [scope, gemini, claude, openai] = cards as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+    expect(within(scope).getByRole('heading', { level: 3 })).toHaveTextContent('Scope AI Solutions');
+    expect(scope).toHaveTextContent('OpenAI Academy');
     expect(within(gemini).getByRole('heading', { level: 3 })).toHaveTextContent(
       'Explore Generative AI with the Vertex AI Gemini API Skill Badge',
     );
@@ -461,11 +471,13 @@ describe('App — курси', () => {
     // Між підписом і значенням дати відступ задає CSS (gap), тому порівнюємо без пробілів
     const compact = (element: HTMLElement) => (element.querySelector('dl')?.textContent ?? '').replace(/\s/g, '');
     // Gemini-бейдж не спливає: лише дата видачі, без «дійсний до»
-    expect(compact(gemini)).toBe(copy.issued[0].replace(/\s/g, ''));
-    expect(compact(claude)).toBe(copy.issued[1].replace(/\s/g, ''));
-    expect(compact(openai)).toBe((copy.issued[2] + copy.validUntil).replace(/\s/g, ''));
+    expect(compact(gemini)).toBe(copy.issued[1].replace(/\s/g, ''));
+    expect(compact(claude)).toBe(copy.issued[2].replace(/\s/g, ''));
+    expect(compact(openai)).toBe((copy.issued[3] + copy.validUntil).replace(/\s/g, ''));
+    expect(compact(scope)).toBe((copy.issued[0] + copy.scopeValidUntil).replace(/\s/g, ''));
 
     for (const [id, href] of [
+      ['openai-scope-ai-solutions', 'https://oaiacademy.credential.net/502514d4-4bc2-4b3a-9ddb-5f5102dc904a#acc.BG1LouJi'],
       ['vertex-ai-gemini-api', 'https://www.credly.com/badges/a96e5f27-2872-46ec-bbd8-f97a9ddcf6ce/public_url'],
       ['claude-code-in-action', 'https://academy.claude.com/verify/bbaa5bd422356f9752d446b5a9f035d7'],
       ['openai-ai-foundations', 'https://oaiacademy.credential.net/aff5342e-0a6e-4852-b60b-defff527917d#acc.GNIsnZQF'],
@@ -479,6 +491,9 @@ describe('App — курси', () => {
     }
     expect(screen.getByTestId('course-openai-ai-foundations-certificate')).toHaveAttribute('aria-label', copy.aria);
     expect(screen.getByTestId('course-vertex-ai-gemini-api-certificate')).toHaveAttribute('aria-label', copy.geminiAria);
+    expect(screen.getByTestId('course-openai-scope-ai-solutions-certificate')).toHaveAttribute('aria-label', copy.scopeAria);
+    for (const skill of copy.scopeSkills) expect(within(scope).getByText(skill)).toBeInTheDocument();
+    expect(screen.queryByTestId('course-openai-scope-ai-solutions-result')).not.toBeInTheDocument();
     for (const skill of copy.geminiSkills) expect(within(gemini).getByText(skill)).toBeInTheDocument();
     expect(screen.queryByTestId('course-vertex-ai-gemini-api-result')).not.toBeInTheDocument();
     for (const skill of copy.skills) expect(within(openai).getByText(skill)).toBeInTheDocument();
