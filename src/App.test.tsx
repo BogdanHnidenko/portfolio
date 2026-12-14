@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { COURSES } from './data/courses';
 import { useSettings } from './store/settings';
 
 // Шпигун console.error: React і React Router не мають писати помилок під час рендеру
@@ -249,14 +250,14 @@ describe('App — контент сторінок', () => {
     expect(screen.getByTestId('work-title')).toHaveTextContent('Selected work');
   });
 
-  it('About: анкета з 4 рядків, 2 посади, AI-схема, 3 AI-картки, 7 рядків стеку, банер', () => {
+  it('About: анкета з 4 рядків, 2 посади, AI-схема, 3 AI-картки, 8 рядків стеку, банер', () => {
     renderAt('/about');
     expect(screen.getAllByTestId('profile-row')).toHaveLength(4);
     expect(screen.getAllByTestId('job')).toHaveLength(2);
     expect(screen.getByTestId('ai-flow')).toBeInTheDocument();
     expect(screen.getAllByTestId('ai-card')).toHaveLength(3);
     expect(screen.getByTestId('ai-tools')).toHaveTextContent('Claude Code');
-    expect(screen.getAllByTestId('stack-row')).toHaveLength(7);
+    expect(screen.getAllByTestId('stack-row')).toHaveLength(8);
     expect(screen.getByTestId('cta-band')).toBeInTheDocument();
     for (const id of ['section-experience', 'section-ai', 'section-stack']) {
       expect(screen.getByTestId(id)).toBeInTheDocument();
@@ -268,31 +269,124 @@ describe('App — контент сторінок', () => {
   });
 
   it.each([
-    { lang: 'en', label: 'Built by me', title: 'My own team of AI agents', repo: 'Agent team repository on GitHub' },
-    { lang: 'ua', label: 'Моя розробка', title: 'Моя команда AI-агентів', repo: 'Репозиторій команди агентів на GitHub' },
-  ] as const)('плитка агентів веде на блок агентів з репозиторієм (мова $lang)', (copy) => {
+    {
+      lang: 'en',
+      titles: ['01Summary', '02Key results', '03Experience', '04AI-Assisted Engineering', '05Stack'],
+      results: ['10–20 s →<1 s', '100+', '1,000+', '~1 week'],
+      certs: 'Certificates',
+      all: 'All courses & certificates',
+    },
+    {
+      lang: 'ua',
+      titles: ['01Коротко', '02Ключові результати', '03Досвід', '04Розробка з AI', '05Стек'],
+      results: ['10–20 с →<1 с', '100+', '1 000+', '~1 тиждень'],
+      certs: 'Сертифікати',
+      all: 'Усі курси й сертифікати',
+    },
+  ] as const)('About: секції 01–05 по порядку, 4 результати, інструменти й сертифікати (мова $lang)', (copy) => {
+    act(() => {
+      useSettings.setState({ lang: copy.lang });
+    });
+    renderAt('/about');
+    // Секції сторінки в порядку DOM
+    const sections = [...screen.getByTestId('page-about').querySelectorAll('section[data-testid]')];
+    expect(sections.map((section) => section.getAttribute('data-testid'))).toEqual([
+      'section-summary',
+      'section-results',
+      'section-experience',
+      'section-ai',
+      'section-stack',
+    ]);
+    sections.forEach((section, i) => {
+      expect(section.querySelector('div[class~="eyebrow"]')).toHaveTextContent(copy.titles[i] ?? '');
+    });
+    // Картки результатів
+    const results = screen.getAllByTestId('result-item');
+    expect(results).toHaveLength(4);
+    copy.results.forEach((value, i) => {
+      // Нерозривні пробіли порівнюються як звичайні
+      expect(results[i]?.textContent?.replaceAll('\u00a0', ' ')).toContain(value);
+    });
+    // Лише четвертий результат (AI) має синій ромбик
+    expect(results.map((item) => item.querySelector('[class~="dotAi"]') !== null)).toEqual([false, false, false, true]);
+
+    // Інструменти з групи AI стеку
+    const tools = [...screen.getByTestId('ai-tools').querySelectorAll('span[class~="tag"]')];
+    expect(tools.map((tool) => tool.textContent)).toEqual([
+      'Claude Code (agents, hooks, rules)',
+      'Gemini API (Vertex AI)',
+      'ChatGPT',
+    ]);
+    expect(screen.getByTestId('ai-certs')).toHaveTextContent(copy.certs);
+    // Посилання на перевірку сертифікатів: новіші першими
+    const certs = screen.getAllByTestId('ai-cert-link');
+    expect(certs.map((link) => link.getAttribute('href'))).toEqual(COURSES.map((course) => course.certificateUrl));
+    for (const [i, link] of certs.entries()) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(link.getAttribute('aria-label')).toContain(COURSES[i]?.title);
+    }
+    expect(screen.getByTestId('ai-courses-link')).toHaveTextContent(copy.all);
+    expect(screen.queryByTestId('ai-repo-link')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('ai-courses-link'));
+    expect(screen.getByTestId('page-courses')).toBeInTheDocument();
+  });
+
+  it.each([
+    {
+      lang: 'en',
+      label: 'Built by me',
+      title: 'My own AI agents',
+      metric: '6 agents · Gmail → Telegram',
+      repo: 'Repository on GitHub',
+      product: 'See FieldQuote',
+      newTab: 'opens in a new tab',
+    },
+    {
+      lang: 'ua',
+      label: 'Моя розробка',
+      title: 'Мої власні AI-агенти',
+      metric: '6 агентів · Gmail → Telegram',
+      repo: 'Репозиторій на GitHub',
+      product: 'Дивитись FieldQuote',
+      newTab: 'відкриється в новій вкладці',
+    },
+  ] as const)('плитка агентів веде на блок AI з 3 картками й посиланнями (мова $lang)', (copy) => {
     act(() => {
       useSettings.setState({ lang: copy.lang });
     });
     renderAt('/');
     expect(screen.getByTestId('home-ai-tile')).toHaveTextContent(copy.label);
     expect(screen.getByTestId('home-ai-tile')).toHaveTextContent(copy.title);
+    expect(screen.getByTestId('home-ai-tile').lastElementChild).toHaveTextContent(copy.metric);
 
     fireEvent.click(screen.getByTestId('home-ai-tile'));
-    // Посилання на репозиторій команди агентів у секції #ai
-    const link = within(screen.getByTestId('section-ai')).getByTestId('ai-repo-link');
-    expect(link).toHaveTextContent(copy.repo);
-    expect(link).toHaveAttribute('href', 'https://github.com/BogdanHnidenko/claude-team-kit');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(screen.getByTestId('ai-tools')).toContainElement(link);
+    expect(screen.getAllByTestId('ai-card')).toHaveLength(3);
+    // Посилання карток: команда агентів, Gmail-агент, FieldQuote
+    const links = screen.getAllByTestId('ai-card-link');
+    expect(links.map((link) => link.textContent)).toEqual([copy.repo, copy.repo, copy.product]);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      'https://github.com/BogdanHnidenko/claude-team-kit',
+      'https://github.com/BogdanHnidenko/daily-gmail-agent',
+      '/work#work-apps',
+    ]);
+    for (const link of links.slice(0, 2)) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(link).toHaveAttribute('aria-label', `${copy.repo} (${copy.newTab})`);
+    }
+    expect(links[2]).not.toHaveAttribute('target');
+
+    fireEvent.click(screen.getAllByTestId('ai-card-link')[2] as HTMLElement);
+    expect(screen.getByTestId('page-work')).toBeInTheDocument();
   });
 
-  it.each(['en', 'ua'] as const)('на Home, About і Work немає згадок курсів і сертифікатів (мова %s)', (lang) => {
+  it.each(['en', 'ua'] as const)('на Home і Work немає згадок курсів і сертифікатів (мова %s)', (lang) => {
     act(() => {
       useSettings.setState({ lang });
     });
-    for (const path of ['/', '/about', '/work']) {
+    for (const path of ['/', '/work']) {
       // Рендер однієї сторінки; після перевірки прибирається, щоб не дублювати елементи
       const { unmount } = renderAt(path);
       // Текст лише вмісту сторінки: пункт меню «Courses» живе в хедері
@@ -512,7 +606,11 @@ describe('App — мова', () => {
   });
 
   it.each([
-    { path: '/', en: 'Bohdan Hnidenko — React / Next.js Developer', ua: 'Богдан Гніденко — React / Next.js розробник' },
+    {
+      path: '/',
+      en: 'Bohdan Hnidenko — React / Next.js Developer · TypeScript · Vue.js · Node.js',
+      ua: 'Богдан Гніденко — React / Next.js розробник · TypeScript · Vue.js · Node.js',
+    },
     { path: '/contact', en: 'Contact — Bohdan Hnidenko', ua: 'Контакти — Богдан Гніденко' },
   ])('title на $path відповідає сторінці й мові', ({ path, en, ua }) => {
     renderAt(path);

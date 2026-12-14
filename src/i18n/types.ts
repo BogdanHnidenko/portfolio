@@ -52,9 +52,26 @@ export interface JobItem {
   bullets: string[];
 }
 
-/** Картка з прикладом роботи AI-агентів. */
+/** Картка AI-проєкту: лейбл, назва, опис, доказ, технології та підпис посилання (адреса — у компоненті). */
 export interface AiCardItem {
   k: string;
+  title: string;
+  text: string;
+  /** Конкретний факт, що підтверджує роботу проєкту; показується окремою плашкою */
+  proof: string;
+  /** Власні назви технологій, однакові для всіх мов */
+  tags: string[];
+  link: string;
+}
+
+/** Картка ключового результату: лейбл, значення «було» (необовʼязкове), число, одиниця та пояснення. */
+export interface ResultItem {
+  k: string;
+  /** Значення «було» над числом («10–20 s →») */
+  pre?: string;
+  v: string;
+  /** Одиниця виміру дрібнішим шрифтом поруч із числом */
+  u?: string;
   t: string;
 }
 
@@ -62,6 +79,8 @@ export interface AiCardItem {
 export interface StackGroup {
   name: string;
   items: string[];
+  /** Позначає групу AI-інструментів: її пункти показує ще й блок інструментів у секції AI */
+  id?: 'ai';
 }
 
 /** Перекладні тексти одного курсу; необовʼязкові частини, яких немає, не показуються. */
@@ -111,6 +130,7 @@ export interface Dictionary {
   teaserLbl: string;
   teaserTitle: string;
   teaserText: string;
+  teaserMetric: string;
   cHeadA: string;
   cHeadB: string;
   cSub: string;
@@ -139,6 +159,10 @@ export interface Dictionary {
   aboutTitleA: string;
   aboutTitleB: string;
   prof: ProfileRow[];
+  summaryTitle: string;
+  summary: string;
+  resultsTitle: string;
+  results: [ResultItem, ResultItem, ResultItem, ResultItem];
   expTitle: string;
   jobs: JobItem[];
   aiEyebrow: string;
@@ -158,9 +182,12 @@ export interface Dictionary {
   nQa: string;
   nDone: string;
   rail: string;
-  aiCards: AiCardItem[];
+  aiCards: [AiCardItem, AiCardItem, AiCardItem];
   tools: string;
-  aiRepo: string;
+  certsTitle: string;
+  allCourses: string;
+  /** `{label}` замінюється на підпис зовнішнього посилання, щоб скрінрідер попереджав про нову вкладку */
+  newTabAria: string;
   coursesTitleA: string;
   coursesTitleB: string;
   coursesLead: string;

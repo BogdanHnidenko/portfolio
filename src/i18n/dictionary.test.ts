@@ -53,7 +53,10 @@ describe('словник', () => {
       expect(dict.prof).toHaveLength(4);
       expect(dict.jobs).toHaveLength(2);
       expect(dict.aiCards).toHaveLength(3);
-      expect(dict.stack).toHaveLength(7);
+      expect(dict.results).toHaveLength(4);
+      expect(dict.stack).toHaveLength(8);
+      // Рівно одна група стеку позначена як AI-інструменти: з неї бере список секція AI
+      expect(dict.stack.filter((group) => group.id === 'ai')).toHaveLength(1);
     }
   });
 
@@ -70,13 +73,15 @@ describe('словник', () => {
     const { en, ua } = dictionaries;
     expect(en).toMatchObject({
       teaserLbl: 'Built by me',
-      teaserTitle: 'My own team of AI agents',
-      teaserText: 'Orchestrator, builders, pre-tester and QA: one job each, every change reviewed and tested.',
+      teaserTitle: 'My own AI agents',
+      teaserText: 'A Claude Code team that plans, builds, reviews and tests — plus a daily agent that sorts my Gmail into Telegram.',
+      teaserMetric: '6 agents · Gmail → Telegram',
     });
     expect(ua).toMatchObject({
       teaserLbl: 'Моя розробка',
-      teaserTitle: 'Моя команда AI-агентів',
-      teaserText: 'Оркестратор, розробники, пре-тестер і QA: у кожного одна роль, кожна зміна перевірена й протестована.',
+      teaserTitle: 'Мої власні AI-агенти',
+      teaserText: 'Команда в Claude Code, що планує, пише, перевіряє й тестує, і щоденний агент, що сортує мій Gmail у Telegram.',
+      teaserMetric: '6 агентів · Gmail → Telegram',
     });
   });
 
@@ -143,8 +148,8 @@ describe('словник', () => {
     });
     expect(en.prof[0]).toEqual({ k: 'Now', v: 'FieldQuote — my own app, live on App Store & Google Play' });
     expect(ua.prof[0]).toEqual({ k: 'Зараз', v: 'FieldQuote — мій застосунок, уже в App Store і Google Play' });
-    expect(en.jobs[0].bullets[0]).toBe('Own product FieldQuote — live on the App Store and Google Play.');
-    expect(ua.jobs[0].bullets[0]).toBe('Власний продукт FieldQuote — уже в App Store і Google Play.');
+    expect(en.jobs[0]?.bullets[0]).toContain('Shipped FieldQuote solo to the App Store and Google Play');
+    expect(ua.jobs[0]?.bullets[0]).toContain('Самостійно випустив FieldQuote в App Store і Google Play');
     expect(en.appScreenAlts).toEqual({
       left: 'FieldQuote — estimate screen',
       center: 'FieldQuote — home screen',
@@ -159,21 +164,43 @@ describe('словник', () => {
 
   it('зберігає нерозривні пробіли з макета', () => {
     expect(dictionaries.en.cases[2].metric).toBe('10–20 s → <1 s');
-    expect(dictionaries.en.istats[0].v).toBe('4 yrs');
+    expect(dictionaries.en.istats[0].v).toBe('3.5+ yrs');
     expect(dictionaries.ua.istats[1].v).toBe('1 000+');
     expect(dictionaries.ua.istats[2].v).toBe('~7 днів');
   });
 
+  it('має заголовок і досвід з резюме без старого стажу «4 роки»', () => {
+    // Словники обох мов
+    const { en, ua } = dictionaries;
+    expect(en.hl).toEqual(['React / Next.js Developer', 'TypeScript', 'Vue.js', 'Node.js']);
+    expect(ua.hl).toEqual(['React / Next.js розробник', 'TypeScript', 'Vue.js', 'Node.js']);
+    expect(en.jobs.map((job) => job.period)).toEqual(['Nov 2025 – Present', 'May 2023 – Jun 2026']);
+    expect(ua.jobs.map((job) => job.period)).toEqual(['лист. 2025 – дотепер', 'трав. 2023 – черв. 2026']);
+    for (const dict of Object.values(dictionaries)) {
+      expect(dict.jobs.map((job) => job.bullets.length)).toEqual([3, 6]);
+      // Усі тексти словника з нерозривними пробілами, заміненими на звичайні
+      const texts = JSON.stringify(dict).replaceAll('\u00a0', ' ');
+      expect(texts).not.toMatch(/(?<![\d.,])4 (years|yrs|роки|років)/i);
+      expect(texts).toMatch(/3[.,]5\+/);
+    }
+  });
+
+  it('не містить номера телефону в жодному тексті', () => {
+    for (const dict of Object.values(dictionaries)) {
+      expect(JSON.stringify(dict)).not.toMatch(/\+38|\b0\d{2}[\s)-]*\d{3}[\s-]?\d{2}[\s-]?\d{2}\b/);
+    }
+  });
+
   it('має заголовки вкладок для кожної сторінки й коди мови html', () => {
     expect(dictionaries.en.titles).toEqual({
-      home: 'Bohdan Hnidenko — React / Next.js Developer',
+      home: 'Bohdan Hnidenko — React / Next.js Developer · TypeScript · Vue.js · Node.js',
       work: 'Work — Bohdan Hnidenko',
       about: 'About — Bohdan Hnidenko',
       courses: 'Courses — Bohdan Hnidenko',
       contact: 'Contact — Bohdan Hnidenko',
     });
     expect(dictionaries.ua.titles).toEqual({
-      home: 'Богдан Гніденко — React / Next.js розробник',
+      home: 'Богдан Гніденко — React / Next.js розробник · TypeScript · Vue.js · Node.js',
       work: 'Роботи — Богдан Гніденко',
       about: 'Про мене — Богдан Гніденко',
       courses: 'Курси — Богдан Гніденко',
