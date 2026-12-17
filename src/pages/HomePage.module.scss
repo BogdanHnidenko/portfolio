@@ -601,3 +601,47 @@ a.tAi:hover {
     font-size: 28px;
   }
 }
+
+// Режим ефектів: паралакс світіння (--fx-y пише useFxParallax)
+:global([data-effects='on']) .homeGlow {
+  translate: -50% calc(var(--fx-y, 0) * 0.3px);
+}
+
+// Слово імені виїжджає з маски
+@keyframes fxMask {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 40%;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    translate: 0 0;
+  }
+}
+
+// «Хромований» прохід по слову; заливка прозора лише під час анімації
+@keyframes fxChromeName {
+  from {
+    background-position: 100% 0;
+    -webkit-text-fill-color: transparent;
+  }
+  to {
+    background-position: 0% 0;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+// Замість анімації `word`: маска і відблиск із тими самими затримками слів
+:global([data-effects='on']) .name span {
+  background-image: linear-gradient(100deg, var(--text) 0 38%, var(--accent2-hi) 50%, var(--text) 62% 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation:
+    fxMask 0.8s $ease-out 0.12s backwards,
+    fxChromeName 1.6s $ease-out 0.3s backwards;
+}
+
+:global([data-effects='on']) .name span:nth-child(2) {
+  animation-delay: 0.2s, 0.3s;
+}

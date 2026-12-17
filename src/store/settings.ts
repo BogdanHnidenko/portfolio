@@ -9,12 +9,15 @@ export type Theme = 'dark' | 'light';
 export interface PersistedSettings {
   theme: Theme;
   lang: Lang;
+  /** Вибір користувача щодо ефектів; null — кнопку ще не натискали, тож діє системне налаштування */
+  effects: boolean | null;
 }
 
-/** Глобальний стан налаштувань: тема, мова та дії для їх зміни. */
+/** Глобальний стан налаштувань: тема, мова, ефекти та дії для їх зміни. */
 export interface SettingsState extends PersistedSettings {
   toggleTheme: () => void;
   setLang: (lang: Lang) => void;
+  setEffects: (effects: boolean) => void;
 }
 
 /** Ключ у localStorage; той самий читає inline-скрипт в index.html до рендеру React. */
@@ -107,6 +110,9 @@ export const safeSettingsStorage: PersistStorage<Partial<PersistedSettings>> = {
       const lang = (state as { lang?: unknown }).lang;
       if (isTheme(theme)) valid.theme = theme;
       if (isLang(lang)) valid.lang = lang;
+      // Збережений вибір ефектів до перевірки
+      const effects = (state as { effects?: unknown }).effects;
+      if (typeof effects === 'boolean') valid.effects = effects;
       // Версію завжди ставимо поточну: інакше persist без migrate пише помилку в консоль
       const value: StorageValue<Partial<PersistedSettings>> = { state: valid, version: STORE_VERSION };
       return value;
@@ -142,7 +148,7 @@ export const safeSettingsStorage: PersistStorage<Partial<PersistedSettings>> = {
 /**
  * Створює стор налаштувань із початковими значеннями від системи та збереженням у localStorage.
  * Окрема фабрика потрібна тестам, щоб перевіряти перший візит із різним оточенням.
- * @returns хук zustand зі станом теми й мови
+ * @returns хук zustand зі станом теми, мови та ефектів
  */
 export function createSettingsStore() {
   return create<SettingsState>()(
@@ -150,6 +156,8 @@ export function createSettingsStore() {
       (set) => ({
         theme: detectSystemTheme(),
         lang: detectBrowserLang(),
+        effects: null,
+        setEffects: (effects) => set({ effects }),
         toggleTheme: () => set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
         setLang: (lang) => {
           if (isLang(lang)) set({ lang });
@@ -159,11 +167,16 @@ export function createSettingsStore() {
         name: SETTINGS_STORAGE_KEY,
         version: STORE_VERSION,
         storage: safeSettingsStorage,
-        partialize: (state) => ({ theme: state.theme, lang: state.lang }),
+        // Поки вибору ефектів немає, поле не пишемо: інакше системне налаштування перестало б діяти
+        partialize: (state) => ({
+          theme: state.theme,
+          lang: state.lang,
+          ...(state.effects === null ? {} : { effects: state.effects }),
+        }),
       },
     ),
   );
 }
 
-/** Єдиний стор налаштувань застосунку (тема й мова). */
+/** Єдиний стор налаштувань застосунку (тема, мова й ефекти). */
 export const useSettings = createSettingsStore();

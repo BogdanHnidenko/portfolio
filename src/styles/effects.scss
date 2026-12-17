@@ -1,0 +1,288 @@
+// Глобальні стилі режиму ефектів. Усе діє лише під [data-effects='on'] або на елементах, яких у вимкненому стані немає.
+@use './breakpoints' as *;
+
+// Фон three.js позаду контенту; зʼявляється, коли сцена готова
+.fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s $ease-out;
+
+  &[data-ready] {
+    opacity: 1;
+  }
+
+  // Під час заставки пил видно поверх її фону
+  &.fx-canvas-intro[data-ready] {
+    z-index: 51;
+    opacity: 0.6;
+  }
+}
+
+[data-effects='on'] main,
+[data-effects='on'] footer {
+  position: relative;
+  z-index: 1;
+}
+
+// Вхід сторінки (замість pagein); селектор з id перекриває клас .pg
+[data-effects='on'] #main > * {
+  position: relative;
+  overflow-x: clip;
+  animation: fx-page 0.52s $ease-out backwards;
+}
+
+@keyframes fx-page {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+// Контурне слово сторінки
+.fx-word {
+  position: absolute;
+  left: -40px;
+  top: 30px;
+  // Відʼємний шар: слово позаду всього контенту <main>, але над фоном
+  z-index: -1;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  font-size: clamp(120px, 18vw, 280px);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--fx-word);
+  translate: calc(var(--fx-y, 0) * -0.25px) calc(var(--fx-y, 0) * 0.4px);
+  transition: opacity 0.3s ease-out;
+}
+
+.fx-word.fx-word-home {
+  top: 8px;
+}
+
+// Поява блоків: мітки ставить startReveal
+[data-effects='on'] [data-fx-reveal]:not([data-fx-in]) {
+  opacity: 0;
+  translate: 0 32px;
+  scale: 0.985;
+}
+
+[data-effects='on'] [data-fx-reveal][data-fx-in] {
+  animation: fx-in 0.7s $ease-out var(--fx-delay, 0ms) backwards;
+}
+
+// Блоки-якорі не зсуваємо, щоб перехід за #hash влучав точно
+[data-effects='on'] [data-fx-reveal][id] {
+  translate: none;
+  scale: none;
+}
+
+[data-effects='on'] [data-fx-reveal][data-fx-in][id] {
+  animation-name: fx-fade;
+}
+
+@keyframes fx-in {
+  from {
+    opacity: 0;
+    translate: 0 32px;
+    scale: 0.985;
+  }
+}
+
+// Нахил картки за курсором і відблиск (змінні пише startPointerEffects)
+[data-effects='on'] [data-fx-card] {
+  transition:
+    border-color 0.25s,
+    transform 0.4s $ease-out;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(420px circle at var(--mx) var(--my), var(--fx-glare), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+}
+
+// Подвійний атрибут перекриває hover-підйом самих карток
+[data-effects='on'] [data-fx-card][data-fx-tilt] {
+  transform: perspective(900px) rotateX(var(--fx-rx, 0deg)) rotateY(var(--fx-ry, 0deg)) translateY(-3px);
+  border-color: var(--line2);
+  transition: border-color 0.25s;
+
+  &::after {
+    opacity: 1;
+  }
+}
+
+// Магнітні кнопки: додаємо перехід translate до наявних переходів .btn
+[data-effects='on'] a[data-fx-magnet] {
+  transition:
+    translate 0.3s $ease-out,
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.25s $ease-out,
+    box-shadow 0.25s;
+}
+
+// Вимкнення: фон, слово й відблиски згасають, поки стилі ще діють
+[data-fx-leaving] {
+  .fx-canvas[data-ready],
+  .fx-word,
+  [data-fx-card]::after {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+}
+
+// Заставка
+.fx-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--bg);
+  clip-path: inset(0 0 0 0);
+  animation: fx-wipe 0.6s cubic-bezier(0.7, 0, 0.2, 1) 1.3s forwards;
+  transition: opacity 0.2s;
+
+  &.fx-intro-skip {
+    animation: fx-wipe 0.3s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+  }
+
+  &.fx-intro-leave {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.fx-intro-name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.24em;
+  font-size: 84px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.05em;
+
+  .fx-intro-word {
+    white-space: nowrap;
+  }
+
+  .fx-intro-word > span {
+    display: inline-block;
+    animation: fx-letter 0.5s $ease-out backwards;
+  }
+}
+
+.fx-intro-line {
+  width: 120px;
+  height: 2px;
+  margin-top: 22px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  animation: fx-line 0.5s $ease-out 0.6s backwards;
+}
+
+// Подвійний клас перекриває розмір базового .lbl
+.fx-intro .fx-intro-role {
+  margin-top: 16px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  animation: fx-fade 0.4s $ease-out 0.8s backwards;
+}
+
+.fx-intro .fx-intro-hint {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 22px;
+  line-height: 1.4;
+}
+
+@keyframes fx-letter {
+  from {
+    opacity: 0;
+    translate: 0 40%;
+  }
+}
+
+@keyframes fx-line {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes fx-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fx-wipe {
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+// Кільце увімкнення
+.fx-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+  animation: fx-out 0.4s ease-out 0.5s forwards;
+}
+
+.fx-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent2) 55%, transparent);
+  background: radial-gradient(
+    closest-side,
+    transparent 62%,
+    color-mix(in srgb, var(--accent2) 28%, transparent) 88%,
+    color-mix(in srgb, var(--accent) 22%, transparent) 97%,
+    transparent
+  );
+  animation: fx-ring 0.8s $ease-out both;
+}
+
+@keyframes fx-ring {
+  from {
+    scale: 0;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes fx-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@include phone {
+  .fx-intro-name {
+    font-size: 44px;
+  }
+}

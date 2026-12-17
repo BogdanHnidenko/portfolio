@@ -7,6 +7,7 @@ import { cx } from '../../utils/cx';
 import { CloseIcon, DownloadIcon, MenuIcon } from '../icons/Icons';
 import { RouteLink, RouteNavLink } from '../RouteLink/RouteLink';
 import s from './Header.module.scss';
+import { EffectsToggle } from './EffectsToggle';
 import { LangSwitch } from './LangSwitch';
 import { MobileMenu } from './MobileMenu';
 import { navClass } from './navClass';
@@ -15,7 +16,7 @@ import { useMobileMenu } from './useMobileMenu';
 
 /**
  * Sticky-хедер: лого (→ Home), десктопна навігація Home · Work · About · Courses · Contact, перемикач мов,
- * кнопка теми, кнопка CV. На ≤ 900 px навігація, мова й тема ховаються, замість них — кнопка-бургер
+ * кнопки ефектів і теми, кнопка CV. На ≤ 900 px навігація, мова, ефекти й тема ховаються, замість них — кнопка-бургер
  * і панель меню під хедером. Пункти меню — справжні посилання на /, /work, /about, /courses, /contact.
  */
 export function Header() {
@@ -41,6 +42,7 @@ export function Header() {
         </nav>
         <div className={s.topAct}>
           <LangSwitch testIdPrefix="lang" className={s.wideOnly} />
+          <EffectsToggle testId="effects-toggle" className={s.wideOnly} />
           <ThemeToggle testId="theme-toggle" className={s.wideOnly} />
           <a className={cx(ui.btn, ui.primary, ui.sm)} href={CV_HREF} download={CV_FILENAME} data-testid="cv-header">
             <DownloadIcon size={15} />

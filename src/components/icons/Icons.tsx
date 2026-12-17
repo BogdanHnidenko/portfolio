@@ -148,3 +148,16 @@ export function CloseIcon() {
     </svg>
   );
 }
+
+/**
+ * Дві чотирикінцеві зірки — кнопка ефектів; залита іконка означає «увімкнено», тож стан видно не лише кольором.
+ * @param props - чи заливати і data-testid
+ */
+export function SparkleIcon({ filled, testId }: { filled: boolean; testId: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true" data-testid={testId}>
+      <path d="M10 3.5l1.7 4.8 4.8 1.7-4.8 1.7L10 16.5l-1.7-4.8L3.5 10l4.8-1.7z" />
+      <path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" />
+    </svg>
+  );
+}

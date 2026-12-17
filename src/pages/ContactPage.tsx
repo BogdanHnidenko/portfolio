@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowUpRightIcon, DownloadIcon, MailIcon } from '../components/icons/Icons';
 import { CV_FILENAME, CV_HREF, EMAIL, EMAIL_HREF, GITHUB_HREF, LINKEDIN_HREF, TELEGRAM_HREF } from '../data/contacts';
+import { FxWord } from '../fx/FxWord';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import ui from '../styles/ui.module.scss';
@@ -59,6 +60,7 @@ export function ContactPage() {
 
   return (
     <div className={ui.pg} data-testid="page-contact">
+      <FxWord page="contact" />
       <section className={cx(ui.pageHead, s.head)}>
         <div className={s.contactGlow} aria-hidden="true" />
         <div className={cx(ui.wrap, ui.relative)}>

@@ -6,6 +6,7 @@ import { RouteLink } from '../components/RouteLink/RouteLink';
 import { AGENTS_REPO_HREF, CV_FILENAME, CV_HREF, GMAIL_AGENT_REPO_HREF } from '../data/contacts';
 import { COURSES, type CourseLink } from '../data/courses';
 import { ABOUT_ANCHORS, PATHS, WORK_ANCHORS, withAnchor } from '../data/routes';
+import { FxWord } from '../fx/FxWord';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import { NB } from '../i18n/nb';
@@ -217,6 +218,7 @@ export function AboutPage() {
 
   return (
     <div className={ui.pg} data-testid="page-about">
+      <FxWord page="about" />
       <section className={ui.pageHead}>
         <div className={ui.pageGlow} aria-hidden="true" />
         <div className={cx(ui.wrap, ui.relative)}>

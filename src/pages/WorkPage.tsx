@@ -6,6 +6,7 @@ import { LockIcon } from '../components/icons/Icons';
 import { PhonesStage } from '../components/PhonesStage/PhonesStage';
 import { EMAIL_HREF } from '../data/contacts';
 import { WORK_ANCHORS } from '../data/routes';
+import { FxWord } from '../fx/FxWord';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import ui from '../styles/ui.module.scss';
@@ -82,6 +83,7 @@ export function WorkPage() {
 
   return (
     <div className={ui.pg} data-testid="page-work">
+      <FxWord page="work" />
       <section className={ui.pageHead}>
         <div className={ui.pageGlow} aria-hidden="true" />
         <div className={cx(ui.wrap, ui.relative)}>

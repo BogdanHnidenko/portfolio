@@ -9,7 +9,7 @@
          Явний rel="icon" також прибирає запит /favicon.ico (і 404 у консолі) -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!--
-      Ставить тему й мову на <html> до рендеру React, щоб не блимала неправильна тема.
+      Ставить тему, мову й стан ефектів на <html> до рендеру React, щоб не блимала неправильна тема.
       Логіка навмисно дублює src/store/settings.ts (ключ portfolio-settings, формат zustand persist),
       бо цей скрипт виконується до завантаження бандла. Будь-яка помилка — тихо беремо системні значення.
     -->
@@ -47,6 +47,16 @@
             if (String(langs[i] || '').toLowerCase().indexOf('uk') === 0) { lang = 'ua'; break; }
           }
         }
+        // Ефекти: вибір користувача, а без нього — вимкнені лише за prefers-reduced-motion
+        var effects = typeof saved.effects === 'boolean' ? saved.effects : null;
+        if (effects === null) {
+          try {
+            effects = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          } catch (e) {
+            effects = true;
+          }
+        }
+        root.setAttribute('data-effects', effects ? 'on' : 'off');
         root.setAttribute('data-theme', theme);
         root.setAttribute('lang', lang === 'ua' ? 'uk' : 'en');
         if (lang === 'ua') document.title = 'Богдан Гніденко — React / Next.js розробник · TypeScript · Vue.js · Node.js';

@@ -188,3 +188,28 @@
     order: 2;
   }
 }
+
+// Режим ефектів: паралакс світіння (--fx-y пише useFxParallax)
+:global([data-effects='on']) .contactGlow {
+  translate: -50% calc(var(--fx-y, 0) * 0.3px);
+}
+
+// «Хромований» прохід по заголовку; заливка прозора лише під час анімації
+@keyframes fxChromeContact {
+  from {
+    background-position: 100% 0;
+    -webkit-text-fill-color: transparent;
+  }
+  to {
+    background-position: 0% 0;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+:global([data-effects='on']) .cH.cH {
+  background-image: linear-gradient(100deg, var(--text) 0 38%, var(--accent2-hi) 50%, var(--text) 62% 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: fxChromeContact 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s backwards;
+}

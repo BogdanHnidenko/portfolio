@@ -116,6 +116,12 @@ export interface Dictionary {
   langLabel: string;
   cv: string;
   themeLabel: string;
+  effectsLabel: string;
+  effectsOn: string;
+  effectsOff: string;
+  fxSkip: string;
+  /** Контурні слова фону за сторінками */
+  fxWords: { home: string; work: string; about: string; courses: string; contact: string };
   skip: string;
   status: string;
   name: string;

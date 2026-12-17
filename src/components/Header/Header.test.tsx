@@ -228,11 +228,11 @@ describe('Header — бургер-меню', () => {
     await openMenu(user);
     // Бургер
     const toggle = screen.getByTestId('menu-toggle');
-    screen.getByTestId('menu-theme-toggle').focus();
+    screen.getByTestId('menu-effects-toggle').focus();
     await user.tab();
     expect(document.activeElement).toBe(toggle);
     await user.tab({ shift: true });
-    expect(document.activeElement).toBe(screen.getByTestId('menu-theme-toggle'));
+    expect(document.activeElement).toBe(screen.getByTestId('menu-effects-toggle'));
     toggle.focus();
     await user.tab();
     expect(document.activeElement).toBe(screen.getByTestId('mmenu-link-home'));

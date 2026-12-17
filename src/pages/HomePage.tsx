@@ -3,6 +3,7 @@ import { Photo } from '../components/Photo/Photo';
 import { RouteLink } from '../components/RouteLink/RouteLink';
 import { CV_FILENAME, CV_HREF, EMAIL_HREF, GITHUB_HREF, LINKEDIN_HREF, TELEGRAM_HREF } from '../data/contacts';
 import { ABOUT_ANCHORS, PATHS, WORK_ANCHORS, withAnchor } from '../data/routes';
+import { FxWord } from '../fx/FxWord';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import ui from '../styles/ui.module.scss';
@@ -49,6 +50,7 @@ export function HomePage() {
 
   return (
     <div className={cx(ui.pg, s.home)} data-testid="page-home">
+      <FxWord page="home" />
       <div className={s.homeGlow} aria-hidden="true" />
       <div className={cx(ui.wrap, ui.relative)}>
         <div className={s.bento}>

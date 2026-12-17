@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>motion-effects — mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;450;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+/* Токени — копія src/styles/_tokens.scss */
+.dark{--bg:#08090d;--bg2:#0d0f15;--surface:#121419;--surface2:#191c23;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);--text:#f1f2f5;--muted:#a6aab4;--faint:#8c909b;--accent:#2f7bff;--accent-text:#86b4ff;--accent-soft:rgba(47,123,255,.13);--accent2:#ff7a45;--accent2-text:#ff9466;--accent2-hi:#ffb892;--accent2-soft:rgba(255,122,69,.12);--on-accent2:#1a0a05;--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 24px 48px -28px rgba(0,0,0,.8);
+  /* NEW fx-токени */
+  --fx-dust:rgba(241,242,245,.55);--fx-glare:rgba(255,255,255,.09);--fx-word:rgba(255,255,255,.12);--fx-nebula-a:.38;--fx-nebula-b:.30;}
+.light{--bg:#f6f6f4;--bg2:#eeeeeb;--surface:#fff;--surface2:#f4f4f2;--line:rgba(14,15,20,.08);--line2:rgba(14,15,20,.15);--text:#111318;--muted:#4d515c;--faint:#61656f;--accent:#1c5fe0;--accent-text:#1a4fc0;--accent-soft:rgba(28,95,224,.08);--accent2:#f2683a;--accent2-text:#c2410c;--accent2-hi:#ea7a4a;--accent2-soft:rgba(242,104,58,.09);--on-accent2:#1a0a05;--shadow:0 1px 2px rgba(10,20,48,.04),0 18px 36px -26px rgba(10,20,48,.22);
+  --fx-dust:rgba(17,19,24,.32);--fx-glare:rgba(255,255,255,.55);--fx-word:rgba(14,15,20,.07);--fx-nebula-a:.22;--fx-nebula-b:.18;}
+*{box-sizing:border-box}
+body{margin:0;background:#2a2c31;font-family:Geist,system-ui,sans-serif;color:#ddd;padding:24px}
+@media (max-width:760px){body{padding:0}.cap{padding:0 12px}.frame{border-radius:0}}
+.cap{font:500 12px/1.4 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#c9ccd3;margin:28px 0 10px}
+.cap b{color:#ff9466}
+.frame{position:relative;overflow:hidden;border-radius:14px;background:var(--bg);color:var(--text);isolation:isolate}
+.frame canvas.fx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.frame>.layer{position:relative;z-index:1}
+.lbl{font:500 11.5px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+/* хедер */
+.top{display:flex;align-items:center;gap:20px;height:68px;padding:0 40px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(14px)}
+.mark{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--surface)}
+.nav{display:flex;gap:6px;margin-left:24px;font-size:15px;color:var(--muted)}
+.nav span{padding:12px 14px}.nav .on{color:var(--text);box-shadow:inset 0 -2px 0 -0px transparent;position:relative}
+.nav .on::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:var(--accent2)}
+.act{margin-left:auto;display:flex;gap:8px;align-items:center}
+.seg{display:flex;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--surface);height:44px}
+.seg span{width:40px;display:grid;place-items:center;font:500 12px 'Geist Mono',monospace;color:var(--faint);border-radius:7px}
+.seg .on{background:var(--surface2);color:var(--text);box-shadow:0 0 0 1px var(--line2) inset}
+.ibtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;position:relative}
+/* NEW: стан «ефекти увімкнено» */
+.ibtn.fxOn{color:var(--accent2-text);border-color:color-mix(in srgb,var(--accent2) 45%,transparent);background:linear-gradient(var(--accent2-soft),var(--accent2-soft)),var(--surface)}
+.ibtn.hover{color:var(--text);border-color:var(--line2)}
+.ibtn.fxOn.hover{color:var(--accent2-text);border-color:var(--accent2)}
+.ibtn.focus{outline:2px solid var(--accent);outline-offset:2px}
+.cv{height:44px;padding:0 16px;border-radius:10px;background:var(--accent2);color:var(--on-accent2);display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;box-shadow:0 8px 22px -10px var(--accent2)}
+/* сторінка */
+.wrap{padding:32px 40px 40px;position:relative}
+.word{position:absolute;left:-40px;top:8px;white-space:nowrap;font-weight:600;font-size:240px;line-height:.9;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px var(--fx-word);pointer-events:none;z-index:0;transform:translateX(-60px)}
+.bento{position:relative;z-index:1;display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.tile{border:1px solid var(--line);border-radius:28px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);padding:28px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.intro{grid-column:span 7;padding:44px}
+.photo{grid-column:span 5;background:radial-gradient(120% 90% at 60% 20%,#c8c9cc,#8d8f94 60%,#3a3c41);min-height:360px}
+.chip{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line2);border-radius:999px;padding:7px 12px;font:12px 'Geist Mono',monospace;color:var(--muted)}
+.chip i{width:7px;height:7px;border-radius:50%;background:#5bd69b}
+.name{font-size:68px;line-height:.98;letter-spacing:-.052em;font-weight:600;margin:22px 0 0}
+/* NEW: «хромований» відблиск, кадр посередині проходу */
+.chrome{background:linear-gradient(100deg,var(--text) 0 38%,var(--accent2-hi) 50%,var(--text) 62% 100%);background-size:260% 100%;background-position:42% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl{font-size:22px;color:var(--muted);margin:14px 0 0;letter-spacing:-.028em}
+.pitch{font-size:16px;line-height:1.6;color:var(--muted);max-width:520px;margin:18px 0 0}
+.btns{display:flex;gap:12px;margin-top:26px}
+.btn{height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--line2);display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;background:var(--surface)}
+.btn.p{background:var(--accent2);color:var(--on-accent2);border-color:transparent;font-weight:600;transform:translate(4px,-2px);box-shadow:0 14px 30px -12px var(--accent2)}
+.w{grid-column:span 4;min-height:230px;display:flex;flex-direction:column;gap:14px}
+.w h3{font-size:22px;margin:6px 0 0;letter-spacing:-.03em}.w p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.55}
+.metric{margin-top:auto;align-self:flex-start;font:13px 'Geist Mono',monospace;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+/* NEW: 3D-нахил + відблиск за курсором */
+.tilt{transform:perspective(900px) rotateX(4deg) rotateY(-6deg) translateY(-3px);border-color:var(--line2)}
+.tilt::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at 78% 18%,var(--fx-glare),transparent 60%)}
+.reveal-pre{opacity:.25;transform:translateY(32px) scale(.985)}
+.note{position:absolute;z-index:3;font:500 11px 'Geist Mono',monospace;background:#ff7a45;color:#1a0a05;padding:4px 8px;border-radius:6px}
+/* ряд станів кнопки */
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.cell{padding:18px 20px;border-radius:12px;display:flex;align-items:center;gap:14px;min-width:220px}
+.cell small{font:12px 'Geist Mono',monospace;color:var(--faint)}
+.tip{position:absolute;top:52px;left:0;white-space:nowrap;background:var(--surface2);border:1px solid var(--line2);color:var(--text);font:500 12px 'Geist Mono',monospace;padding:6px 9px;border-radius:8px;box-shadow:var(--shadow)}
+/* мобільне меню */
+.phone{width:100%;max-width:390px;min-height:520px}
+.mtop{display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 20px;border-bottom:1px solid var(--line)}
+.menu{margin:8px 20px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:var(--shadow);padding:10px}
+.menu .it{padding:14px 14px;font-size:17px;border-radius:12px;color:var(--muted)}.menu .it.on{color:var(--text);background:var(--surface2)}
+.mset{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:8px;padding:12px 4px 4px}
+/* заставка */
+.intro-ov{height:440px;display:grid;place-items:center;text-align:center;position:relative}
+.iname{font-size:84px;font-weight:600;letter-spacing:-.05em;line-height:1}
+.iname span{display:inline-block}
+.iline{width:120px;height:2px;margin:22px auto 0;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:2px}
+.irole{margin-top:16px;font:500 12px 'Geist Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.skip{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font:500 11.5px 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+/* перехід */
+.ring{position:absolute;border-radius:50%;pointer-events:none;z-index:2}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g390{grid-template-columns:390px 1fr}
+@media (max-width:900px){.grid2,.g390{grid-template-columns:1fr}.hide-sm{display:none}}
+@media (max-width:760px){
+  .nav,.top .seg,.cv-full{display:none}.top{padding:0 20px}.wrap{padding:20px}
+  .intro,.photo,.w{grid-column:span 12}.intro{padding:24px}.name{font-size:44px}.word{font-size:120px}.hl{font-size:18px}
+  .btns{flex-wrap:wrap}.photo{min-height:240px}.iname{font-size:44px}.phone{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="cap"><b>A</b> · Effects ON · Home · dark · 3D пил + туманності + контурне слово + нахил картки (стан наведення на 3-й плитці) + магнітна CTA</div>
+<div class="frame dark" id="fA">
+  <canvas class="fx" data-seed="7"></canvas>
+  <div class="layer">
+    <div class="top">
+      <div class="mark">BH</div>
+      <div class="nav"><span class="on">Home</span><span>Work</span><span>About</span><span>Courses</span><span>Contact</span></div>
+      <div class="act">
+        <div class="seg"><span class="on">EN</span><span>UA</span></div>
+        <div class="ibtn fxOn" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10 3.5l1.7 4.8 4.8 1.7-4.8 1.7L10 16.5l-1.7-4.8L3.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></div>
+        <div class="ibtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/></svg></div>
+        <div class="cv">↓ <span class="cv-full">Download CV</span></div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="word" aria-hidden="true">Build &amp; ship — Build &amp; ship</div>
+      <div class="bento">
+        <section class="tile intro">
+          <span class="chip"><i></i>Open to remote work · Worldwide</span>
+          <h1 class="name chrome">Bohdan Hnidenko</h1>
+          <p class="hl">React / Next.js Developer · TypeScript · Vue.js · Node.js</p>
+          <p class="pitch">3.5+ years of commercial React, Next.js and Vue.js. I ship products end to end — from a POS used by 1,000+ venues to my own app in both stores.</p>
+          <div class="btns"><span class="btn p">↓ Download CV</span><span class="btn">View work →</span></div>
+        </section>
+        <div class="tile photo hide-sm"></div>
+        <a class="tile w"><span class="lbl">SkyService POS</span><h3>POS terminal</h3><p>Catalog render for 1,000+ items in the Vue.js 3 POS terminal.</p><span class="metric">10-20 s → &lt;1 s</span></a>
+        <a class="tile w reveal-pre"><span class="lbl">Own projects</span><h3>FieldQuote</h3><p>Offline-first quotes, invoices and client signatures for contractors.</p><span class="metric">On App Store &amp; Google Play</span></a>
+        <a class="tile w tilt"><span class="lbl" style="color:var(--accent-text)">◆ Built by me</span><h3>My own AI agents</h3><p>A Claude Code team that plans, builds, reviews and tests.</p><span class="metric">6 agents · Gmail → Telegram</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cap"><b>B</b> · Effects ON · Work · light · той самий шар, «чорнильний пил», слово Selected work</div>
+<div class="frame light">
+  <canvas class="fx" data-seed="11"></canvas>
+  <div class="layer">
+    <div class="top">
+      <div class="mark">BH</div>
+      <div class="nav"><span>Home</span><span class="on">Work</span><span>About</span><span>Courses</span><span>Contact</span></div>
+      <div class="act">
+        <div class="seg"><span class="on">EN</span><span>UA</span></div>
+        <div class="ibtn fxOn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10 3.5l1.7 4.8 4.8 1.7-4.8 1.7L10 16.5l-1.7-4.8L3.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></div>
+        <div class="ibtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></div>
+        <div class="cv">↓ <span class="cv-full">Download CV</span></div>
+      </div>
+    </div>
+    <div class="wrap" style="padding-top:56px;min-height:420px">
+      <div class="word" style="top:30px">Selected work — Selected work</div>
+      <div style="position:relative;z-index:1">
+        <div class="lbl">Work</div>
+        <h1 class="name" style="font-size:72px;margin-top:14px">Selected <em style="font-family:'Instrument Serif',serif;font-weight:400;color:var(--accent2-text)">work</em></h1>
+        <p class="pitch" style="font-size:18px">3.5+ years of commercial work — from a cloud POS used by 1,000+ restaurants and stores across Ukraine to my own mobile app.</p>
+        <div class="tile tilt" style="margin-top:32px;border-radius:24px;max-width:760px"><b style="font-size:22px;letter-spacing:-.03em">QR menu / online store</b><p style="color:var(--muted);margin:10px 0 0">Storefront pages, product catalog and guest ordering UI built with Next.js.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cap"><b>C</b> · Кнопка effects-toggle · стани (off = як зараз .ibtn; on = accent2, зірка залита)</div>
+<div class="grid2">
+  <div class="frame dark"><div class="layer row" style="padding:16px">
+    <div class="cell"><div class="ibtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10 3.5l1.7 4.8 4.8 1.7-4.8 1.7L10 16.5l-1.7-4.8L3.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></div><small>off</small></div>
+    <div class="cell"><div class="ibtn fxOn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10 3.5l1.7 4.8 4.8 1.7-4.8 1.7L10 16.5l-1.7-4.8L3.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></div><small>on</small></div>
+    <div class="cell" style="padding-bottom:54px"><div class="ibtn fxOn hover"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10 3.5l1.7 4.8 4.8 1.7-4.8 1.7L10 16.5l-1.7-4.8L3.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg><span class="tip">Effects on</span></div><small>on · hover + title</small></div>
+    <div class="cell"><div class="ibtn focus"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10 3.5l1.7 4.8 4.8 1.7-4.8 1.7L10 16.5l-1.7-4.8L3.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></div><small>off · focus-visible</small></div>
+  </div></div>
+  <div class="frame light"><div class="layer row" style="padding:16px">
+    <div class="cell"><div class="ibtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10 3.5l1.7 4.8 4.8 1.7-4.8 1.7L10 16.5l-1.7-4.8L3.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></div><small>off</small></div>
+    <div class="cell"><div class="ibtn fxOn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10 3.5l1.7 4.8 4.8 1.7-4.8 1.7L10 16.5l-1.7-4.8L3.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></div><small>on</small></div>
+    <div class="cell" style="padding-bottom:54px"><div class="ibtn fxOn hover"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10 3.5l1.7 4.8 4.8 1.7-4.8 1.7L10 16.5l-1.7-4.8L3.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg><span class="tip">Ефекти увімкнено</span></div><small>on · hover (UA)</small></div>
+  </div></div>
+</div>
+
+<div class="cap"><b>D</b> · 390 · бургер-меню з menu-effects-toggle · <b>E</b> · fx-intro (кадр ≈ 0.9 с) · <b>F</b> · fx-transition (кадр ≈ 0.45 с)</div>
+<div class="grid2 g390">
+  <div class="frame dark phone">
+    <canvas class="fx" data-seed="3" data-n="160"></canvas>
+    <div class="layer">
+      <div class="mtop"><div class="mark">BH</div><div style="display:flex;gap:8px"><div class="cv">↓ CV</div><div class="ibtn">✕</div></div></div>
+      <div class="menu">
+        <div class="it on">Home</div><div class="it">Work</div><div class="it">About</div><div class="it">Courses</div><div class="it">Contact</div>
+        <div class="mset"><div class="seg"><span>EN</span><span class="on">UA</span></div><div class="ibtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/></svg></div><div class="ibtn fxOn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10 3.5l1.7 4.8 4.8 1.7-4.8 1.7L10 16.5l-1.7-4.8L3.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></div></div>
+      </div>
+    </div>
+  </div>
+  <div style="display:grid;gap:16px">
+    <div class="frame dark intro-ov">
+      <canvas class="fx" data-seed="5" data-n="260"></canvas>
+      <div class="layer">
+        <div class="iname"><span>B</span><span>o</span><span>h</span><span>d</span><span>a</span><span>n</span>&nbsp;<span>H</span><span>n</span><span>i</span><span style="opacity:.75;transform:translateY(10%)">d</span><span style="opacity:.45;transform:translateY(22%)">e</span><span style="opacity:.2;transform:translateY(32%)">n</span><span style="opacity:.06;transform:translateY(40%)">k</span><span style="opacity:0">o</span></div>
+        <div class="iline" style="width:72px"></div>
+        <div class="irole">React / Next.js Developer</div>
+      </div>
+      <div class="skip">Click or press any key to skip</div>
+    </div>
+    <div class="frame light" style="height:300px">
+      <div class="layer wrap" style="opacity:.55"><div class="lbl">Work</div><h1 class="name" style="font-size:56px">Selected work</h1></div>
+      <div class="ring" style="width:520px;height:520px;right:-110px;top:-230px;background:radial-gradient(closest-side,rgba(242,104,58,.0) 62%,rgba(242,104,58,.28) 88%,rgba(28,95,224,.22) 97%,transparent 100%);box-shadow:0 0 0 2px rgba(242,104,58,.55)"></div>
+      <span class="note" style="right:26px;top:18px">toggle</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// Детермінований «пил» + туманності: імітація three.js-шару для скріншота
+function rng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+document.querySelectorAll('canvas.fx').forEach(c=>{
+  const f=c.closest('.frame'),cs=getComputedStyle(f),dpr=2,w=c.clientWidth,h=c.clientHeight;
+  c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+  const dark=f.classList.contains('dark'),a2=cs.getPropertyValue('--accent2').trim(),a=cs.getPropertyValue('--accent').trim();
+  const na=+cs.getPropertyValue('--fx-nebula-a'),nb=+cs.getPropertyValue('--fx-nebula-b');
+  const neb=(cx,cy,r,col,op)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');x.globalAlpha=op;x.fillStyle=g;x.fillRect(0,0,w,h);x.globalAlpha=1};
+  neb(w*.78,h*.12,Math.max(w,h)*.55,a2,na);neb(w*.12,h*.95,Math.max(w,h)*.5,a,nb);
+  const r=rng(+c.dataset.seed||1),n=+(c.dataset.n||Math.round(w*h/900)),dust=cs.getPropertyValue('--fx-dust').trim();
+  for(let i=0;i<n;i++){const z=r(),px=r()*w,py=r()*h,s=.6+z*1.4,k=r();
+    x.fillStyle=k<.12?a2:k<.24?a:dust;x.globalAlpha=k<.24?(.35+z*.5):(.3+z*.7);
+    x.beginPath();x.arc(px,py,s,0,7);x.fill();}
+  x.globalAlpha=1;
+});
+</script>
+</body>
+</html>

@@ -138,6 +138,23 @@
   }
 }
 
+// Кнопка ефектів у стані «увімкнено»
+.ibtn.fxOn {
+  color: var(--accent2-text);
+  border-color: color-mix(in srgb, var(--accent2) 45%, transparent);
+  background: linear-gradient(var(--accent2-soft), var(--accent2-soft)), var(--surface);
+
+  &:hover {
+    color: var(--accent2-text);
+    border-color: var(--accent2);
+  }
+}
+
+:global([data-effects='on']) .ibtn:active {
+  scale: 0.96;
+  transition: scale 0.12s;
+}
+
 .short {
   display: none;
 }
@@ -210,14 +227,18 @@
   }
 }
 
-// Рядок налаштувань: мова ліворуч, тема праворуч
+// Рядок налаштувань: мова ліворуч, тема й ефекти праворуч
 .menuSettings {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   padding: 12px 6px 2px;
   border-top: 1px solid var(--line);
+
+  // Мова лишається ліворуч, кнопки теми й ефектів — праворуч
+  > :first-child {
+    margin-right: auto;
+  }
 }
 
 @keyframes menuIn {
@@ -251,6 +272,17 @@
       left: 10px;
       right: 10px;
     }
+  }
+}
+
+// 901–980: з кнопкою ефектів UA-меню потребує ще кількох пікселів
+@container page (max-width: 980px) {
+  .topIn {
+    gap: 12px;
+  }
+
+  .topAct {
+    gap: 6px;
   }
 }
 

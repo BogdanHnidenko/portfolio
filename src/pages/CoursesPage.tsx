@@ -2,6 +2,7 @@ import { CourseCard } from '../components/CourseCard/CourseCard';
 import { CtaBand } from '../components/CtaBand/CtaBand';
 import { EMAIL_HREF } from '../data/contacts';
 import { COURSES } from '../data/courses';
+import { FxWord } from '../fx/FxWord';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import ui from '../styles/ui.module.scss';
@@ -18,6 +19,7 @@ export function CoursesPage() {
 
   return (
     <div className={ui.pg} data-testid="page-courses">
+      <FxWord page="courses" />
       <section className={ui.pageHead}>
         <div className={ui.pageGlow} aria-hidden="true" />
         <div className={cx(ui.wrap, ui.relative)}>
