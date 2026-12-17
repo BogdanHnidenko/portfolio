@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Богдан у повний зріст</title>
+    <script>
+      // Лише явний вибір теми в посиланні має перевагу над системною темою.
+      const theme = new URLSearchParams(location.search).get('theme')
+      if (theme === 'light' || theme === 'dark') {
+        document.documentElement.dataset.theme = theme
+      }
+    </script>
+    <style>
+      /* Кольори сторінки та альтернативного тексту з src/styles/_tokens.scss. */
+      :root {
+        --bg: #f6f6f4;
+        --text: #111318;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme]) {
+          --bg: #08090d;
+          --text: #f1f2f5;
+        }
+      }
+
+      :root[data-theme='dark'] {
+        --bg: #08090d;
+        --text: #f1f2f5;
+      }
+
+      body {
+        margin: 0;
+        height: 100vh;
+        height: 100dvh;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      img, canvas {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: calc(100vw - 32px);
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+        object-fit: contain;
+      }
+    </style>
+  </head>
+  <body>
+    <img
+      src="./bohdan-v2.png"
+      width="887"
+      height="1774"
+      data-testid="avatar-full-body"
+      alt="Піксельний портрет Богдана в повний зріст у чорному худі, темних штанах і світлих кросівках"
+    />
+    <script type="module" src="../../../src/avatar/preview.ts"></script>
+  </body>
+</html>

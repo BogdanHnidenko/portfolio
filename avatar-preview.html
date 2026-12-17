@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Dev-only перегляд персонажа: npm run dev, далі /avatar-preview.html (?theme=light|dark, ?still=1, ?view=quarter).
+     У збірку не входить: vite build бере лише index.html. -->
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Перегляд персонажа (dev)</title>
+    <script>
+      // Явна тема в посиланні; без неї сторінка темна
+      document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') === 'light' ? 'light' : 'dark'
+    </script>
+    <style>
+      /* Кольори тла з src/styles/_tokens.scss */
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background: #08090d;
+        color: #f1f2f5;
+      }
+
+      :root[data-theme='light'] body {
+        background: #f6f6f4;
+        color: #111318;
+      }
+
+      /* Кадр 1:2 вписується у вікно */
+      img,
+      canvas {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: calc(100vw - 32px);
+        max-height: calc(100dvh - 32px);
+      }
+    </style>
+  </head>
+  <body>
+    <img src="/src/avatar/assets/idle.webp" data-testid="avatar-full-body" alt="Піксельний портрет Богдана в повний зріст" />
+    <script type="module" src="/src/avatar/preview.ts"></script>
+  </body>
+</html>
