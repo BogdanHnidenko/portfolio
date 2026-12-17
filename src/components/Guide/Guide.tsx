@@ -35,11 +35,13 @@ interface AfterClose {
 /** Стан панелі. */
 interface View {
   path: string;
-  /** `goodbye` — панелі вже немає, лишився лише персонаж, що прощається */
+  /** `goodbye` — панелі вже немає, лишилися затемнення й персонаж, що прощається */
   phase: 'closed' | 'open' | 'closing' | 'goodbye';
   after: AfterClose | null;
   /** Номер відкриття: повторне під час прощання монтує панель заново */
   session: number;
+  /** Панель відкрита посеред прощання, тобто затемнення вже на екрані */
+  resumed: boolean;
 }
 
 /**
@@ -61,8 +63,8 @@ export function Guide({ rootRef, mainRef }: GuideProps) {
   // Навігація на сторінку теми
   const navigate = useNavigate();
   // Фаза панелі, відкладена дія й сторінка, на якій вони задані
-  const [view, setView] = useState<View>({ path: pathname, phase: 'closed', after: null, session: 0 });
-  const { phase, after, session } = view; // поточні фаза, дія й номер відкриття
+  const [view, setView] = useState<View>({ path: pathname, phase: 'closed', after: null, session: 0, resumed: false });
+  const { phase, after, session, resumed } = view; // поточні фаза, дія, номер і спосіб відкриття
   // Кнопка виклику
   const triggerRef = useRef<HTMLButtonElement>(null);
   // Уже виконана відкладена дія
@@ -142,6 +144,7 @@ export function Guide({ rootRef, mainRef }: GuideProps) {
           phase: 'open',
           after: null,
           session: current.phase === 'goodbye' ? current.session + 1 : current.session,
+          resumed: current.phase === 'goodbye',
         }));
       }}
       data-testid="avatar-toggle"
@@ -161,6 +164,7 @@ export function Guide({ rootRef, mainRef }: GuideProps) {
               key={session}
               closing={phase === 'closing'}
               leaving={phase === 'goodbye'}
+              resumed={resumed}
               rootRef={rootRef}
               onClose={close}
             />

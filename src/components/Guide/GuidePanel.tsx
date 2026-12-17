@@ -48,6 +48,8 @@ export interface GuidePanelProps {
   closing: boolean;
   /** Панель закрита, персонаж прощається */
   leaving: boolean;
+  /** Відкрито посеред прощання: затемнення не проступає заново */
+  resumed: boolean;
   /** Корінь сторінки під діалогом */
   rootRef: RefObject<HTMLElement>;
   /** Закрити; з адресою — потім перейти на неї, `farewell` — персонаж може попрощатися */
@@ -58,10 +60,10 @@ export interface GuidePanelProps {
  * Діалог гіда: затемнення, сцена з персонажем праворуч і скляні плашки біля нього (шапка, бульбашки, меню тем чи дії теми).
  * Монтується на кожне відкриття, тож розмова починається спочатку.
  * Сцена — сусід панелі, а не її дитина: `transform`-анімація панелі зламала б `position: fixed` сцени.
- * Під час прощання лишаються тільки сцена з персонажем і бульбашка; панель порожня й діалогом вже не є.
- * @param props - стан закриття та прощання, корінь сторінки й обробник закриття
+ * Під час прощання лишаються затемнення, сцена з персонажем і бульбашка; панель порожня й діалогом вже не є.
+ * @param props - стан відкриття, закриття та прощання, корінь сторінки й обробник закриття
  */
-export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelProps) {
+export function GuidePanel({ closing, leaving, resumed, rootRef, onClose }: GuidePanelProps) {
   // Тексти активної мови
   const t = useT();
   // Вимкнений звук гіда
@@ -228,8 +230,13 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
   };
 
   return (
-    <div className={s.dialog} data-closing={closing ? '' : undefined} data-leaving={leaving ? '' : undefined}>
-      {!leaving && <div className={s.overlay} onClick={dismiss} data-testid="avatar-overlay" aria-hidden="true" />}
+    <div
+      className={s.dialog}
+      data-closing={closing ? '' : undefined}
+      data-leaving={leaving ? '' : undefined}
+      data-resumed={resumed ? '' : undefined}
+    >
+      <div className={s.overlay} onClick={dismiss} data-testid="avatar-overlay" aria-hidden="true" />
       <div className={s.scene}>
         {status !== 'fallback' && (
           <div

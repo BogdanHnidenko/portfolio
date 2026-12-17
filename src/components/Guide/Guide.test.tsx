@@ -199,12 +199,17 @@ describe('гід', () => {
     document.documentElement.style.overflow = 'clip';
     await open();
     expect(avatar.preload).toHaveBeenCalledWith('bye');
+    // Затемнення відкритого гіда: під час прощання це має бути той самий елемент
+    const overlay = screen.getByTestId('avatar-overlay');
     close();
+    expect(screen.getByTestId('avatar-overlay')).toBe(overlay);
+    // За цим атрибутом стилі пропускають кліки крізь шар
+    expect(overlay.parentElement).toHaveAttribute('data-leaving');
     expect(screen.getByTestId('avatar-goodbye')).not.toHaveAttribute('role');
     expect(screen.getByTestId('avatar-goodbye-bubble')).toHaveTextContent('Bye!');
     expect(avatar.playGesture).toHaveBeenLastCalledWith('bye');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    for (const id of ['avatar-panel', 'avatar-overlay', 'avatar-close', 'avatar-bubble', 'avatar-skip']) {
+    for (const id of ['avatar-panel', 'avatar-close', 'avatar-bubble', 'avatar-skip']) {
       expect(screen.queryByTestId(id)).not.toBeInTheDocument();
     }
     expect(screen.getByTestId('app-root')).not.toHaveAttribute('inert');
@@ -215,8 +220,11 @@ describe('гід', () => {
     expect(screen.getByTestId('avatar-goodbye')).toBeInTheDocument();
     expect(avatar.playGesture).toHaveBeenLastCalledWith('bye');
     expect(avatar.dispose).not.toHaveBeenCalled();
+    expect(screen.getByTestId('avatar-overlay')).toBe(overlay);
     await wait(1);
     expect(screen.queryByTestId('avatar-goodbye')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('avatar-overlay')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('avatar-canvas')).not.toBeInTheDocument();
     expect(avatar.stop).toHaveBeenCalled();
     expect(avatar.dispose).toHaveBeenCalledTimes(1);
     document.documentElement.style.overflow = '';
@@ -243,11 +251,17 @@ describe('гід', () => {
     expect(screen.queryByTestId('avatar-goodbye-bubble')).not.toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByTestId('app-root')).toHaveAttribute('inert');
+    // Затемнення вже було на екрані, тож повторно не проступає з прозорого
+    expect(screen.getByTestId('avatar-overlay').parentElement).toHaveAttribute('data-resumed');
     await wait(GOODBYE_MS);
     expect(screen.getByTestId('avatar-panel')).toBeInTheDocument();
     expect(avatar.dispose).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.getByTestId('avatar-goodbye')).toBeInTheDocument();
+    // Звичайне відкриття після прощання знову з проступанням
+    await wait(GOODBYE_MS);
+    await open();
+    expect(screen.getByTestId('avatar-overlay').parentElement).not.toHaveAttribute('data-resumed');
   });
 
   it('зміна сторінки під час прощання одразу прибирає персонажа', async () => {
@@ -257,6 +271,7 @@ describe('гід', () => {
     fireEvent.click(screen.getByTestId('probe-back'));
     await wait();
     expect(screen.queryByTestId('avatar-goodbye')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('avatar-overlay')).not.toBeInTheDocument();
     expect(avatar.dispose).toHaveBeenCalledTimes(1);
   });
 
@@ -271,6 +286,7 @@ describe('гід', () => {
     close();
     expect(screen.queryByTestId('avatar-goodbye')).not.toBeInTheDocument();
     expect(screen.queryByTestId('avatar-panel')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('avatar-overlay')).not.toBeInTheDocument();
     expect(screen.getByTestId('avatar-toggle')).toHaveFocus();
   });
 
