@@ -298,6 +298,7 @@ export const en = {
     go: 'Open the page',
     back: 'Other topics',
     loading: 'Loading…',
+    bye: 'Bye!',
     topics: {
       experience: 'Experience',
       ai: 'AI agents',

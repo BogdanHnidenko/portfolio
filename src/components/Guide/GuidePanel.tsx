@@ -1,4 +1,4 @@
-import { useEffect, useId, useReducer, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from 'react';
 import { useT } from '../../i18n';
 import type { GuideTopicId } from '../../i18n/types';
 import { useSettings } from '../../store/settings';
@@ -37,18 +37,21 @@ const MOUTH_STEP = 0.05;
 export interface GuidePanelProps {
   /** Триває анімація закриття */
   closing: boolean;
+  /** Панель закрита, персонаж прощається */
+  leaving: boolean;
   /** Корінь сторінки під діалогом */
   rootRef: RefObject<HTMLElement>;
-  /** Закрити; з адресою — потім перейти на неї */
-  onClose: (path?: string) => void;
+  /** Закрити; з адресою — потім перейти на неї, `farewell` — персонаж може попрощатися */
+  onClose: (path?: string, farewell?: boolean) => void;
 }
 
 /**
  * Діалог гіда: затемнення, шапка, розмова бульбашками, меню тем чи дії теми та сцена з персонажем.
  * Монтується на кожне відкриття, тож розмова починається спочатку.
- * @param props - стан закриття, корінь сторінки й обробник закриття
+ * Під час прощання від панелі лишаються тільки сцена з персонажем і бульбашка; діалогом вона вже не є.
+ * @param props - стан закриття та прощання, корінь сторінки й обробник закриття
  */
-export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
+export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelProps) {
   // Тексти активної мови
   const t = useT();
   // Вимкнений звук гіда
@@ -69,9 +72,11 @@ export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
     startConversation([useGuideStore.getState().greeted ? 'again' : 'greeting']),
   );
   // Персонаж
-  const { status, avatar, enterDelay } = useCharacter(canvasRef);
+  const { status, avatar, enterDelay, canWave } = useCharacter(canvasRef);
   // Кількість блоків, для яких обдумування вже закінчилось
   const [thoughtBlocks, setThoughtBlocks] = useState(1);
+  // Висота панелі в мить закриття: без вмісту шторка стиснулась би й персонаж зʼїхав би
+  const [frozenHeight, setFrozenHeight] = useState(0);
 
   // Поки модуль вантажиться, розмова не йде
   const loading = status === 'loading';
@@ -96,7 +101,7 @@ export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
   const voice = useVoice({
     lineId: loading || thinking ? null : `${talk.blocks.length}:${talk.line}`,
     clip,
-    silent: muted || closing,
+    silent: muted || closing || leaving,
     lang,
     theme,
     onLevel: (level) => {
@@ -113,12 +118,23 @@ export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
   // Чи показувати кнопку пропуску
   const canSkip = !loading && !menu && !(lastLine && talk.bubble >= bubbles.length && !sounding);
 
-  useDialog(panelRef, rootRef, () => onClose());
-  useGaze(avatar, canvasRef, menu);
+  /** Закриває без переходу на сторінку, запамʼятавши розмір панелі для прощання. */
+  const dismiss = () => {
+    setFrozenHeight(panelRef.current?.offsetHeight ?? 0);
+    onClose(undefined, canWave);
+  };
+
+  useDialog(panelRef, rootRef, dismiss, !leaving);
+  useGaze(leaving ? null : avatar, canvasRef, menu);
+
+  // Прощаючись, персонаж більше не стежить за вказівником
+  useEffect(() => {
+    if (leaving) avatar?.lookAt(0, 0);
+  }, [avatar, leaving]);
 
   // Наступна бульбашка або репліка за таймером
   useEffect(() => {
-    if (loading || talk.finished) return;
+    if (loading || leaving || talk.finished) return;
     // Репліки поточного блоку
     const current = speechOf(t.guide.lines, talk.blocks[talk.blocks.length - 1]);
     // Чекаємо, поки звук почнеться: бульбашки йдуть разом із ним
@@ -137,7 +153,7 @@ export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
     // Таймер кроку
     const timer = setTimeout(() => dispatch({ type: 'advance', speech: current }), delay);
     return () => clearTimeout(timer);
-  }, [loading, talk, t, voiceStatus, clip]);
+  }, [loading, leaving, talk, t, voiceStatus, clip]);
 
   // Привітання вважається почутим, коли дійшли до меню
   useEffect(() => {
@@ -153,10 +169,11 @@ export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
   }, [thinking, talk.blocks.length]);
 
   // Жест; повторний виклик після вимкнення звуку повертає персонажу власний рух губ
-  useEffect(() => {
-    avatar?.playGesture(gesture);
+  // Layout-ефект, щоб прощальна поза була вже в першому кадрі прощання
+  useLayoutEffect(() => {
+    avatar?.playGesture(leaving ? 'bye' : gesture);
     mouthRef.current = 0;
-  }, [avatar, gesture, voiced]);
+  }, [avatar, gesture, voiced, leaving]);
 
   // Поки озвучена репліка ще не звучить або вже дограла, рот закритий
   useEffect(() => {
@@ -204,79 +221,86 @@ export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
   };
 
   return (
-    <div className={s.dialog} data-closing={closing ? '' : undefined}>
-      <div className={s.overlay} onClick={() => onClose()} data-testid="avatar-overlay" aria-hidden="true" />
+    <div className={s.dialog} data-closing={closing ? '' : undefined} data-leaving={leaving ? '' : undefined}>
+      {!leaving && <div className={s.overlay} onClick={dismiss} data-testid="avatar-overlay" aria-hidden="true" />}
       <div
         ref={panelRef}
         className={cx(s.panel, status === 'fallback' && s.noCanvas)}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-busy={loading}
-        data-testid="avatar-panel"
+        style={leaving && frozenHeight ? { height: frozenHeight } : undefined}
+        role={leaving ? undefined : 'dialog'}
+        aria-modal={leaving ? undefined : true}
+        aria-labelledby={leaving ? undefined : titleId}
+        aria-busy={leaving ? undefined : loading}
+        data-testid={leaving ? 'avatar-goodbye' : 'avatar-panel'}
       >
-        <h2 id={titleId} className={s.srOnly}>
-          {t.guide.title}
-        </h2>
-        <div className={s.head}>
-          <span className={s.who}>{t.guide.who}</span>
-          <button
-            type="button"
-            className={s.iconButton}
-            aria-pressed={muted}
-            aria-label={muted ? t.guide.unmute : t.guide.mute}
-            onClick={() => {
-              // Увімкнення звуку — теж дія користувача, що дозволяє відтворення
-              if (muted) unlockVoice();
-              toggleMuted();
-            }}
-            data-testid="avatar-mute"
-          >
-            {muted ? <SoundOffIcon /> : <SoundIcon />}
-          </button>
-          <button type="button" className={s.iconButton} aria-label={t.guide.close} onClick={() => onClose()} data-testid="avatar-close">
-            <CloseIcon testId={null} />
-          </button>
-        </div>
-        <div ref={talkRef} className={s.talk} aria-live="polite" tabIndex={-1}>
-          {loading ? (
-            <div className={cx(s.bubble, s.typing)} role="img" aria-label={t.guide.loading}>
-              <i />
-              <i />
-              <i />
-            </div>
-          ) : (
-            talk.blocks.map((key, blockIndex) => {
-              // Чи це блок, що звучить зараз
-              const current = blockIndex === talk.blocks.length - 1;
-              // Репліки блоку; у поточному — лише вже розпочаті
-              const lines = speechOf(t.guide.lines, key).slice(0, current ? talk.line + 1 : undefined);
-              return (
-                <div key={blockIndex} className={s.block}>
-                  {isTopic(key) && (
-                    <div className={s.topic}>
-                      <b>{String(TOPIC_IDS.indexOf(key) + 1).padStart(2, '0')}</b> · {t.guide.topics[key]}
-                    </div>
-                  )}
-                  {lines.map((bubbles, lineIndex) => {
-                    // Чи це поточна репліка
-                    const live = current && lineIndex === talk.line;
-                    return (
-                      <div key={lineIndex} className={s.line}>
-                        {bubbles.slice(0, live ? talk.bubble : undefined).map((text, index) => (
-                          <div key={index} className={cx(s.bubble, !live && s.old)} data-testid={live ? 'avatar-bubble' : undefined}>
-                            {text}
-                          </div>
-                        ))}
+        {!leaving && (
+          <h2 id={titleId} className={s.srOnly}>
+            {t.guide.title}
+          </h2>
+        )}
+        {!leaving && (
+          <div className={s.head}>
+            <span className={s.who}>{t.guide.who}</span>
+            <button
+              type="button"
+              className={s.iconButton}
+              aria-pressed={muted}
+              aria-label={muted ? t.guide.unmute : t.guide.mute}
+              onClick={() => {
+                // Увімкнення звуку — теж дія користувача, що дозволяє відтворення
+                if (muted) unlockVoice();
+                toggleMuted();
+              }}
+              data-testid="avatar-mute"
+            >
+              {muted ? <SoundOffIcon /> : <SoundIcon />}
+            </button>
+            <button type="button" className={s.iconButton} aria-label={t.guide.close} onClick={dismiss} data-testid="avatar-close">
+              <CloseIcon testId={null} />
+            </button>
+          </div>
+        )}
+        {!leaving && (
+          <div ref={talkRef} className={s.talk} aria-live="polite" tabIndex={-1}>
+            {loading ? (
+              <div className={cx(s.bubble, s.typing)} role="img" aria-label={t.guide.loading}>
+                <i />
+                <i />
+                <i />
+              </div>
+            ) : (
+              talk.blocks.map((key, blockIndex) => {
+                // Чи це блок, що звучить зараз
+                const current = blockIndex === talk.blocks.length - 1;
+                // Репліки блоку; у поточному — лише вже розпочаті
+                const lines = speechOf(t.guide.lines, key).slice(0, current ? talk.line + 1 : undefined);
+                return (
+                  <div key={blockIndex} className={s.block}>
+                    {isTopic(key) && (
+                      <div className={s.topic}>
+                        <b>{String(TOPIC_IDS.indexOf(key) + 1).padStart(2, '0')}</b> · {t.guide.topics[key]}
                       </div>
-                    );
-                  })}
-                </div>
-              );
-            })
-          )}
-        </div>
-        {!loading && (
+                    )}
+                    {lines.map((bubbles, lineIndex) => {
+                      // Чи це поточна репліка
+                      const live = current && lineIndex === talk.line;
+                      return (
+                        <div key={lineIndex} className={s.line}>
+                          {bubbles.slice(0, live ? talk.bubble : undefined).map((text, index) => (
+                            <div key={index} className={cx(s.bubble, !live && s.old)} data-testid={live ? 'avatar-bubble' : undefined}>
+                              {text}
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })
+            )}
+          </div>
+        )}
+        {!leaving && !loading && (
           <div className={s.foot}>
             {!menu && (
               <div className={s.progress}>
@@ -335,6 +359,14 @@ export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
             )}
           </div>
         )}
+        {/* Жива область існує завжди, інакше скрінрідер не оголосить прощання */}
+        <div className={s.farewell} aria-live="polite">
+          {leaving && (
+            <div className={cx(s.bubble, s.farewellBubble)} data-testid="avatar-goodbye-bubble">
+              {t.guide.bye}
+            </div>
+          )}
+        </div>
         {status !== 'fallback' && (
           <div className={s.stage} data-testid="avatar-canvas" aria-hidden="true">
             <div className={s.spot} />

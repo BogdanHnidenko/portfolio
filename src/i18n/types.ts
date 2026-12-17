@@ -116,6 +116,8 @@ export interface GuideText {
   go: string;
   back: string;
   loading: string;
+  /** Прощання персонажа після закриття */
+  bye: string;
   topics: Record<GuideTopicId, string>;
   /** Розбиття на бульбашки в мовах різне, кількість реплік — однакова */
   lines: Record<GuideTopicId | 'greeting' | 'back', GuideSpeech>;

@@ -15,6 +15,8 @@ import { unlockVoice } from './voicePlayer';
 /** Тривалість анімації закриття, мс: панель збоку (разом зі зникненням персонажа) і нижня шторка. */
 export const CLOSE_SIDE_MS = 340;
 export const CLOSE_SHEET_MS = 220; // шторка й персонаж ідуть разом
+/** Скільки персонаж прощається після закриття, мс; кінцеве згасання в Guide.module.scss входить сюди. */
+export const GOODBYE_MS = 1500;
 
 /** Пропси гіда. */
 export interface GuideProps {
@@ -33,8 +35,11 @@ interface AfterClose {
 /** Стан панелі. */
 interface View {
   path: string;
-  phase: 'closed' | 'open' | 'closing';
+  /** `goodbye` — панелі вже немає, лишився лише персонаж, що прощається */
+  phase: 'closed' | 'open' | 'closing' | 'goodbye';
   after: AfterClose | null;
+  /** Номер відкриття: повторне під час прощання монтує панель заново */
+  session: number;
 }
 
 /**
@@ -56,41 +61,47 @@ export function Guide({ rootRef, mainRef }: GuideProps) {
   // Навігація на сторінку теми
   const navigate = useNavigate();
   // Фаза панелі, відкладена дія й сторінка, на якій вони задані
-  const [view, setView] = useState<View>({ path: pathname, phase: 'closed', after: null });
-  const { phase, after } = view; // поточні фаза та дія
+  const [view, setView] = useState<View>({ path: pathname, phase: 'closed', after: null, session: 0 });
+  const { phase, after, session } = view; // поточні фаза, дія й номер відкриття
   // Кнопка виклику
   const triggerRef = useRef<HTMLButtonElement>(null);
   // Уже виконана відкладена дія
   const handled = useRef<AfterClose | null>(null);
 
-  // Зміна сторінки під панеллю («Назад» / «Вперед») закриває її одразу
+  // Чи триває діалог (відкритий або з анімацією виходу)
+  const dialog = phase === 'open' || phase === 'closing';
+
+  // Зміна сторінки під панеллю («Назад» / «Вперед») закриває її одразу; прощання просто зникає
   if (view.path !== pathname) {
-    setView({ path: pathname, phase: 'closed', after: phase === 'closed' ? null : { focusMain: true } });
+    setView({ ...view, path: pathname, phase: 'closed', after: dialog ? { focusMain: true } : null });
   }
 
   /**
    * Починає закриття панелі.
    * @param path - сторінка, яку відкрити після анімації
+   * @param farewell - чи може персонаж попрощатися; перехід за темою проходить без прощання
    */
-  const close = useCallback((path?: string) => {
+  const close = useCallback((path?: string, farewell?: boolean) => {
     // Без анімації, якщо система просить менше руху
-    const next = matchesMedia(REDUCED_MOTION_QUERY) ? 'closed' : 'closing';
+    let next: View['phase'] = farewell && !path ? 'goodbye' : 'closing';
+    if (matchesMedia(REDUCED_MOTION_QUERY)) next = 'closed';
     setView((current) => (current.phase === 'open' ? { ...current, phase: next, after: { path } } : current));
   }, []);
 
-  // Чекаємо кінця анімації
+  // Чекаємо кінця анімації чи прощання
   useEffect(() => {
-    if (phase !== 'closing') return;
+    if (phase !== 'closing' && phase !== 'goodbye') return;
     // Тривалість анімації поточної розкладки
-    const duration = matchesMedia(SHEET_QUERY) ? CLOSE_SHEET_MS : CLOSE_SIDE_MS;
+    let duration = matchesMedia(SHEET_QUERY) ? CLOSE_SHEET_MS : CLOSE_SIDE_MS;
+    if (phase === 'goodbye') duration = GOODBYE_MS;
     // Таймер демонтажу панелі
     const timer = setTimeout(() => setView((current) => ({ ...current, phase: 'closed' })), duration);
     return () => clearTimeout(timer);
   }, [phase]);
 
-  // Панель уже демонтована (скрол і inert повернуті): переходимо або повертаємо фокус
+  // Діалогу вже немає (скрол і inert повернуті): переходимо або повертаємо фокус
   useEffect(() => {
-    if (phase !== 'closed' || !after || handled.current === after) return;
+    if (dialog || !after || handled.current === after) return;
     handled.current = after;
     if (after.focusMain) {
       mainRef.current?.focus({ preventScroll: true });
@@ -109,10 +120,10 @@ export function Guide({ rootRef, mainRef }: GuideProps) {
     if (target.hash) document.getElementById(target.hash.slice(1))?.scrollIntoView?.();
     else window.scrollTo({ top: 0 });
     mainRef.current?.focus({ preventScroll: true });
-  }, [phase, after, pathname, navigate, mainRef]);
+  }, [dialog, after, pathname, navigate, mainRef]);
 
   // Чи ховати кнопку: відкрита панель або бургер-меню
-  const gone = phase !== 'closed' || menuOpen;
+  const gone = dialog || menuOpen;
 
   // Кнопка виклику в хедері
   const trigger = (
@@ -126,7 +137,12 @@ export function Guide({ rootRef, mainRef }: GuideProps) {
       onClick={() => {
         // Дозвіл на звук браузер дає лише з кліку
         unlockVoice();
-        setView((current) => ({ ...current, phase: 'open', after: null }));
+        setView((current) => ({
+          ...current,
+          phase: 'open',
+          after: null,
+          session: current.phase === 'goodbye' ? current.session + 1 : current.session,
+        }));
       }}
       data-testid="avatar-toggle"
     >
@@ -140,7 +156,15 @@ export function Guide({ rootRef, mainRef }: GuideProps) {
       {slot && createPortal(trigger, slot)}
       {createPortal(
         <div className={s.layer} data-theme={theme}>
-          {phase !== 'closed' && <GuidePanel closing={phase === 'closing'} rootRef={rootRef} onClose={close} />}
+          {phase !== 'closed' && (
+            <GuidePanel
+              key={session}
+              closing={phase === 'closing'}
+              leaving={phase === 'goodbye'}
+              rootRef={rootRef}
+              onClose={close}
+            />
+          )}
         </div>,
         document.body,
       )}

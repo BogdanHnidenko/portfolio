@@ -9,6 +9,7 @@ import { playVoice, type PlaybackEvents } from './voicePlayer';
 
 // Двійник персонажа
 const avatar = vi.hoisted(() => ({
+  preload: vi.fn(() => Promise.resolve()),
   playGesture: vi.fn(),
   setMouthOpen: vi.fn(),
   lookAt: vi.fn(),

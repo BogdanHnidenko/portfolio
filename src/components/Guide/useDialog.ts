@@ -5,15 +5,17 @@ const FOCUSABLE = 'a[href], button:not([disabled])';
 
 /**
  * Поведінка модального діалогу: блокує прокрутку, робить решту сторінки inert, тримає фокус у панелі
- * і закриває її по Esc. Усе повертається як було при демонтажі.
+ * і закриває її по Esc. Усе повертається як було при демонтажі або коли діалог перестає бути активним.
  * @param panelRef - панель діалогу (поза `rootRef`)
  * @param rootRef - корінь сторінки, який треба вимкнути
  * @param onClose - запит на закриття
+ * @param active - чи панель ще є діалогом
  */
 export function useDialog(
   panelRef: RefObject<HTMLElement>,
   rootRef: RefObject<HTMLElement>,
   onClose: () => void,
+  active: boolean,
 ): void {
   // Актуальний обробник без перепідписки
   const closeRef = useRef(onClose);
@@ -23,6 +25,7 @@ export function useDialog(
   }, [onClose]);
 
   useEffect(() => {
+    if (!active) return;
     // Корінь документа, що прокручує сторінку
     const html = document.documentElement;
     // Попередні inline-стилі
@@ -67,5 +70,5 @@ export function useDialog(
       root?.removeAttribute('inert');
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [panelRef, rootRef]);
+  }, [panelRef, rootRef, active]);
 }

@@ -470,6 +470,39 @@
   }
 }
 
+// ---------- Прощання: від панелі лишаються персонаж і бульбашка ----------
+.farewell {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+// Зліва від голови персонажа; верх сцени = висота панелі мінус висота сцени
+.farewellBubble {
+  position: absolute;
+  top: calc(100% - min(600px, 100% - 48px) + 8px);
+  right: -116px;
+  white-space: nowrap;
+}
+
+// Сторінка під шаром уже жива, тож кліки проходять крізь нього
+.dialog[data-leaving] {
+  pointer-events: none;
+
+  .panel {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    // Разом 1500 мс (GOODBYE_MS у Guide.tsx)
+    animation: vanish 200ms steps(2) 1300ms forwards;
+  }
+
+  // Перебиває вхід персонажа, якщо гід закрили, поки той ще виходив
+  .character {
+    animation: none;
+  }
+}
+
 // ---------- Планшет і телефон: нижня шторка ----------
 @media (max-width: 900px) {
   .panel {
@@ -563,6 +596,12 @@
 
   .loaderText {
     display: none;
+  }
+
+  // Сцена вузька й стоїть праворуч угорі: бульбашка ліворуч від голови
+  .farewellBubble {
+    top: -24px;
+    right: 96px;
   }
 
   // Шторка їде вниз разом із персонажем

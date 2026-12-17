@@ -306,6 +306,7 @@ export const ua = {
     go: 'Відкрити сторінку',
     back: 'Інші теми',
     loading: 'Завантаження…',
+    bye: 'Бувай!',
     topics: {
       experience: 'Досвід роботи',
       ai: 'AI-агенти',

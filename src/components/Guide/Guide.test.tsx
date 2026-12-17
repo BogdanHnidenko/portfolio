@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAvatar } from '../../avatar/createAvatar';
 import { App } from '../../App';
 import { useSettings } from '../../store/settings';
-import { CLOSE_SIDE_MS } from './Guide';
+import { CLOSE_SIDE_MS, GOODBYE_MS } from './Guide';
 import { useGuideStore } from './guideStore';
 import { LOAD_TIMEOUT_MS } from './useCharacter';
 
@@ -12,6 +12,7 @@ vi.mock('../../avatar/createAvatar', () => ({ createAvatar: vi.fn() }));
 
 // Двійник керування персонажем
 const avatar = {
+  preload: vi.fn(() => Promise.resolve()),
   playGesture: vi.fn(),
   setMouthOpen: vi.fn(),
   lookAt: vi.fn(),
@@ -157,24 +158,106 @@ describe('гід', () => {
     expect(bubbles()).toEqual(['What would you like']);
   });
 
-  it.each([
+  // Три способи закрити гід без переходу
+  const closeWays: [string, () => void][] = [
     ['хрестиком', () => fireEvent.click(screen.getByTestId('avatar-close'))],
     ['клавішею Esc', () => fireEvent.keyDown(document, { key: 'Escape' })],
     ['кліком по затемненню', () => fireEvent.click(screen.getByTestId('avatar-overlay'))],
-  ])('закривається %s і повертає все як було', async (_, close) => {
+  ];
+
+  it.each(closeWays)('закривається %s: сторінка одразу жива, персонаж прощається й зникає', async (_, close) => {
     renderApp();
     document.documentElement.style.overflow = 'clip';
     await open();
+    expect(avatar.preload).toHaveBeenCalledWith('bye');
     close();
-    expect(screen.getByTestId('avatar-panel')).toBeInTheDocument();
-    await wait(CLOSE_SIDE_MS);
-    expect(screen.queryByTestId('avatar-panel')).not.toBeInTheDocument();
-    expect(avatar.stop).toHaveBeenCalled();
-    expect(avatar.dispose).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('avatar-goodbye')).not.toHaveAttribute('role');
+    expect(screen.getByTestId('avatar-goodbye-bubble')).toHaveTextContent('Bye!');
+    expect(avatar.playGesture).toHaveBeenLastCalledWith('bye');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    for (const id of ['avatar-panel', 'avatar-overlay', 'avatar-close', 'avatar-bubble', 'avatar-skip']) {
+      expect(screen.queryByTestId(id)).not.toBeInTheDocument();
+    }
     expect(screen.getByTestId('app-root')).not.toHaveAttribute('inert');
     expect(document.documentElement.style.overflow).toBe('clip');
     expect(screen.getByTestId('avatar-toggle')).toHaveFocus();
+    expect(screen.getByTestId('avatar-toggle')).not.toHaveClass('gone');
+    await wait(GOODBYE_MS - 1);
+    expect(screen.getByTestId('avatar-goodbye')).toBeInTheDocument();
+    expect(avatar.playGesture).toHaveBeenLastCalledWith('bye');
+    expect(avatar.dispose).not.toHaveBeenCalled();
+    await wait(1);
+    expect(screen.queryByTestId('avatar-goodbye')).not.toBeInTheDocument();
+    expect(avatar.stop).toHaveBeenCalled();
+    expect(avatar.dispose).toHaveBeenCalledTimes(1);
     document.documentElement.style.overflow = '';
+  });
+
+  it('прощається мовою сайту й не повертає фокус удруге', async () => {
+    act(() => useSettings.setState({ lang: 'ua' }));
+    renderApp();
+    await open();
+    fireEvent.click(screen.getByTestId('avatar-close'));
+    expect(screen.getByTestId('avatar-goodbye-bubble')).toHaveTextContent('Бувай!');
+    screen.getByTestId('probe-back').focus();
+    await wait(GOODBYE_MS);
+    expect(screen.getByTestId('probe-back')).toHaveFocus();
+  });
+
+  it('повторне відкриття під час прощання відкриває нову повну панель', async () => {
+    renderApp();
+    await open();
+    fireEvent.click(screen.getByTestId('avatar-close'));
+    await open();
+    expect(avatar.dispose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('avatar-goodbye')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('avatar-goodbye-bubble')).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByTestId('app-root')).toHaveAttribute('inert');
+    await wait(GOODBYE_MS);
+    expect(screen.getByTestId('avatar-panel')).toBeInTheDocument();
+    expect(avatar.dispose).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.getByTestId('avatar-goodbye')).toBeInTheDocument();
+  });
+
+  it('зміна сторінки під час прощання одразу прибирає персонажа', async () => {
+    renderApp('/work', '/about');
+    await open();
+    fireEvent.click(screen.getByTestId('avatar-close'));
+    fireEvent.click(screen.getByTestId('probe-back'));
+    await wait();
+    expect(screen.queryByTestId('avatar-goodbye')).not.toBeInTheDocument();
+    expect(avatar.dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(closeWays)('з reduced motion закривається %s миттєво без прощання', async (_, close) => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    renderApp();
+    await open();
+    close();
+    expect(screen.queryByTestId('avatar-goodbye')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('avatar-panel')).not.toBeInTheDocument();
+    expect(screen.getByTestId('avatar-toggle')).toHaveFocus();
+  });
+
+  it.each([
+    ['ще не декодований', () => new Promise<void>(() => {})],
+    ['не декодувався', () => Promise.reject(new Error('decode'))],
+  ])('коли прощальний малюнок %s, закривається звичайною анімацією', async (_, preload) => {
+    avatar.preload.mockImplementationOnce(preload);
+    renderApp();
+    await open();
+    fireEvent.click(screen.getByTestId('avatar-close'));
+    expect(screen.queryByTestId('avatar-goodbye')).not.toBeInTheDocument();
+    expect(screen.getByTestId('avatar-panel')).toBeInTheDocument();
+    await wait(CLOSE_SIDE_MS);
+    expect(screen.queryByTestId('avatar-panel')).not.toBeInTheDocument();
+    expect(screen.getByTestId('avatar-toggle')).toHaveFocus();
   });
 
   it.each([
@@ -187,6 +270,7 @@ describe('гід', () => {
     skipToMenu();
     fireEvent.click(screen.getByTestId(`avatar-topic-${topic}`));
     fireEvent.click(screen.getByTestId('avatar-go'));
+    expect(screen.queryByTestId('avatar-goodbye')).not.toBeInTheDocument();
     expect(screen.getByTestId('probe')).toHaveTextContent(from);
     await wait(CLOSE_SIDE_MS);
     expect(screen.getByTestId('probe').textContent).toBe(to);
@@ -199,6 +283,7 @@ describe('гід', () => {
     fireEvent.click(screen.getByTestId('probe-back'));
     await wait();
     expect(screen.queryByTestId('avatar-panel')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('avatar-goodbye')).not.toBeInTheDocument();
     expect(screen.getByTestId('main')).toHaveFocus();
   });
 

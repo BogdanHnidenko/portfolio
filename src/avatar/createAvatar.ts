@@ -4,6 +4,8 @@ import { portraits, speech, type Gesture } from './gestures';
 
 
 export interface AvatarHandle {
+  /** Заздалегідь декодує позу, щоб пізніше вона з'явилася з першого кадру; поточну позу не міняє. */
+  preload(kind: Gesture): Promise<void>;
   playGesture(kind: Gesture): void;
   setMouthOpen(value: number): void;
   lookAt(x: number, y: number): void;
@@ -85,6 +87,29 @@ export function createAvatar(canvas: HTMLCanvasElement): AvatarHandle | null {
     if (active && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick);
   };
 
+  /** Віддає малюнок пози з кешу або починає його завантажувати.
+   * @param kind Поза, чий малюнок потрібен.
+   * @returns Зображення, можливо ще не завантажене.
+   */
+  const load = (kind: Gesture) => {
+    const cached = images.get(kind); // уже запитаний раніше малюнок
+    if (cached) return cached;
+    const image = new Image(); // завантажуємо тільки потрібні пози
+    images.set(kind, image);
+    image.onload = () => {
+      if (kind === selected) {
+        since = ms;
+        render();
+      }
+    };
+    image.onerror = () => {
+      images.delete(kind);
+      if (kind === selected) canvas.dispatchEvent(new Event('error'));
+    };
+    image.src = portraits[kind];
+    return image;
+  };
+
   canvas.width = 887;
   canvas.height = 1774;
   /** Миттєво змінює позу без проміжних кадрів.
@@ -95,21 +120,7 @@ export function createAvatar(canvas: HTMLCanvasElement): AvatarHandle | null {
     selected = kind;
     since = ms;
     mouth = undefined;
-    if (!images.has(kind)) {
-      const image = new Image(); // завантажуємо тільки вибрані пози
-      images.set(kind, image);
-      image.onload = () => {
-        if (kind === selected) {
-          since = ms;
-          render();
-        }
-      };
-      image.onerror = () => {
-        images.delete(kind);
-        if (kind === selected) canvas.dispatchEvent(new Event('error'));
-      };
-      image.src = portraits[kind];
-    }
+    load(kind);
     render();
   };
   choose('idle');
@@ -118,6 +129,15 @@ export function createAvatar(canvas: HTMLCanvasElement): AvatarHandle | null {
 
   return {
     playGesture: choose,
+    /** Готує малюнок пози наперед.
+     * @param kind Поза, яка знадобиться пізніше.
+     * @returns Проміс, що завершується, коли малюнок можна малювати.
+     * @throws Error якщо зображення не декодується.
+     */
+    async preload(kind) {
+      if (disposed) return;
+      await load(kind).decode?.();
+    },
     /** Обмежує рух губ фізичним діапазоном.
      * @param value Частка відкриття.
      */
