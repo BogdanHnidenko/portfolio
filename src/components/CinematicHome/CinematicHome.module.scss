@@ -123,6 +123,13 @@ $cut: url('/photo-cutout-mask.webp');
   }
 }
 
+// Зсуваємо спільну рамку фото й WebGL, не змінюючи розмір або положення бейджа
+@container page (width > 900px) {
+  .photoMask {
+    transform: translateY(-5svh);
+  }
+}
+
 // Доки маска в дорозі, не показуємо фото зі студійним тлом
 .photoMask[data-cutout='loading'] {
   opacity: 0;

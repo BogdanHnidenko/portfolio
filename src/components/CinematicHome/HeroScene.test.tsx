@@ -1,3 +1,6 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -34,6 +37,14 @@ function setup() {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe('ширина контейнера портрета', () => {
+  it('піднімає маску лише за ширини page понад 900 px', () => {
+    // jsdom не обчислює container queries, тому перевіряємо умову в стилях
+    const styles = readFileSync(resolve(process.cwd(), 'src/components/CinematicHome/CinematicHome.module.scss'), 'utf8');
+    expect(styles).toMatch(/@container page \(width > 900px\)\s*\{\s*\.photoMask\s*\{\s*transform:\s*translateY\(-5svh\)/);
+  });
+});
 
 describe('маска вирізу фото', () => {
   it.each([

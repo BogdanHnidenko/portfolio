@@ -233,6 +233,22 @@ describe('фото з частинок', () => {
     layer.dispose();
   });
 
+  it('оновлює координати й розміри поля за рамкою після зміни вікна', async () => {
+    // Рамка відображає фактичне положення DOM-маски
+    const { layer, target, field } = await setup();
+    target.photo.getBoundingClientRect = () => ({ left: 100, top: 62, width: 40, height: 60 }) as DOMRect;
+    arriveBoth();
+    layer.render(0);
+    expect((field().material.uniforms.uOrigin!.value as Vector2).toArray()).toEqual([100, 62]);
+    expect((field().material.uniforms.uFrame!.value as Vector2).toArray()).toEqual([40, 60]);
+    target.photo.getBoundingClientRect = () => ({ left: 80, top: 30, width: 50, height: 70 }) as DOMRect;
+    window.dispatchEvent(new Event('resize'));
+    layer.render(16);
+    expect((field().material.uniforms.uOrigin!.value as Vector2).toArray()).toEqual([80, 30]);
+    expect((field().material.uniforms.uFrame!.value as Vector2).toArray()).toEqual([50, 70]);
+    layer.dispose();
+  });
+
   it('відсвіт фото бере --accent2 теми і оновлюється при перемиканні наживо', async () => {
     // Оточення
     const { layer, canvas, field } = await setup();
