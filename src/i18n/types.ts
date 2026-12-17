@@ -139,6 +139,7 @@ export interface Dictionary {
   menuOpen: string;
   menuClose: string;
   langLabel: string;
+  settingsLabel: string;
   cv: string;
   themeLabel: string;
   effectsLabel: string;

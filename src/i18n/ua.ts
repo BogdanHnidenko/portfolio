@@ -30,6 +30,7 @@ export const ua = {
   langLabel: 'Мова',
   cv: 'Завантажити CV',
   themeLabel: 'Змінити тему',
+  settingsLabel: 'Налаштування',
   effectsLabel: 'Анімаційні ефекти',
   effectsOn: 'Ефекти увімкнено',
   effectsOff: 'Ефекти вимкнено',

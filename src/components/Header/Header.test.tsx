@@ -58,6 +58,48 @@ afterEach(() => {
   document.documentElement.removeAttribute('style');
 });
 
+describe('Header — меню налаштувань', () => {
+  it('відкриває панель і закриває її клавішею Escape з поверненням фокусу', async () => {
+    const user = userEvent.setup(); // керування як із клавіатури
+    renderHeaderAt('/');
+    const button = screen.getByTestId('header-settings-toggle'); // кнопка панелі
+    const panel = screen.getByTestId('header-settings-menu'); // панель перемикачів
+    expect(panel).not.toBeVisible();
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(panel).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(panel).not.toBeVisible();
+    expect(button).toHaveFocus();
+  });
+
+  it('закриває панель при натисканні поза нею', async () => {
+    const user = userEvent.setup(); // імітація вказівника
+    renderHeaderAt('/');
+    await user.click(screen.getByTestId('header-settings-toggle'));
+    await user.click(screen.getByTestId('logo-link'));
+    expect(screen.getByTestId('header-settings-menu')).not.toBeVisible();
+  });
+
+  it('закриває панель, коли десктопна кнопка зникає при зміні ширини', async () => {
+    let notify: ResizeObserverCallback | undefined; // подія зміни розміру кнопки
+    vi.stubGlobal('ResizeObserver', class {
+      /** Зберігає колбек для імітації зміни ширини. */
+      constructor(callback: ResizeObserverCallback) { notify = callback; }
+      /** Починає спостереження. */
+      observe() {}
+      /** Зупиняє спостереження. */
+      disconnect() {}
+    });
+    const user = userEvent.setup(); // відкриття панелі користувачем
+    renderHeaderAt('/');
+    await user.click(screen.getByTestId('header-settings-toggle'));
+    act(() => notify?.([{ contentRect: { width: 0 } } as ResizeObserverEntry], {} as ResizeObserver));
+    expect(screen.getByTestId('header-settings-menu')).not.toBeVisible();
+    expect(screen.getByTestId('header-settings-toggle')).toHaveAttribute('aria-expanded', 'false');
+  });
+});
+
 describe('Header — пункт Home', () => {
   it('Home активний лише на /: на /work aria-current має Work', () => {
     renderHeaderAt('/work');

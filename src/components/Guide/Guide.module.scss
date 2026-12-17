@@ -87,21 +87,32 @@
   white-space: nowrap;
 }
 
-// ---------- Кнопка виклику (у хедері) ----------
+// ---------- Плаваюча кнопка виклику ----------
 .trigger {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  min-height: 48px;
+  padding: 0 16px;
   border: 1px solid color-mix(in srgb, var(--accent2) 45%, transparent);
-  border-radius: 10px;
+  border-radius: 14px;
   background: linear-gradient(var(--accent2-soft), var(--accent2-soft)), var(--surface);
-  color: var(--accent2-text);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
   cursor: pointer;
   transition: border-color 200ms;
+
+  svg {
+    color: var(--accent2-text);
+  }
 
   &:hover {
     border-color: var(--accent2);
@@ -114,6 +125,13 @@
   &:focus-visible {
     outline: 2px solid var(--accent2-text);
     outline-offset: 3px;
+  }
+}
+
+@media (max-width: 900px) {
+  .trigger {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
   }
 }
 

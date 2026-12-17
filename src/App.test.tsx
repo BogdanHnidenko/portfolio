@@ -596,6 +596,7 @@ describe('App — мова', () => {
     expect(document.title).toBe('About — Bohdan Hnidenko');
     expect(screen.getByTestId('lang-en')).toHaveAttribute('aria-pressed', 'true');
 
+    await user.click(screen.getByTestId('header-settings-toggle'));
     await user.click(screen.getByTestId('lang-ua'));
 
     expect(screen.getByTestId('lang-ua')).toHaveAttribute('aria-pressed', 'true');
@@ -614,6 +615,7 @@ describe('App — мова', () => {
     expect(screen.getByTestId('work-title')).toHaveTextContent('Вибрані роботи');
     expect(document.title).toBe('Роботи — Богдан Гніденко');
 
+    await user.click(screen.getByTestId('header-settings-toggle'));
     await user.click(screen.getByTestId('lang-en'));
     expect(screen.getByTestId('work-title')).toHaveTextContent('Selected work');
     expect(document.documentElement).toHaveAttribute('lang', 'en');
@@ -647,6 +649,7 @@ describe('App — тема', () => {
     expect(screen.getByTestId('theme-icon-sun')).toBeInTheDocument();
     expect(screen.queryByTestId('theme-icon-moon')).not.toBeInTheDocument();
 
+    await user.click(screen.getByTestId('header-settings-toggle'));
     await user.click(screen.getByTestId('theme-toggle'));
 
     expect(screen.getByTestId('app-root')).toHaveAttribute('data-theme', 'light');

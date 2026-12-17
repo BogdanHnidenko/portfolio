@@ -6,9 +6,7 @@ export interface GuideState {
   menuOpen: boolean;
   /** Чи вже прозвучало привітання в цьому сеансі */
   greeted: boolean;
-  /** Елемент хедера, куди вставляється кнопка виклику */
-  triggerSlot: HTMLElement | null;
 }
 
 /** Стор гіда. */
-export const useGuideStore = create<GuideState>()(() => ({ menuOpen: false, greeted: false, triggerSlot: null }));
+export const useGuideStore = create<GuideState>()(() => ({ menuOpen: false, greeted: false }));

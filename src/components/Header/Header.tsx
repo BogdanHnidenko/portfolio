@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId } from 'react';
+import { useEffect, useId } from 'react';
 import { CV_FILENAME, CV_HREF } from '../../data/contacts';
 import { NAV_ITEMS, PATHS, navLabel } from '../../data/routes';
 import { useT } from '../../i18n';
@@ -8,11 +8,9 @@ import { cx } from '../../utils/cx';
 import { CloseIcon, DownloadIcon, MenuIcon } from '../icons/Icons';
 import { RouteLink, RouteNavLink } from '../RouteLink/RouteLink';
 import s from './Header.module.scss';
-import { EffectsToggle } from './EffectsToggle';
-import { LangSwitch } from './LangSwitch';
+import { HeaderSettings } from './HeaderSettings';
 import { MobileMenu } from './MobileMenu';
 import { navClass } from './navClass';
-import { ThemeToggle } from './ThemeToggle';
 import { useMobileMenu } from './useMobileMenu';
 
 /**
@@ -27,14 +25,6 @@ export function Header() {
   const { open, toggleRef, panelRef, toggle, onLinkClick } = useMobileMenu();
   // id панелі меню для aria-controls бургера
   const menuId = useId();
-
-  /**
-   * Віддає гіду місце в хедері під його кнопку.
-   * @param element - слот або null після демонтажу
-   */
-  const setGuideSlot = useCallback((element: HTMLSpanElement | null) => {
-    useGuideStore.setState({ triggerSlot: element });
-  }, []);
 
   // Кнопка гіда ховається, поки відкрите меню
   useEffect(() => {
@@ -56,10 +46,7 @@ export function Header() {
           ))}
         </nav>
         <div className={s.topAct}>
-          <LangSwitch testIdPrefix="lang" className={s.wideOnly} />
-          <EffectsToggle testId="effects-toggle" className={s.wideOnly} />
-          <ThemeToggle testId="theme-toggle" className={s.wideOnly} />
-          <span ref={setGuideSlot} className={s.guideSlot} />
+          <HeaderSettings />
           <a className={cx(ui.btn, ui.primary, ui.sm)} href={CV_HREF} download={CV_FILENAME} data-testid="cv-header">
             <DownloadIcon size={15} />
             <span className={s.full}>{t.cv}</span>

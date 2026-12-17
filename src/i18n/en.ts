@@ -30,6 +30,7 @@ export const en = {
   langLabel: 'Language',
   cv: 'Download CV',
   themeLabel: 'Toggle color theme',
+  settingsLabel: 'Settings',
   effectsLabel: 'Motion effects',
   effectsOn: 'Effects on',
   effectsOff: 'Effects off',

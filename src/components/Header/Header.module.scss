@@ -80,6 +80,25 @@
   gap: 8px;
 }
 
+// Налаштування привʼязані до кнопки, щоб панель не зсувала навігацію
+.settingsWrap {
+  position: relative;
+}
+
+.settingsMenu:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line2);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
 // Сегментований перемикач EN / UA
 .seg {
   display: flex;
@@ -286,11 +305,6 @@
   }
 }
 
-// Слот кнопки гіда не створює власного боксу: кнопка стає прямим елементом ряду
-.guideSlot {
-  display: contents;
-}
-
 // 901–1000: пʼять пунктів і кнопка гіда не лишають місця для повного напису CV
 @container page (min-width: 901px) and (max-width: 1000px) {
   .full {
@@ -304,7 +318,8 @@
 
 @include narrow {
   .nav,
-  .wideOnly {
+  .wideOnly,
+  .settingsWrap {
     display: none;
   }
 

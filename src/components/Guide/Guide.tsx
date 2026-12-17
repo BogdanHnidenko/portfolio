@@ -45,8 +45,7 @@ interface View {
 }
 
 /**
- * Кнопка виклику гіда й його панель. Кнопка рендериться порталом у слот хедера, тому не накриває
- * контент; панель — порталом у body, щоб `position: fixed` рахувався від вікна.
+ * Плаваюча кнопка гіда й панель у порталі body, щоб fixed-позиція рахувалася від вікна.
  * @param props - корінь сторінки та `<main>`
  */
 export function Guide({ rootRef, mainRef }: GuideProps) {
@@ -56,8 +55,6 @@ export function Guide({ rootRef, mainRef }: GuideProps) {
   const theme = useSettings((state) => state.theme);
   // Чи відкрите бургер-меню
   const menuOpen = useGuideStore((state) => state.menuOpen);
-  // Місце кнопки в хедері
-  const slot = useGuideStore((state) => state.triggerSlot);
   // Поточна адреса
   const { pathname } = useLocation();
   // Навігація на сторінку теми
@@ -127,7 +124,7 @@ export function Guide({ rootRef, mainRef }: GuideProps) {
   // Чи ховати кнопку: відкрита панель або бургер-меню
   const gone = dialog || menuOpen;
 
-  // Кнопка виклику в хедері
+  // Плаваюча кнопка виклику
   const trigger = (
     <button
       ref={triggerRef}
@@ -150,15 +147,15 @@ export function Guide({ rootRef, mainRef }: GuideProps) {
       data-testid="avatar-toggle"
     >
       <GuideIcon />
-      <span className={s.srOnly}>{t.guide.trigger}</span>
+      <span>{t.guide.trigger}</span>
     </button>
   );
 
   return (
     <>
-      {slot && createPortal(trigger, slot)}
       {createPortal(
         <div className={s.layer} data-theme={theme}>
+          {trigger}
           {phase !== 'closed' && (
             <GuidePanel
               key={session}

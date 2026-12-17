@@ -395,11 +395,11 @@ describe('гід', () => {
     expect(screen.getByTestId('avatar-skip')).toHaveFocus();
   });
 
-  it('тримає кнопку в хедері й не ховає її прокруткою', () => {
+  it('тримає кнопку поза хедером і не ховає її прокруткою', () => {
     renderApp();
     // Кнопка виклику
     const trigger = screen.getByTestId('avatar-toggle');
-    expect(screen.getByTestId('site-header')).toContainElement(trigger);
+    expect(screen.getByTestId('site-header')).not.toContainElement(trigger);
     vi.stubGlobal('scrollY', 400);
     fireEvent.scroll(window);
     expect(trigger).not.toHaveClass('gone');
