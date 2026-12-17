@@ -1,4 +1,4 @@
-// WebGL-група першого екрана: імʼя з частинок і ч/б фото з частинок-пікселів.
+// WebGL-група першого екрана: імʼя з частинок і кольорове фото з частинок-пікселів.
 // Координати сцени — CSS-пікселі вʼюпорта. Імпортується лише зі scene.ts (той самий лінивий чанк).
 import {
   BufferAttribute,
@@ -10,9 +10,10 @@ import {
   TextureLoader,
   Vector2,
   Vector3,
+  type Texture,
   type WebGLRenderer,
 } from 'three';
-import { PHOTO_SRC } from '../data/contacts';
+import { PHOTO_MASK_SRC, PHOTO_SRC } from '../data/contacts';
 import { parseCssColor } from './color';
 import { subscribeHero, type HeroTarget } from './heroBridge';
 import { clamp } from './math';
@@ -148,13 +149,26 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
   // Чи курсор у вікні: коли вийшов, частинки повертаються
   let inside = false;
 
-  // Текстура фото; без неї лишається DOM-фото
-  const texture = new TextureLoader().load(PHOTO_SRC, (loaded) => {
-    if (disposed) return;
-    loaded.flipY = false;
-    loaded.needsUpdate = true;
-    photo.uniforms.uMap.value = loaded;
-  });
+  // Завантажувач фото й маски
+  const loader = new TextureLoader();
+  /**
+   * Вантажить текстуру поля фото; доки немає обох, лишається DOM-фото.
+   * @param url - адреса зображення
+   * @param uniform - значення шейдера, що отримає готову текстуру
+   * @returns текстура, яку треба звільнити разом із групою
+   */
+  const loadTexture = (url: string, uniform: { value: Texture | null }) =>
+    loader.load(url, (loaded) => {
+      if (disposed) return;
+      loaded.flipY = false;
+      loaded.needsUpdate = true;
+      uniform.value = loaded;
+    });
+  // Текстури фото та маски вирізу
+  const textures = [
+    loadTexture(PHOTO_SRC, photo.uniforms.uMap),
+    loadTexture(PHOTO_MASK_SRC, photo.uniforms.uMask),
+  ];
 
   /** Семплить гліфи імені в точки. */
   const build = () => {
@@ -321,7 +335,9 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
       const frame = target.photo.getBoundingClientRect();
       // Зображення текстури після завантаження
       const image = photo.uniforms.uMap.value?.image as { width: number; height: number } | undefined;
-      photo.points.visible = built && !!image && frame.width > 0 && frame.height > 0;
+      // Без маски фото показало б студійне тло, тож чекаємо на обидві текстури
+      const masked = !!photo.uniforms.uMask.value;
+      photo.points.visible = built && !!image && masked && frame.width > 0 && frame.height > 0;
       if (photo.points.visible && image) {
         photo.place(frame, image, renderer.getPixelRatio());
         // Ті самі CSS-розміри, що й у камери: смуга прокрутки не зсуває фото
@@ -343,15 +359,11 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
         [uniforms.uText, '--text'],
         [uniforms.uWarm, '--accent2'],
         [uniforms.uCool, '--accent'],
-        [photo.uniforms.uBg, '--bg'],
       ] as const) {
         // Канали токена
         const color = parseCssColor(style.getPropertyValue(name));
         if (color) uniform.value.set(color.r, color.g, color.b);
       }
-      // Тему визначає яскравість фону: у світлій фото не змішується з ним
-      const { x, y, z } = photo.uniforms.uBg.value;
-      photo.uniforms.uLight.value = (x + y + z) / 3 > 0.5 ? 1 : 0;
     },
     dispose: () => {
       disposed = true;
@@ -365,7 +377,7 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
       geometry.dispose();
       material.dispose();
       photo.dispose();
-      texture.dispose();
+      textures.forEach((texture) => texture.dispose());
     },
   };
 }

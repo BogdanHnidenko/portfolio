@@ -14,7 +14,6 @@ function makeField() {
     uMouse: { value: new Vector2() },
     uPush: { value: 0 },
     uWarm: { value: new Vector3() },
-    uCool: { value: new Vector3() },
   });
 }
 

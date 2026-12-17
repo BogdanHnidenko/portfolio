@@ -47,36 +47,35 @@ const VERTEX = `
 `;
 
 /**
- * Свій шматок фото в кожному квадраті: ч/б з мʼякими краями рамки. У темній темі — дуотон;
- * у світлій — чистий позитив, як DOM-фото: змішування зі світлим фоном давало б негатив.
+ * Свій шматок фото в кожному квадраті: теплий кіно-колір, людину вирізано маскою (без студійного тла),
+ * краї рамки мʼякі, справа згори — теплий відсвіт. Корекція однакова в обох темах.
  * Явні похідні (textureGrad) — щоб мипмапи не давали швів на краях квадратів.
  */
 const FRAGMENT = `
   uniform sampler2D uMap;
+  uniform sampler2D uMask;
   uniform float uCell;
   uniform float uNarrow;
-  uniform float uLight;
   uniform vec2 uFrame;
   uniform vec2 uScale;
-  uniform vec3 uBg;
   uniform vec3 uWarm;
-  uniform vec3 uCool;
   varying vec2 vUv;
   void main() {
     vec2 at = vUv + (gl_PointCoord - 0.5) * uCell / uFrame;
     vec2 uv = (at - 0.5) * uScale + vec2(0.5, 0.5 - (1.0 - uScale.y) * 0.3);
     vec2 texel = uScale / uFrame;
     vec3 photo = textureGrad(uMap, uv, vec2(texel.x, 0.0), vec2(0.0, texel.y)).rgb;
-    float gray = clamp((dot(photo, vec3(0.299, 0.587, 0.114)) - 0.5) * 1.15 + 0.5, 0.0, 1.0) * 0.85;
-    vec3 color = mix(uBg, vec3(gray), smoothstep(0.0, 0.6, gray));
-    color = mix(color, uWarm, 0.30 * (1.0 - smoothstep(0.0, 0.45, (at.x + at.y) * 0.5)));
-    color = mix(color, uCool, 0.26 * smoothstep(0.55, 1.0, (at.x + at.y) * 0.5));
-    color = mix(color, vec3(gray), uLight);
+    float cut = textureGrad(uMask, uv, vec2(texel.x, 0.0), vec2(0.0, texel.y)).a;
+    float lum = dot(photo, vec3(0.299, 0.587, 0.114));
+    vec3 color = mix(vec3(lum), photo, 1.18);                 // насиченість
+    color = (color - 0.5) * 1.12 + 0.5;                       // контраст
+    color = clamp(color * 0.95 * vec3(1.07, 0.99, 0.90), 0.0, 1.0); // яскравість і тепло
+    color = mix(color, uWarm, 0.14 * smoothstep(0.62, 1.0, at.x) * (1.0 - smoothstep(0.4, 0.9, at.y)));
     float radial = 1.0 - smoothstep(0.45, 1.0, length((at - vec2(0.55, 0.35)) / vec2(0.75, 0.85)));
-    float fade = (1.0 - smoothstep(0.4, 1.0, at.y)) * 0.55;
+    float fade = (1.0 - smoothstep(0.4, 1.0, at.y)) * 0.75;
     float side = smoothstep(0.0, 0.22, at.x) * smoothstep(0.0, 0.22, 1.0 - at.x);
     float ends = smoothstep(0.0, 0.18, at.y) * smoothstep(0.0, 0.2, 1.0 - at.y);
-    gl_FragColor = vec4(color, mix(radial, fade, uNarrow) * side * ends);
+    gl_FragColor = vec4(color, mix(radial, fade, uNarrow) * side * ends * cut);
   }
 `;
 
@@ -92,8 +91,6 @@ export interface SharedUniforms {
   uPush: { value: number };
   /** Теплий акцент теми */
   uWarm: { value: Vector3 };
-  /** Холодний акцент теми */
-  uCool: { value: Vector3 };
 }
 
 /**
@@ -112,7 +109,7 @@ export function photoGrid(width: number, height: number, ratio: number, budget: 
 }
 
 /**
- * Створює поле частинок фото. Приховане, доки викликач не покаже його після завантаження текстури.
+ * Створює поле частинок фото. Приховане, доки викликач не покаже його після завантаження обох текстур (фото й маски).
  * @param shared - значення, спільні з частинками імені
  * @returns обʼєкт сцени, його значення шейдера, розміщення під рамку і звільнення ресурсів
  */
@@ -123,18 +120,16 @@ export function createPhotoField(shared: SharedUniforms) {
     uRatio: shared.uRatio,
     uMouse: shared.uMouse,
     uWarm: shared.uWarm,
-    uCool: shared.uCool,
     uMap: { value: null as Texture | null },
+    uMask: { value: null as Texture | null },
     uScale: { value: new Vector2(1, 1) },
     uCell: { value: 1 },
     uPush: shared.uPush,
-    uLight: { value: 0 },
     uNarrow: { value: 0 },
     uOrigin: { value: new Vector2() },
     uFrame: { value: new Vector2(1, 1) },
     uBuffer: { value: new Vector2(1, 1) },
     uRoot: { value: new Vector4(0, 0, 1, 1) },
-    uBg: { value: new Vector3() },
   };
   // Матеріал частинок фото
   const material = new ShaderMaterial({

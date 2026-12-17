@@ -1,10 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Texture, type Points, type Scene, type ShaderMaterial, type Vector2, type WebGLRenderer } from 'three';
+import { PHOTO_MASK_SRC, PHOTO_SRC } from '../data/contacts';
 import { setHeroTarget } from './heroBridge';
 import { createHeroLayer } from './heroLayer';
 
 // Керований завантажувач: тест сам вирішує, коли «прийшло» фото
-const loader = vi.hoisted(() => ({ done: null as null | ((texture: unknown) => void), texture: null as unknown }));
+const loader = vi.hoisted(() => ({
+  done: new Map<string, (texture: unknown) => void>(), // колбеки за адресою
+  textures: [] as unknown[], // створені текстури
+}));
 
 vi.mock('three', async (importOriginal) => {
   // Справжній three.js, підмінено лише завантажувач
@@ -14,20 +18,39 @@ vi.mock('three', async (importOriginal) => {
     TextureLoader: class {
       /**
        * Запамʼятовує колбек замість мережевого запиту.
-       * @param _url - адреса фото
+       * @param url - адреса зображення
        * @param onLoad - колбек готової текстури
        * @returns порожня текстура
        */
-      load(_url: string, onLoad: (texture: unknown) => void) {
-        loader.done = onLoad;
-        loader.texture = new three.Texture();
-        return loader.texture;
+      load(url: string, onLoad: (texture: unknown) => void) {
+        loader.done.set(url, onLoad);
+        // Порожня текстура цього запиту
+        const texture = new three.Texture();
+        loader.textures.push(texture);
+        return texture;
       }
     },
   };
 });
 
+/**
+ * Віддає завантажену текстуру за однією з адрес.
+ * @param url - адреса зображення
+ * @param texture - текстура, що «прийшла»
+ */
+function arrive(url: string, texture: Texture = Object.assign(new Texture(), { image: { width: 1024, height: 1536 } })) {
+  loader.done.get(url)?.(texture);
+}
+
+/** Віддає і фото, і маску вирізу. */
+function arriveBoth() {
+  arrive(PHOTO_SRC);
+  arrive(PHOTO_MASK_SRC);
+}
+
 afterEach(() => {
+  loader.done.clear();
+  loader.textures.length = 0;
   setHeroTarget(null);
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -123,7 +146,7 @@ describe('фото з частинок', () => {
     layer.render(0);
     expect(field().visible).toBe(false);
     expect(target.root).not.toHaveAttribute('data-gl-photo');
-    loader.done?.(Object.assign(new Texture(), { image: { width: 1024, height: 1536 } }));
+    arriveBoth();
     layer.render(16);
     expect(field().visible).toBe(true);
     expect(target.root).toHaveAttribute('data-gl-photo');
@@ -148,23 +171,40 @@ describe('фото з частинок', () => {
     expect(target.root).not.toHaveAttribute('data-gl-photo');
   });
 
-  it('dispose звільняє поле й текстуру, а пізнє завантаження ігнорується', async () => {
+  it.each([
+    ['фото', PHOTO_SRC],
+    ['маска', PHOTO_MASK_SRC],
+  ])('поки прийшло лише одне (%s), поле приховане і DOM-фото видно', async (_label, url) => {
+    // Оточення
+    const { layer, target, field } = await setup();
+    arrive(url);
+    layer.render(0);
+    expect(field().visible).toBe(false);
+    expect(target.root).not.toHaveAttribute('data-gl-photo');
+    layer.dispose();
+  });
+
+  it('dispose звільняє поле й обидві текстури, а пізнє завантаження ігнорується', async () => {
     // Оточення
     const { layer } = await setup();
-    // Шпигун за текстурою
-    const disposed = vi.spyOn(loader.texture as Texture, 'dispose');
+    // Шпигуни за текстурами фото й маски
+    const spies = (loader.textures as Texture[]).map((texture) => vi.spyOn(texture, 'dispose'));
+    expect(spies).toHaveLength(2);
     layer.dispose();
-    expect(disposed).toHaveBeenCalledTimes(1);
-    // Текстура, що прийшла після знищення
-    const late = new Texture();
-    loader.done?.(late);
-    expect(late.flipY).toBe(true);
+    for (const spy of spies) expect(spy).toHaveBeenCalledTimes(1);
+    // Текстури, що прийшли після знищення
+    for (const url of [PHOTO_SRC, PHOTO_MASK_SRC]) {
+      // Пізня текстура
+      const late = new Texture();
+      arrive(url, late);
+      expect(late.flipY).toBe(true);
+    }
   });
 
   it('імʼя й фото мають одну силу відштовхування, яка спадає після виходу курсора', async () => {
     // Оточення
     const { layer, renderer, field } = await setup();
-    loader.done?.(Object.assign(new Texture(), { image: { width: 1024, height: 1536 } }));
+    arriveBoth();
     window.dispatchEvent(new MouseEvent('pointermove', { clientX: 5, clientY: 5 }));
     layer.render(0);
     // Частинки імені — єдині інші точки сцени
@@ -187,26 +227,25 @@ describe('фото з частинок', () => {
     const { layer, canvas, field } = await setup();
     vi.spyOn(canvas, 'clientWidth', 'get').mockReturnValue(1009);
     vi.spyOn(canvas, 'clientHeight', 'get').mockReturnValue(700);
-    loader.done?.(Object.assign(new Texture(), { image: { width: 1024, height: 1536 } }));
+    arriveBoth();
     layer.render(0);
     expect((field().material.uniforms.uBuffer!.value as Vector2).toArray()).toEqual([1009, 700]);
     layer.dispose();
   });
 
-  it.each([
-    ['#f6f6f4', 1],
-    ['#08090d', 0],
-  ])('фон %s: фото світлої теми малюється позитивом (uLight = %i)', async (bg, light) => {
+  it('відсвіт фото бере --accent2 теми і оновлюється при перемиканні наживо', async () => {
     // Оточення
     const { layer, canvas, field } = await setup();
     document.body.append(canvas);
-    // Спершу інша тема: перемикання наживо має перечитати ознаку
-    canvas.style.setProperty('--bg', light ? '#08090d' : '#f6f6f4');
+    arriveBoth();
+    canvas.style.setProperty('--accent2', '#ff7a45');
     layer.updateColors();
-    canvas.style.setProperty('--bg', bg);
+    canvas.style.setProperty('--accent2', '#f2683a');
     layer.updateColors();
     layer.render(0);
-    expect(field().material.uniforms.uLight!.value).toBe(light);
+    // Канали відсвіту в шейдері фото
+    const warm = field().material.uniforms.uWarm!.value as { x: number };
+    expect(warm.x).toBeCloseTo(0xf2 / 255);
     layer.dispose();
     canvas.remove();
   });

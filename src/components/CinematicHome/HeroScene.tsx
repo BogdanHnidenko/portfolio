@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { CV_FILENAME, CV_HREF } from '../../data/contacts';
+import { useEffect, useRef, useState } from 'react';
+import { CV_FILENAME, CV_HREF, PHOTO_MASK_SRC } from '../../data/contacts';
 import { PATHS } from '../../data/routes';
 import { FxSplit } from '../../fx/FxSplit';
 import { invalidateHero, setHeroTarget } from '../../fx/heroBridge';
@@ -15,6 +15,9 @@ import s from './CinematicHome.module.scss';
 /** Частка висоти першого екрана, після якої підказка прокрутки зникає. */
 const HINT_HIDE_PROGRESS = 0.05;
 
+/** Стан маски вирізу фото: CSS застосовує її лише коли вона точно завантажилась. */
+type CutoutStatus = 'loading' | 'ready' | 'error';
+
 /**
  * Сцена 1 «Вхід»: фото, велике імʼя (його частинки малює WebGL), статус, ролі, кнопки й підказка прокрутки.
  * Без WebGL лишаються заголовок із побуквеною появою і DOM-фото.
@@ -27,6 +30,20 @@ export function HeroScene() {
   const rootRef = useRef<HTMLElement>(null);
   const nameRef = useRef<HTMLHeadingElement>(null); // заголовок з іменем
   const photoRef = useRef<HTMLDivElement>(null); // рамка фото з маскою
+  // Чи завантажилась маска вирізу
+  const [cutout, setCutout] = useState<CutoutStatus>('loading');
+
+  useEffect(() => {
+    // CSS не повідомляє про помилку url(), а невдала маска сховала б фото, тож перевіряємо самі
+    const mask = new Image();
+    mask.onload = () => setCutout('ready');
+    mask.onerror = () => setCutout('error');
+    mask.src = PHOTO_MASK_SRC;
+    return () => {
+      mask.onload = null;
+      mask.onerror = null;
+    };
+  }, []);
 
   useEffect(() => {
     // Елементи після монтування
@@ -88,7 +105,7 @@ export function HeroScene() {
           </div>
         </div>
         <div className={s.photo} data-testid="home-photo">
-          <div ref={photoRef} className={s.photoMask}>
+          <div ref={photoRef} className={s.photoMask} data-cutout={cutout}>
             <Photo variant="home" />
           </div>
           <div className={s.badge} data-testid="photo-badge">

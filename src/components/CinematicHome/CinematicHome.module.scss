@@ -1,6 +1,18 @@
 // Кіно-режим головної (docs/design/cinematic-fx.md). Компонент є в DOM лише при увімкнених ефектах.
 @use '../../styles/breakpoints' as *;
 
+// Овал і згасання біля всіх чотирьох країв фото: прямокутника рамки не видно
+$soft:
+  radial-gradient(ellipse 75% 85% at 55% 35%, #000 45%, transparent),
+  linear-gradient(to right, transparent, #000 22%, #000 78%, transparent),
+  linear-gradient(to bottom, transparent, #000 18%, #000 80%, transparent);
+// Те саме для фото-тла на вузьких екранах
+$soft-narrow:
+  linear-gradient(to bottom, transparent, #000 18%, #000 40%, transparent),
+  linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+// Силует людини; той самий шлях, що PHOTO_MASK_SRC
+$cut: url('/photo-cutout-mask.webp');
+
 .home {
   position: relative;
   // clip, а не hidden: не ламає position: sticky у сценах
@@ -100,16 +112,43 @@
 .photoMask {
   position: absolute;
   inset: 0;
-  filter: grayscale(1) contrast(1.15) brightness(0.85);
-  // Овал і згасання біля всіх чотирьох країв: прямокутника рамки не видно
-  $soft:
-    radial-gradient(ellipse 75% 85% at 55% 35%, #000 45%, transparent),
-    linear-gradient(to right, transparent, #000 22%, #000 78%, transparent),
-    linear-gradient(to bottom, transparent, #000 18%, #000 80%, transparent);
   -webkit-mask-image: $soft;
   mask-image: $soft;
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
+
+  // Теплий кіно-колір; числа підібрані під шейдер photoField.ts і навмисно від нього відрізняються
+  img {
+    filter: saturate(1.76) contrast(1.12) brightness(0.88) sepia(0.34);
+  }
+}
+
+// Доки маска в дорозі, не показуємо фото зі студійним тлом
+.photoMask[data-cutout='loading'] {
+  opacity: 0;
+}
+
+// Виріз людини; заглушку без фото силуетом не обрізаємо.
+// cover і center 20% збігаються з object-fit / object-position фото, інакше силует зʼїде
+.photoMask[data-cutout='ready']:not(:has([role='img'])) {
+  -webkit-mask-image: $cut, $soft;
+  mask-image: $cut, $soft;
+  -webkit-mask-size: cover, 100% 100%, 100% 100%, 100% 100%;
+  mask-size: cover, 100% 100%, 100% 100%, 100% 100%;
+  -webkit-mask-position: center 20%, 0 0, 0 0, 0 0;
+  mask-position: center 20%, 0 0, 0 0, 0 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+
+  // Теплий відсвіт справа згори, як у шейдері
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, transparent 62%, color-mix(in srgb, var(--accent2) 14%, transparent));
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 90%);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 90%);
+  }
 }
 
 // Фото малює WebGL; DOM-копія лишається для розмірів і alt
@@ -907,12 +946,18 @@
   }
 
   .photoMask {
-    opacity: 0.55;
-    $soft-narrow:
-      linear-gradient(to bottom, transparent, #000 18%, #000 40%, transparent),
-      linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+    opacity: 0.75;
     -webkit-mask-image: $soft-narrow;
     mask-image: $soft-narrow;
+  }
+
+  .photoMask[data-cutout='ready']:not(:has([role='img'])) {
+    -webkit-mask-image: $cut, $soft-narrow;
+    mask-image: $cut, $soft-narrow;
+    -webkit-mask-size: cover, 100% 100%, 100% 100%;
+    mask-size: cover, 100% 100%, 100% 100%;
+    -webkit-mask-position: center 20%, 0 0, 0 0;
+    mask-position: center 20%, 0 0, 0 0;
   }
 
   .badge {
