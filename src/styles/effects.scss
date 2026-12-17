@@ -125,8 +125,8 @@
   }
 }
 
-// Магнітні кнопки: додаємо перехід translate до наявних переходів .btn
-[data-effects='on'] a[data-fx-magnet] {
+// Магнітні елементи: додаємо перехід translate до наявних переходів .btn
+[data-effects='on'] [data-fx-magnet] {
   transition:
     translate 0.3s $ease-out,
     background 0.2s,
@@ -284,5 +284,425 @@
 @include phone {
   .fx-intro-name {
     font-size: 44px;
+  }
+}
+
+// ---------- Переходи між сторінками ----------
+$cover: cubic-bezier(0.7, 0, 0.2, 1);
+
+.fx-page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  overflow: hidden;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    display: block;
+  }
+
+  .fx-page-word {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0 20px;
+    text-align: center;
+    font-size: clamp(48px, 8vw, 128px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--text);
+    animation: fx-fade 0.36s $cover both;
+  }
+
+  &[data-phase='reveal'] .fx-page-word {
+    animation: fx-word-out 0.3s $ease-out both;
+  }
+
+  // Shutter: пʼять вертикальних смуг (затримки задає компонент, 40 мс кожна)
+  &[data-kind='shutter'] {
+    i {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: calc(20% + 1px);
+      background: var(--accent2);
+      animation: fx-bar-in 0.2s $cover both;
+    }
+
+    @for $n from 1 through 5 {
+      i:nth-child(#{$n}) {
+        left: ($n - 1) * 20%;
+      }
+    }
+
+    .fx-page-word {
+      color: var(--on-accent2);
+    }
+
+    &[data-phase='reveal'] i {
+      animation: fx-bar-out 0.26s $ease-out both;
+    }
+  }
+
+  // Iris: коло кольору тексту з точки кліку
+  &[data-kind='iris'] {
+    i {
+      inset: 0;
+      background: var(--text);
+      animation: fx-iris-in 0.36s $cover both;
+    }
+
+    .fx-page-word {
+      color: var(--bg);
+    }
+
+    &[data-phase='reveal'] i {
+      animation: fx-iris-out 0.42s $ease-out both;
+    }
+  }
+
+  // Pixels: сітка клітинок із випадковими затримками
+  &[data-kind='pixels'] {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+
+    i {
+      position: static;
+      // Без щілин між клітинками
+      box-shadow: 0 0 0 1px var(--accent);
+      background: var(--accent);
+      animation: fx-cell-in 0.12s $cover both;
+    }
+
+    .fx-page-word {
+      color: #fff;
+    }
+
+    &[data-phase='reveal'] i {
+      animation-name: fx-cell-out;
+    }
+  }
+
+  // Curtain: панель зі скошеним краєм
+  &[data-kind='curtain'] {
+    i {
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 125%;
+      background: var(--accent2);
+      clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
+      animation: fx-curtain-in 0.36s $cover both;
+    }
+
+    .fx-page-word {
+      color: var(--on-accent2);
+    }
+
+    &[data-phase='reveal'] i {
+      animation: fx-curtain-out 0.42s $ease-out both;
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .fx-page-transition[data-kind='pixels'] {
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(14, 1fr);
+  }
+}
+
+@keyframes fx-word-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fx-bar-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fx-bar-out {
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes fx-iris-in {
+  from {
+    clip-path: circle(0 at var(--fx-cx) var(--fx-cy));
+  }
+  to {
+    clip-path: circle(150% at var(--fx-cx) var(--fx-cy));
+  }
+}
+
+@keyframes fx-iris-out {
+  from {
+    clip-path: circle(150% at 50% 50%);
+  }
+  to {
+    clip-path: circle(0 at 50% 50%);
+  }
+}
+
+@keyframes fx-cell-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes fx-cell-out {
+  to {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes fx-curtain-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes fx-curtain-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+// ---------- Власний курсор ----------
+html[data-fx-cursor],
+html[data-fx-cursor] *:not(input, textarea, select, [contenteditable]) {
+  cursor: none !important;
+}
+
+.fx-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+
+  &[data-visible] {
+    opacity: 1;
+  }
+
+  &[data-state='native'] {
+    opacity: 0;
+  }
+
+  // Зовнішній елемент рухає JS, внутрішній центрується і змінює вигляд
+  > span {
+    position: fixed;
+    left: 0;
+    top: 0;
+  }
+
+  i {
+    display: block;
+    translate: -50% -50%;
+    border-radius: 50%;
+    font-style: normal;
+  }
+
+  .fx-cursor-trail i {
+    background: var(--accent2);
+  }
+
+  .fx-cursor-dot i {
+    width: 8px;
+    height: 8px;
+    background: var(--text);
+    transition:
+      width 0.2s $ease-out,
+      height 0.2s $ease-out,
+      opacity 0.2s;
+  }
+
+  .fx-cursor-ring i {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1.5px solid color-mix(in srgb, var(--text) 70%, transparent);
+    font: 600 13px/1 $font-mono;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: transparent;
+    transition:
+      width 0.2s $ease-out,
+      height 0.2s $ease-out,
+      background 0.2s,
+      border-color 0.2s,
+      scale 0.12s;
+  }
+
+  &[data-state='link'] {
+    .fx-cursor-ring i {
+      width: 64px;
+      height: 64px;
+      background: var(--accent2-soft);
+      border-color: var(--accent2);
+    }
+
+    .fx-cursor-dot i {
+      background: var(--accent2);
+    }
+  }
+
+  &[data-state='open'] {
+    .fx-cursor-ring i {
+      width: 96px;
+      height: 96px;
+      background: var(--accent2);
+      border-color: var(--accent2);
+      color: var(--on-accent2);
+    }
+
+    .fx-cursor-dot i,
+    .fx-cursor-trail i {
+      opacity: 0;
+    }
+  }
+
+  &[data-state='text'] {
+    .fx-cursor-dot i {
+      width: 2px;
+      height: 22px;
+      border-radius: 1px;
+    }
+
+    .fx-cursor-ring i {
+      opacity: 0;
+    }
+  }
+
+  &[data-down] .fx-cursor-ring i {
+    scale: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-cursor-trail {
+    display: none;
+  }
+}
+
+[data-fx-leaving] .fx-cursor {
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+// ---------- Заголовки по літерах і словах ----------
+.fx-split-mask {
+  display: inline-block;
+  overflow: clip;
+  // Запас, щоб маска не різала виносні елементи літер
+  padding: 0.08em 0.06em 0.14em;
+  margin: -0.08em -0.06em -0.14em;
+  vertical-align: top;
+}
+
+.fx-split-piece {
+  display: inline-block;
+  white-space: pre;
+}
+
+[data-effects='on'] .fx-split-piece {
+  animation: fx-split 0.64s $ease-out backwards;
+}
+
+// Заголовок усередині блока появи чекає, поки блок увійде у вʼюпорт
+[data-effects='on'] [data-fx-reveal] .fx-split-piece {
+  animation: none;
+  translate: 0 110%;
+}
+
+[data-effects='on'] [data-fx-reveal][data-fx-in] .fx-split-piece {
+  animation: fx-split 0.56s $ease-out backwards;
+  translate: none;
+}
+
+@keyframes fx-split {
+  from {
+    translate: 0 110%;
+  }
+}
+
+// Розбиті заголовки не мають власного градієнтного проходу: літери не успадковують обрізаний фон
+[data-effects='on'] h1:has(.fx-split) {
+  background-image: none;
+  animation: none;
+}
+
+[data-effects='on'] :has(> .fx-split-accent) {
+  background: none;
+}
+
+[data-effects='on'] .fx-split-accent .fx-split-piece {
+  color: transparent;
+  background: linear-gradient(100deg, var(--accent2-text), var(--accent2-hi));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+// ---------- Появи на внутрішніх сторінках ----------
+// Work: кейси заїжджають по черзі з боків
+[data-effects='on'] [data-testid='page-work'] [data-testid='case-card'][data-fx-in] {
+  animation: fx-case-left 0.8s $ease-out var(--fx-delay, 0ms) backwards;
+
+  &:nth-child(even) {
+    animation-name: fx-case-right;
+  }
+}
+
+@keyframes fx-case-left {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translateX(-80px) rotateY(10deg);
+  }
+}
+
+@keyframes fx-case-right {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translateX(80px) rotateY(-10deg);
+  }
+}
+
+// Courses: картки підіймаються з нахилу; стагер 90 мс (крок появи 70 мс × 1.29)
+[data-effects='on'] [data-testid='page-courses'] article[data-fx-in] {
+  animation: fx-flip 0.7s $ease-out calc(var(--fx-delay, 0ms) * 1.29) backwards;
+  transform-origin: bottom;
+}
+
+@keyframes fx-flip {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateX(60deg);
+  }
+}
+
+// Contact: контурне слово збирається з літер
+.fx-letter {
+  display: inline-block;
+  white-space: pre;
+  animation: fx-gather 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fx-gather {
+  from {
+    opacity: 0;
+    transform: translate(var(--fx-x), var(--fx-y-from)) rotate(var(--fx-turn));
   }
 }

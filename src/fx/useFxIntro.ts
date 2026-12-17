@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { PATHS } from '../data/routes';
 import { matchesMedia, REDUCED_MOTION_QUERY } from './media';
 import type { FxPhase } from './useFxPhase';
 
@@ -20,12 +21,14 @@ function shouldShowIntro(): boolean {
 
 /**
  * Стан заставки. Вирішується лише при монтуванні застосунку, тож увімкнення кнопкою її не показує.
+ * На головній заставки немає: її роль виконує збирання імені з частинок.
  * @param phase - фаза ефектів
+ * @param pathname - шлях першого рендеру
  * @returns чи показувати заставку і дія «заставка закінчилась»
  */
-export function useFxIntro(phase: FxPhase): { intro: boolean; endIntro: () => void } {
+export function useFxIntro(phase: FxPhase, pathname: string): { intro: boolean; endIntro: () => void } {
   // Чи триває заставка
-  const [intro, setIntro] = useState(() => phase === 'on' && shouldShowIntro());
+  const [intro, setIntro] = useState(() => phase === 'on' && pathname !== PATHS.home && shouldShowIntro());
   if (intro && phase === 'off') setIntro(false);
 
   useEffect(() => {

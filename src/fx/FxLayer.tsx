@@ -1,4 +1,6 @@
 import { FxCanvas } from './FxCanvas';
+import { FxCursor } from './FxCursor';
+import { FxPageTransition } from './FxPageTransition';
 import { FxIntro } from './FxIntro';
 import { FxTransition } from './FxTransition';
 import type { FxPhase } from './useFxPhase';
@@ -14,7 +16,7 @@ export interface FxLayerProps {
 }
 
 /**
- * Декоративні шари режиму ефектів: 3D-фон, заставка і кільце переходу. Монтується лише поки режим увімкнений.
+ * Декоративні шари режиму ефектів: 3D-фон, заставка, кільце ввімкнення, переходи між сторінками і курсор. Монтується лише поки режим увімкнений.
  * @param props - фаза, стан заставки і обробник її завершення
  */
 export function FxLayer({ phase, intro, onIntroDone }: FxLayerProps) {
@@ -23,6 +25,8 @@ export function FxLayer({ phase, intro, onIntroDone }: FxLayerProps) {
       <FxCanvas overIntro={intro} />
       {intro && <FxIntro leaving={phase !== 'on'} onDone={onIntroDone} />}
       <FxTransition />
+      <FxPageTransition active={phase === 'on'} />
+      <FxCursor />
     </>
   );
 }

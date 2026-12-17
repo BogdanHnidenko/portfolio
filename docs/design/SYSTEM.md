@@ -46,7 +46,8 @@
 ## Рух
 - `$ease-out` cubic-bezier(.2,.7,.2,1); переходи 200–350 ms; поява `.rise`/`.reveal` лише при `prefers-reduced-motion: no-preference`.
 - Режим ефектів (`data-effects="on|off"` на `<html>` і `app-root`, деталі — `docs/design/motion-effects.md`): усі fx-стилі лише під `[data-effects='on']`; off = базовий вигляд. Ідея «Пил і світло»: three.js-пил + туманності accent2 (згори справа) / accent (знизу зліва), контурне слово сторінки, нахил карток, кільце при ввімкненні, заставка з іменем раз на сесію.
-- fx-токени (лише для режиму ефектів): `--fx-dust`, `--fx-nebula-a/b`, `--fx-glare`, `--fx-word`. Анімувати лише transform / opacity (+ clip-path для масок).
+- Кіно-режим (`docs/design/cinematic-fx.md`): під on головна = 6 сцен (ім'я з частинок поверх ч/б фото → маніфест → 3D-трек робіт → телефон FieldQuote → сфера стеку → оранжевий фінал), gsap ScrollTrigger для pin/scrub; переходи сторінок за призначенням (Zoom /, Shutter /work, Iris /about, Pixels /courses, Curtain /contact, ≤900 ms); власний курсор лише `pointer: fine`. WebGL — один `FxCanvas`; решта 3D — CSS.
+- fx-токени (лише для режиму ефектів): `--fx-dust`, `--fx-nebula-a/b`, `--fx-glare`, `--fx-word`, `--fx-unlit`. Анімувати лише transform / opacity (+ clip-path для масок).
 - Кнопка ефектів — `.ibtn` з модифікатором on (іконка `--accent2-text`, фон `--accent2-soft`), іконка `SparkleIcon` (залита = on).
 
 ## Do / Don't
@@ -58,4 +59,5 @@
 - resume-profile-sync: About = шапка → 01 Summary → 02 Key results → 03 Experience → 04 AI-Assisted Engineering → 05 Stack; AI-картки стали проєктами з доказом і посиланням; кнопку репозиторію замінив toolbox із сертифікатами; AI-плитка Home отримала `.metric`.
 - remove-ai-chat: плитка агентів (`.tAi`) переїхала в ряд робіт і стала синьою; Stack на десктопі — смуга на 12 колонок; блок курсу `ai-course` на About.
 - motion-effects: режим ефектів (three.js-фон, паралакс, поява, нахил карток, заставка, перемикач у хедері й меню).
+- cinematic-fx: кіно-режим головної, переходи сторінок, лічильники, CSS-3D телефон/сфера/карусель, курсор; off не змінився.
 - courses-tab: курси переїхали на окрему сторінку `/courses` (5-й пункт меню); з About і плитки агентів курс прибрано; в About біля Tools — кнопка репозиторію агентів.

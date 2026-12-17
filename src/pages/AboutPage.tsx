@@ -6,7 +6,10 @@ import { RouteLink } from '../components/RouteLink/RouteLink';
 import { AGENTS_REPO_HREF, CV_FILENAME, CV_HREF, GMAIL_AGENT_REPO_HREF } from '../data/contacts';
 import { COURSES, type CourseLink } from '../data/courses';
 import { ABOUT_ANCHORS, PATHS, WORK_ANCHORS, withAnchor } from '../data/routes';
+import { FxCounter } from '../fx/FxCounter';
+import { FxSplit } from '../fx/FxSplit';
 import { FxWord } from '../fx/FxWord';
+import { useEffectsOn } from '../fx/useEffectsOn';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import { NB } from '../i18n/nb';
@@ -62,6 +65,8 @@ function SectionEyebrow({ index, title }: SectionEyebrowProps) {
  * @param props - тексти результату і чи стосується він AI (синій ромбик)
  */
 function ResultCard({ result, isAi }: { result: ResultItem; isAi: boolean }) {
+  // Чи увімкнені ефекти: тоді число рахує при появі
+  const fx = useEffectsOn();
   return (
     <article className={cx(ui.card, s.res, ui.reveal)} data-testid="result-item">
       <div className={s.resK}>
@@ -72,7 +77,7 @@ function ResultCard({ result, isAi }: { result: ResultItem; isAi: boolean }) {
         {/* Рядок «було» є завжди, щоб числа в усіх картках ряду стояли на одній лінії */}
         <span className={s.resPre}>{result.pre ?? NB}</span>
         <span className={s.resV}>
-          {result.v}
+          {fx ? <FxCounter value={result.v} /> : result.v}
           {result.u && <span className={s.resU}>{NB + result.u}</span>}
         </span>
       </div>
@@ -215,6 +220,8 @@ export function AboutPage() {
   // Тексти активної мови
   const t = useT();
   useDocumentTitle('about');
+  // Чи увімкнені ефекти: тоді заголовок розбитий на літери
+  const fx = useEffectsOn();
 
   return (
     <div className={ui.pg} data-testid="page-about">
@@ -230,8 +237,11 @@ export function AboutPage() {
                 </div>
                 <div className={ui.eyebrow}>{t.name}</div>
               </div>
-              <h1 className={cx(ui.h1, ui.rise, ui.d2)} data-testid="about-title">
-                {t.aboutTitleA} <span className={ui.em}>{t.aboutTitleB}</span>
+              <h1 className={cx(ui.h1, ui.rise, ui.d2)} aria-label={fx ? `${t.aboutTitleA} ${t.aboutTitleB}` : undefined} data-testid="about-title">
+                <FxSplit text={t.aboutTitleA} by="letter" />{' '}
+            <span className={ui.em}>
+              <FxSplit text={t.aboutTitleB} by="letter" from={t.aboutTitleA.length} accent />
+            </span>
               </h1>
               <p className={cx(ui.lead, ui.rise, ui.d3)}>{t.pitch}</p>
               <dl className={cx(s.profDl, ui.rise, ui.d4)}>
@@ -296,8 +306,11 @@ export function AboutPage() {
       <section className={cx(ui.sec, ui.anchor)} id={ABOUT_ANCHORS.ai} data-testid="section-ai">
         <div className={ui.wrap}>
           <SectionEyebrow index="04" title={t.aiEyebrow} />
-          <h2 className={cx(ui.h2, ui.reveal)}>
-            {t.aiTitleA} <span className={ui.em}>{t.aiTitleB}</span>
+          <h2 className={cx(ui.h2, ui.reveal)} aria-label={fx ? `${t.aiTitleA} ${t.aiTitleB}` : undefined}>
+            <FxSplit text={t.aiTitleA} by="word" />{' '}
+            <span className={ui.em}>
+              <FxSplit text={t.aiTitleB} by="word" from={t.aiTitleA.split(' ').length} accent />
+            </span>
           </h2>
           <p className={cx(ui.lead, ui.reveal)}>{t.aiLead}</p>
           <AiFlow />

@@ -37,7 +37,7 @@ export function App() {
   // Фаза ефектів: увімкнені, згасають чи вимкнені
   const phase = useFxPhase();
   // Заставка першого рендеру сесії
-  const { intro, endIntro } = useFxIntro(phase);
+  const { intro, endIntro } = useFxIntro(phase, pathname);
   useDocumentSettings();
   usePageTransition(mainRef);
   useFxDocument(phase);

@@ -9,6 +9,17 @@ export function particleCount(width: number): number {
 }
 
 /**
+ * Найбільша кількість частинок імені на першому екрані.
+ * @param width - ширина вікна, px
+ * Ліміти з запасом понад кількість точок у гліфах, щоб літери лишались суцільними.
+ * @returns 16000 для десктопа, 9000 для планшета, 4000 для телефона
+ */
+export function heroParticleCount(width: number): number {
+  if (width > 1100) return 16000;
+  return width > 720 ? 9000 : 4000;
+}
+
+/**
  * Обмежує щільність пікселів: на телефоні сильніше, щоб берегти заряд.
  * @param width - ширина вікна, px
  * @param ratio - devicePixelRatio пристрою

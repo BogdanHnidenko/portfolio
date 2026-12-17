@@ -2,7 +2,9 @@ import { CourseCard } from '../components/CourseCard/CourseCard';
 import { CtaBand } from '../components/CtaBand/CtaBand';
 import { EMAIL_HREF } from '../data/contacts';
 import { COURSES } from '../data/courses';
+import { FxSplit } from '../fx/FxSplit';
 import { FxWord } from '../fx/FxWord';
+import { useEffectsOn } from '../fx/useEffectsOn';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import ui from '../styles/ui.module.scss';
@@ -16,6 +18,8 @@ export function CoursesPage() {
   // Тексти активної мови
   const t = useT();
   useDocumentTitle('courses');
+  // Чи увімкнені ефекти: тоді заголовок розбитий на літери
+  const fx = useEffectsOn();
 
   return (
     <div className={ui.pg} data-testid="page-courses">
@@ -24,8 +28,11 @@ export function CoursesPage() {
         <div className={ui.pageGlow} aria-hidden="true" />
         <div className={cx(ui.wrap, ui.relative)}>
           <div className={cx(ui.eyebrow, ui.rise, ui.d1)}>{t.navCourses}</div>
-          <h1 className={cx(ui.h1, ui.rise, ui.d2)}>
-            {t.coursesTitleA} <span className={ui.em}>{t.coursesTitleB}</span>
+          <h1 className={cx(ui.h1, ui.rise, ui.d2)} aria-label={fx ? `${t.coursesTitleA} ${t.coursesTitleB}` : undefined}>
+            <FxSplit text={t.coursesTitleA} by="letter" />{' '}
+            <span className={ui.em}>
+              <FxSplit text={t.coursesTitleB} by="letter" from={t.coursesTitleA.length} accent />
+            </span>
           </h1>
           <p className={cx(ui.lead, ui.rise, ui.d3)}>{t.coursesLead}</p>
         </div>

@@ -1,0 +1,77 @@
+// 3D-кільце робіт на /work; є лише при увімкнених ефектах.
+@use '../../styles/breakpoints' as *;
+
+.carousel {
+  position: relative;
+  height: 520px;
+  overflow: clip;
+  perspective: 1400px;
+}
+
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+}
+
+.panel {
+  --w: clamp(260px, 25vw, 340px);
+  --h: 420px;
+  position: absolute;
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-radius: 24px;
+  border: 1px solid var(--line2);
+  background: var(--surface2);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+
+  &[data-back] > * {
+    visibility: hidden;
+  }
+}
+
+// Подвійний селектор перекриває розмір базового .lbl
+.panel .label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.title {
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+
+.metric {
+  margin-top: auto;
+  font: 500 17px/1.4 $font-mono;
+  color: var(--accent2-text);
+}
+
+@include narrow {
+  .carousel {
+    height: 380px;
+  }
+
+  .panel {
+    --w: 220px;
+    --h: 290px;
+    padding: 20px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .metric {
+    font-size: 13px;
+  }
+}

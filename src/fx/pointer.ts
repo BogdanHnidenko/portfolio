@@ -1,3 +1,4 @@
+import headerStyles from '../components/Header/Header.module.scss';
 import homeStyles from '../pages/HomePage.module.scss';
 import ui from '../styles/ui.module.scss';
 import { FINE_POINTER_QUERY, matchesMedia, REDUCED_MOTION_QUERY } from './media';
@@ -17,6 +18,17 @@ const MAGNET_RADIUS = 80;
 const MAGNET_X = 6;
 /** Зміщення по вертикалі, px. */
 const MAGNET_Y = 4;
+
+/** Сила великої кнопки email: радіус і найбільше зміщення, px. */
+const EMAIL_MAGNET = { radius: 120, x: 14, y: 14 };
+
+/** Що тягнеться до курсора: кнопки, пункти меню, стрілки й елементи з міткою. */
+const MAGNET_TARGETS = [
+  `.${ui.btn}`,
+  `.${headerStyles.ibtn}`,
+  '[data-testid^="nav-link-"]',
+  '[data-fx-magnet-el]',
+].join(',');
 
 /** Картки з нахилом: плитки й картки-посилання та картки на Work і Courses. */
 const TILT_TARGETS = [
@@ -40,18 +52,24 @@ function clampUnit(value: number): number {
  * @param rect - прямокутник кнопки
  * @param x - курсор по горизонталі
  * @param y - курсор по вертикалі
+ * @param strength - радіус дії і найбільше зміщення
  * @returns зміщення в пікселях або null, якщо курсор далеко
  */
-export function magnetOffset(rect: DOMRect, x: number, y: number): { x: number; y: number } | null {
+export function magnetOffset(
+  rect: DOMRect,
+  x: number,
+  y: number,
+  strength = { radius: MAGNET_RADIUS, x: MAGNET_X, y: MAGNET_Y },
+): { x: number; y: number } | null {
   // Відстань від курсора до найближчого краю кнопки
   const distance = Math.hypot(
     Math.max(rect.left - x, 0, x - rect.right),
     Math.max(rect.top - y, 0, y - rect.bottom),
   );
-  if (!rect.width || distance > MAGNET_RADIUS) return null;
+  if (!rect.width || distance > strength.radius) return null;
   return {
-    x: clampUnit((x - rect.left - rect.width / 2) / (rect.width / 2 + MAGNET_RADIUS)) * MAGNET_X,
-    y: clampUnit((y - rect.top - rect.height / 2) / (rect.height / 2 + MAGNET_RADIUS)) * MAGNET_Y,
+    x: clampUnit((x - rect.left - rect.width / 2) / (rect.width / 2 + strength.radius)) * strength.x,
+    y: clampUnit((y - rect.top - rect.height / 2) / (rect.height / 2 + strength.radius)) * strength.y,
   };
 }
 
@@ -127,9 +145,14 @@ export function startPointerEffects(): (() => void) | undefined {
       if (!frame) frame = requestAnimationFrame(tick);
     }
     if (!magnetic) return;
-    for (const button of document.querySelectorAll<HTMLElement>(`.${ui.primary}`)) {
+    for (const button of document.querySelectorAll<HTMLElement>(MAGNET_TARGETS)) {
       // Зміщення кнопки або null, якщо курсор далеко
-      const offset = magnetOffset(button.getBoundingClientRect(), event.clientX, event.clientY);
+      const offset = magnetOffset(
+        button.getBoundingClientRect(),
+        event.clientX,
+        event.clientY,
+        button.dataset.fxMagnetEl === 'email' ? EMAIL_MAGNET : undefined,
+      );
       button.setAttribute('data-fx-magnet', '');
       if (offset) {
         button.style.setProperty('translate', `${offset.x.toFixed(1)}px ${offset.y.toFixed(1)}px`);

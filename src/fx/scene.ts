@@ -15,6 +15,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { parseCssColor, type Rgba } from './color';
+import { createHeroLayer } from './heroLayer';
 import { particleCount, renderPixelRatio } from './sceneConfig';
 
 /** Радіус кулі з частинками. */
@@ -200,6 +201,9 @@ export function createScene(canvas: HTMLCanvasElement): FxScene | null {
     return { config, sprite };
   });
 
+  // Група першого екрана головної: імʼя з частинок і фото
+  const hero = createHeroLayer(renderer, canvas);
+
   // Цільові кольори активної теми; null — токен не прочитався
   let palette: { dust: Vector4; warm: Vector4; cool: Vector4; opacity: number[] } | null = null;
   // Коли закінчиться перетікання кольорів
@@ -246,6 +250,7 @@ export function createScene(canvas: HTMLCanvasElement): FxScene | null {
       cool: readColor(style, '--accent'),
       opacity: NEBULAE.map((config) => Number(style.getPropertyValue(config.opacity)) || 0),
     };
+    hero.updateColors();
     // Світла тема: адитивне змішування на світлому фоні не видно
     const light = canvas.closest('[data-theme]')?.getAttribute('data-theme') === 'light';
     for (const { sprite } of nebulae) sprite.material.blending = light ? NormalBlending : AdditiveBlending;
@@ -311,6 +316,7 @@ export function createScene(canvas: HTMLCanvasElement): FxScene | null {
     for (const { config, sprite } of nebulae) sprite.position.y = config.position[1] - eased.depth * NEBULA_SHIFT;
     if (now < colorsUntil) applyColors(Math.min((dt * 1000 * 3) / COLOR_MS, 1));
     renderer.render(scene, camera);
+    hero.render(now);
     frame = requestAnimationFrame(tick);
   };
 
@@ -337,6 +343,11 @@ export function createScene(canvas: HTMLCanvasElement): FxScene | null {
     event.preventDefault();
     stop();
     canvas.removeAttribute('data-ready');
+    // Без контексту перший екран знову малює DOM
+    for (const element of document.querySelectorAll('[data-gl], [data-gl-photo]')) {
+      element.removeAttribute('data-gl');
+      element.removeAttribute('data-gl-photo');
+    }
   };
 
   /** Контекст повернувся — малюємо далі. */
@@ -366,6 +377,7 @@ export function createScene(canvas: HTMLCanvasElement): FxScene | null {
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
+      hero.dispose();
       geometry.dispose();
       material.dispose();
       texture.dispose();

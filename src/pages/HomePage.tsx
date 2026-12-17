@@ -1,31 +1,18 @@
 import { ArrowRightIcon, ArrowUpRightIcon, DownloadIcon, GlobeIcon, MailIcon } from '../components/icons/Icons';
 import { Photo } from '../components/Photo/Photo';
 import { RouteLink } from '../components/RouteLink/RouteLink';
-import { CV_FILENAME, CV_HREF, EMAIL_HREF, GITHUB_HREF, LINKEDIN_HREF, TELEGRAM_HREF } from '../data/contacts';
-import { ABOUT_ANCHORS, PATHS, WORK_ANCHORS, withAnchor } from '../data/routes';
+import { CinematicHome } from '../components/CinematicHome/CinematicHome';
+import { CV_FILENAME, CV_HREF, EMAIL_HREF } from '../data/contacts';
+import { EXTERNAL_ROWS, WORK_TILE_HREFS } from '../data/homeLinks';
+import { ABOUT_ANCHORS, PATHS, withAnchor } from '../data/routes';
 import { FxWord } from '../fx/FxWord';
+import { useEffectsOn } from '../fx/useEffectsOn';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import ui from '../styles/ui.module.scss';
 import { cx } from '../utils/cx';
 import { externalLinkProps } from '../utils/links';
 import s from './HomePage.module.scss';
-
-/** Зовнішній рядок у плитці контактів: суфікс data-testid, підпис і адреса. */
-const EXTERNAL_ROWS: readonly { id: string; label: string; href: string }[] = [
-  { id: 'linkedin', label: 'LinkedIn', href: LINKEDIN_HREF },
-  { id: 'github', label: 'GitHub', href: GITHUB_HREF },
-  { id: 'telegram', label: 'Telegram', href: TELEGRAM_HREF },
-];
-
-/**
- * Адреси плиток робіт за їх порядком у `workTiles`: POS-термінал → SkyService POS, FieldQuote → Mobile apps.
- * Кортеж тієї ж довжини, що й `workTiles`, тож TypeScript не дасть їм розійтися.
- */
-const WORK_TILE_HREFS: readonly [string, string] = [
-  withAnchor(PATHS.work, WORK_ANCHORS.sky),
-  withAnchor(PATHS.work, WORK_ANCHORS.apps),
-];
 
 /**
  * Кругла стрілка в куті плитки-посилання; при наведенні на плитку стає оранжевою й повертається.
@@ -43,7 +30,7 @@ function TileArrow() {
  * третя в тому ж ряду — плитка власної команди AI-агентів, далі стек (обидві → свої секції
  * на /about), оранжева CTA-плитка з email і плитка контактів.
  */
-export function HomePage() {
+function BentoHome() {
   // Тексти активної мови
   const t = useT();
   useDocumentTitle('home');
@@ -193,4 +180,15 @@ export function HomePage() {
       </div>
     </div>
   );
+}
+
+/**
+ * Головна: з увімкненими ефектами — кіно-режим зі сценами, без них — спокійна bento-сітка.
+ * Вміст і data-testid в обох варіантах однакові.
+ * @returns розмітка головної
+ */
+export function HomePage() {
+  // Чи увімкнені ефекти: перемикаємо одразу, не чекаючи згасання шарів
+  const cinematic = useEffectsOn();
+  return cinematic ? <CinematicHome /> : <BentoHome />;
 }

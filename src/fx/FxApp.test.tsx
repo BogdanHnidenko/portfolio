@@ -7,6 +7,17 @@ import { useFxStore } from './fxStore';
 import { createScene } from './scene';
 
 vi.mock('./scene', () => ({ createScene: vi.fn() }));
+// gsap у jsdom не запускаємо: запамʼятовуємо обробники прогресу сцен, щоб викликати їх вручну
+const scrubs = vi.hoisted(() => [] as { start: string; apply: (progress: number) => void }[]);
+vi.mock('./scrollScrub', () => ({
+  createScrub: (_trigger: Element, range: { start: string }, apply: (progress: number) => void) => {
+    // Запис про живий тригер
+    const entry = { start: range.start, apply };
+    scrubs.push(entry);
+    return () => scrubs.splice(scrubs.indexOf(entry), 1);
+  },
+  refreshScrubs: vi.fn(),
+}));
 
 // Методи підробленої сцени
 const scene = { updateColors: vi.fn(), kick: vi.fn(), dispose: vi.fn() };
@@ -182,7 +193,7 @@ describe('режим ефектів', () => {
     ['WebGL немає зовсім', () => vi.stubGlobal('WebGL2RenderingContext', undefined)],
   ])('%s: фону немає, решта працює', async (_name, arrange) => {
     arrange();
-    renderApp();
+    renderApp('/work');
     await advance(100);
     expect(screen.queryByTestId('fx-canvas')).toBeNull();
     expect(screen.getByTestId('fx-word')).toBeInTheDocument();
@@ -190,14 +201,19 @@ describe('режим ефектів', () => {
 });
 
 describe('заставка', () => {
+  it('на головній її немає: імʼя збирається з частинок', () => {
+    renderApp('/');
+    expect(screen.queryByTestId('fx-intro')).toBeNull();
+  });
+
   it('показується раз на сесію і зникає сама', async () => {
     // Перший рендер сесії
-    const first = renderApp();
+    const first = renderApp('/work');
     expect(screen.getByTestId('fx-intro')).toHaveTextContent('Click or press any key to skip');
     await advance(1900);
     expect(screen.queryByTestId('fx-intro')).toBeNull();
     first.unmount();
-    renderApp();
+    renderApp('/work');
     expect(screen.queryByTestId('fx-intro')).toBeNull();
   });
 
@@ -205,14 +221,14 @@ describe('заставка', () => {
     ['клавішею', () => fireEvent.keyDown(window, { key: 'Tab' })],
     ['кліком', () => fireEvent.click(screen.getByTestId('fx-intro'))],
   ])('пропускається %s за 300 мс', async (_name, skip) => {
-    renderApp();
+    renderApp('/work');
     skip();
     await advance(300);
     expect(screen.queryByTestId('fx-intro')).toBeNull();
   });
 
   it('вимкнення ефектів під час заставки прибирає її', async () => {
-    renderApp();
+    renderApp('/work');
     fireEvent.click(screen.getByTestId('effects-toggle'));
     expect(screen.getByTestId('fx-intro')).toHaveClass('fx-intro-leave');
     await advance(300);
@@ -221,7 +237,7 @@ describe('заставка', () => {
 
   it('не показується при увімкненні кнопкою', async () => {
     useSettings.setState({ effects: false });
-    renderApp();
+    renderApp('/work');
     fireEvent.click(screen.getByTestId('effects-toggle'));
     expect(screen.queryByTestId('fx-intro')).toBeNull();
   });
@@ -230,9 +246,9 @@ describe('заставка', () => {
 describe('DOM-ефекти', () => {
   it('поява блоків: мітки зі стагером, після вимкнення прибираються', async () => {
     vi.stubGlobal('IntersectionObserver', FakeObserver);
-    renderApp();
-    // Дві сусідні плитки робіт
-    const [first, second] = screen.getAllByTestId('home-work-tile');
+    renderApp('/courses');
+    // Дві сусідні картки курсів
+    const [first, second] = screen.getAllByRole('article');
     expect(first).toHaveAttribute('data-fx-reveal');
     expect(first).not.toHaveAttribute('data-fx-in');
     act(() => FakeObserver.last.enterAll());
@@ -246,9 +262,9 @@ describe('DOM-ефекти', () => {
 
   it('нахил картки за точним вказівником і повернення', async () => {
     stubMedia('hover: hover');
-    renderApp();
-    // Плитка-посилання
-    const tile = screen.getByTestId('home-ai-tile');
+    renderApp('/contact');
+    // Картка-посилання
+    const tile = screen.getByTestId('contact-linkedin');
     vi.spyOn(tile, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 100 } as DOMRect);
     fireEvent(tile, new MouseEvent('pointermove', { bubbles: true, clientX: 200, clientY: 0 }));
     await advance(1000);
@@ -268,5 +284,165 @@ describe('DOM-ефекти', () => {
     fireEvent.click(screen.getByTestId('effects-toggle'));
     await advance(300);
     expect(document.documentElement.style.getPropertyValue('--fx-y')).toBe('');
+  });
+});
+
+describe('кіно-режим головної', () => {
+  beforeEach(() => {
+    scrubs.length = 0;
+    vi.stubGlobal('innerWidth', 1440);
+    vi.stubGlobal('innerHeight', 900);
+  });
+
+  it('шість сцен з новими testid; вимкнення повертає bento без них', async () => {
+    renderApp();
+    for (const id of ['fx-hero', 'fx-works-track', 'fx-phone-3d', 'fx-sphere']) expect(screen.getByTestId(id)).toBeInTheDocument();
+    expect(screen.getAllByTestId('fx-scene')).toHaveLength(5);
+    expect(screen.queryByTestId('fx-word')).toBeNull();
+    fireEvent.click(screen.getByTestId('effects-toggle'));
+    for (const id of ['fx-hero', 'fx-scene', 'fx-works-track', 'fx-phone-3d', 'fx-sphere']) expect(screen.queryByTestId(id)).toBeNull();
+    expect(screen.getByTestId('home-intro')).toBeInTheDocument();
+    expect(screen.getAllByTestId('home-stat')).toHaveLength(3);
+  });
+
+  it('прокрутка на 0 гасить слова маніфесту і ставить першу картку фронтально', async () => {
+    stubMedia();
+    renderApp();
+    await advance(100);
+    expect(screen.getByTestId('page-home')).toHaveAttribute('data-pinned');
+    act(() => scrubs.forEach(({ apply }) => apply(0)));
+    // Слова маніфесту
+    const words = screen.getByTestId('hero-pitch').querySelectorAll('[data-word]');
+    expect(words[0]).toHaveAttribute('data-unlit');
+    // Центральна картка фронтальна, наступна повернута
+    const [first, second] = screen.getAllByTestId('home-work-tile');
+    expect(first?.style.transform).toContain('rotateY(0deg)');
+    expect(second?.style.transform).toMatch(/rotateY\(-\d/);
+  });
+
+  it('лічильники стартують після 70% і доходять до рядків словника', async () => {
+    stubMedia();
+    renderApp();
+    await advance(100);
+    // Перший показник
+    const stat = () => screen.getAllByTestId('home-stat')[1];
+    expect(stat()).not.toHaveTextContent('1,000+');
+    act(() => scrubs.forEach(({ apply }) => apply(1)));
+    expect(screen.getByTestId('hero-pitch').querySelectorAll('[data-unlit]')).toHaveLength(0);
+    await advance(2000);
+    expect(stat()).toHaveTextContent('1,000+');
+    fireEvent.click(screen.getByTestId('effects-toggle'));
+    expect(scrubs).toHaveLength(0);
+  });
+});
+
+describe('переходи між сторінками', () => {
+  beforeEach(() => {
+    // jsdom не має Web Animations API — без нього переходи не вмикаються
+    Object.defineProperty(Element.prototype, 'animate', { configurable: true, value: vi.fn(() => ({ cancel: vi.fn() })) });
+  });
+
+  afterEach(() => {
+    delete (Element.prototype as Partial<Element>).animate;
+  });
+
+  it.each([
+    ['nav-link-work', 'shutter', 'page-work', 'Selected work'],
+    ['nav-link-about', 'iris', 'page-about', 'About me'],
+    ['nav-link-courses', 'pixels', 'page-courses', 'Learning'],
+    ['nav-link-contact', 'curtain', 'page-contact', 'Let’s talk'],
+  ])('%s: шар «%s», маршрут міняється під покриттям, шар зникає', async (link, kind, page, word) => {
+    renderApp();
+    fireEvent.click(screen.getByTestId(link));
+    expect(screen.getByTestId('fx-page-transition')).toHaveAttribute('data-kind', kind);
+    expect(screen.getByTestId('fx-page-transition')).toHaveTextContent(word.replace('’', "'"));
+    expect(screen.queryByTestId(page)).toBeNull();
+    await advance(360);
+    expect(screen.getByTestId(page)).toBeInTheDocument();
+    await advance(500);
+    expect(screen.queryByTestId('fx-page-transition')).toBeNull();
+    expect(screen.getByTestId('main')).toHaveFocus();
+  });
+
+  it('повторний клік під час покриття міняє лише призначення', async () => {
+    renderApp();
+    fireEvent.click(screen.getByTestId('nav-link-work'));
+    fireEvent.click(screen.getByTestId('nav-link-about'));
+    expect(screen.getByTestId('fx-page-transition')).toHaveAttribute('data-kind', 'shutter');
+    await advance(900);
+    expect(screen.getByTestId('page-about')).toBeInTheDocument();
+    expect(screen.queryByTestId('fx-page-transition')).toBeNull();
+  });
+
+  it('вимкнення ефектів посеред переходу одразу переходить і прибирає шар', async () => {
+    renderApp();
+    fireEvent.click(screen.getByTestId('nav-link-work'));
+    fireEvent.click(screen.getByTestId('effects-toggle'));
+    expect(screen.getByTestId('page-work')).toBeInTheDocument();
+    expect(screen.queryByTestId('fx-page-transition')).toBeNull();
+    await advance(1500);
+  });
+
+  it('клік по посиланню на поточну сторінку шару не створює', () => {
+    renderApp('/work');
+    fireEvent.click(screen.getByTestId('nav-link-work'));
+    expect(screen.queryByTestId('fx-page-transition')).toBeNull();
+  });
+});
+
+describe('курсор і карусель', () => {
+  it('курсор є лише з точним вказівником, міняє стани і зникає з ефектами', async () => {
+    stubMedia('hover: hover');
+    renderApp('/work');
+    // Курсор
+    const cursor = screen.getByTestId('fx-cursor');
+    fireEvent(screen.getByTestId('nav-link-home'), new MouseEvent('pointermove', { bubbles: true }));
+    expect(cursor).toHaveAttribute('data-state', 'link');
+    expect(document.documentElement).toHaveAttribute('data-fx-cursor');
+    fireEvent(screen.getAllByTestId('case-title')[0]!, new MouseEvent('pointermove', { bubbles: true }));
+    expect(cursor).toHaveAttribute('data-state', 'open');
+    fireEvent.click(screen.getByTestId('effects-toggle'));
+    await advance(300);
+    expect(screen.queryByTestId('fx-cursor')).toBeNull();
+    expect(document.documentElement).not.toHaveAttribute('data-fx-cursor');
+  });
+
+  it('цикл кадрів курсора спить без руху й прокидається від миші', async () => {
+    stubMedia('hover: hover');
+    renderApp('/contact');
+    // Шпигун запланованих кадрів
+    const frames = vi.spyOn(window, 'requestAnimationFrame');
+    /**
+     * Рух миші над документом.
+     * @param clientX - положення по горизонталі
+     */
+    const move = (clientX: number) => fireEvent(document.body, new MouseEvent('pointermove', { bubbles: true, clientX }));
+    move(10);
+    move(400);
+    await advance(3000);
+    // Скільки кадрів заплановано до спокою
+    const settled = frames.mock.calls.length;
+    await advance(1000);
+    expect(frames.mock.calls.length).toBe(settled);
+    move(20);
+    expect(frames.mock.calls.length).toBeGreaterThan(settled);
+    await advance(3000);
+  });
+
+  it('без точного вказівника курсора немає', () => {
+    renderApp('/work');
+    expect(screen.queryByTestId('fx-cursor')).toBeNull();
+  });
+
+  it('карусель на /work: пʼять панелей, декоративна, без ефектів відсутня', async () => {
+    renderApp('/work');
+    await advance(100);
+    // Карусель
+    const carousel = screen.getByTestId('fx-carousel');
+    expect(carousel).toHaveAttribute('aria-hidden', 'true');
+    expect(carousel.querySelectorAll('[tabindex="-1"]')).toHaveLength(5);
+    fireEvent.click(screen.getByTestId('effects-toggle'));
+    expect(screen.queryByTestId('fx-carousel')).toBeNull();
+    await advance(300);
   });
 });

@@ -4,9 +4,12 @@ import { CtaBand } from '../components/CtaBand/CtaBand';
 import { FieldQuoteActions } from '../components/FieldQuoteActions/FieldQuoteActions';
 import { LockIcon } from '../components/icons/Icons';
 import { PhonesStage } from '../components/PhonesStage/PhonesStage';
+import { WorkCarousel } from '../components/WorkCarousel/WorkCarousel';
 import { EMAIL_HREF } from '../data/contacts';
 import { WORK_ANCHORS } from '../data/routes';
+import { FxSplit } from '../fx/FxSplit';
 import { FxWord } from '../fx/FxWord';
+import { useEffectsOn } from '../fx/useEffectsOn';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import ui from '../styles/ui.module.scss';
@@ -37,8 +40,8 @@ function GroupHead({ title, count, meta }: GroupHeadProps) {
   return (
     <div className={cx(s.grpH, ui.reveal)}>
       <span className={ui.grpDot} aria-hidden="true" />
-      <h2 className={s.grpT} data-testid="work-group-title">
-        {title}
+      <h2 className={s.grpT} aria-label={title} data-testid="work-group-title">
+        <FxSplit text={title} by="word" />
       </h2>
       <span className={s.grpC} data-testid="work-group-count">
         {count}
@@ -78,6 +81,8 @@ export function WorkPage() {
   // Тексти активної мови
   const t = useT();
   useDocumentTitle('work');
+  // Чи увімкнені ефекти: тоді заголовок розбитий на літери
+  const fx = useEffectsOn();
   // Підписи кроків кейсу активною мовою
   const labels: CaseStepLabels = { problem: t.lProblem, solution: t.lSolution, result: t.lResult };
 
@@ -88,14 +93,18 @@ export function WorkPage() {
         <div className={ui.pageGlow} aria-hidden="true" />
         <div className={cx(ui.wrap, ui.relative)}>
           <div className={cx(ui.eyebrow, ui.rise, ui.d1)}>{t.navWork}</div>
-          <h1 className={cx(ui.h1, ui.rise, ui.d2)} data-testid="work-title">
-            {t.workTitleA} <span className={ui.em}>{t.workTitleB}</span>
+          <h1 className={cx(ui.h1, ui.rise, ui.d2)} aria-label={fx ? `${t.workTitleA} ${t.workTitleB}` : undefined} data-testid="work-title">
+            <FxSplit text={t.workTitleA} by="letter" />{' '}
+            <span className={ui.em}>
+              <FxSplit text={t.workTitleB} by="letter" from={t.workTitleA.length} accent />
+            </span>
           </h1>
           <p className={cx(ui.lead, ui.rise, ui.d3)} data-testid="work-lead">
             {t.workLead}
           </p>
         </div>
       </section>
+      {fx && <WorkCarousel />}
       <div className={ui.wrap}>
         <div className={s.groups}>
           <Group anchor={WORK_ANCHORS.sky} title={t.g1} count={t.cases.length} meta={t.g1Meta}>

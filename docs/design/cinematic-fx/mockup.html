@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>cinematic-fx — mockup (кадри F1–F9)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+/* Токени проєкту (src/styles/_tokens.scss), темна тема за замовчуванням */
+:root, .dark {
+  --bg:#08090d; --bg2:#0d0f15; --surface:#121419; --surface2:#191c23;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+  --text:#f1f2f5; --muted:#a6aab4; --faint:#8c909b;
+  --accent:#2f7bff; --accent-text:#86b4ff; --accent-soft:rgba(47,123,255,.13);
+  --accent2:#ff7a45; --accent2-text:#ff9466; --accent2-hi:#ffb892; --accent2-soft:rgba(255,122,69,.12);
+  --on-accent2:#1a0a05; --fx-word:rgba(255,255,255,.12); --fx-unlit:rgba(241,242,245,.2);
+  --ok:#5bd69b;
+  --ease-out:cubic-bezier(.2,.7,.2,1);
+}
+.light {
+  --bg:#f6f6f4; --bg2:#eeeeeb; --surface:#fff; --surface2:#f4f4f2;
+  --line:rgba(14,15,20,.08); --line2:rgba(14,15,20,.15);
+  --text:#111318; --muted:#4d515c; --faint:#61656f;
+  --accent:#1c5fe0; --accent-text:#1a4fc0; --accent-soft:rgba(28,95,224,.08);
+  --accent2:#f2683a; --accent2-text:#c2410c; --accent2-hi:#ea7a4a; --accent2-soft:rgba(242,104,58,.09);
+  --fx-word:rgba(14,15,20,.07); --fx-unlit:rgba(17,19,24,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:Geist,system-ui,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.lbl{font:500 11.5px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cap{display:block;font:500 12px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#7a7f8a;padding:28px 40px 10px;background:#000}
+.frame{position:relative;overflow:hidden;background:var(--bg);color:var(--text);min-height:800px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);color:var(--text);font:500 15px Geist;text-decoration:none}
+.btn.primary{background:var(--accent2);border-color:var(--accent2);color:var(--on-accent2)}
+
+/* Хедер (без змін, sticky) */
+.hdr{position:absolute;z-index:5;top:0;left:0;right:0;height:72px;display:flex;align-items:center;gap:24px;padding:0 40px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(12px)}
+.hdr .logo{font-weight:600;font-size:15px}
+.hdr nav{display:flex;gap:4px;margin-left:auto}
+.hdr nav a{font-size:14px;color:var(--muted);padding:8px 12px;border-radius:10px;text-decoration:none}
+.hdr nav a.on{color:var(--text);background:var(--surface2)}
+.ibtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:var(--accent2-text);background:var(--accent2-soft)}
+
+/* Шкала сцен праворуч */
+.rail{position:absolute;z-index:6;right:24px;top:50%;translate:0 -50%;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.rail i{display:block;width:14px;height:2px;background:var(--line2);border-radius:2px}
+.rail i.on{width:28px;background:var(--accent2)}
+.rail span{font:500 11px 'Geist Mono';color:var(--faint);letter-spacing:.08em;margin-bottom:6px}
+
+/* F1 Hero */
+.hero{height:800px}
+.hero .photo{position:absolute;right:6vw;bottom:0;width:34vw;max-width:520px;height:86%;background:url('../../../public/photo.webp') center top/cover;filter:grayscale(1) contrast(1.15) brightness(.85);-webkit-mask:radial-gradient(ellipse 75% 85% at 55% 35%,#000 45%,transparent 100%);mask:radial-gradient(ellipse 75% 85% at 55% 35%,#000 45%,transparent 100%);border-radius:0}
+.hero .photo::after{content:'';position:absolute;inset:0;background:linear-gradient(140deg,color-mix(in srgb,var(--accent2) 30%,transparent),transparent 45%,color-mix(in srgb,var(--accent) 26%,transparent));mix-blend-mode:color}
+.hero canvas.name{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.hero .copy{position:absolute;z-index:3;left:40px;top:150px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--surface) 80%,transparent);font-size:13px;color:var(--muted)}
+.chip b{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.hero .under{position:absolute;z-index:3;left:40px;bottom:64px;display:flex;flex-direction:column;gap:22px}
+.hl{display:flex;gap:12px;flex-wrap:wrap;font:500 13px 'Geist Mono';letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hl span+span::before{content:'·';margin-right:12px;color:var(--accent2)}
+.hl span:first-child{color:var(--text)}
+.ctas{display:flex;gap:12px}
+.scroll{position:absolute;z-index:3;left:50%;bottom:28px;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.scroll i{width:1px;height:44px;background:linear-gradient(var(--accent2),transparent)}
+.cursor{position:absolute;z-index:8;pointer-events:none}
+.cursor .dot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--text);translate:-50% -50%}
+.cursor .ring{position:absolute;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--text);translate:-50% -50%;opacity:.7}
+.cursor .tr{position:absolute;border-radius:50%;background:var(--accent2);translate:-50% -50%}
+
+/* F2 Manifesto */
+.mani{padding:150px 40px 80px;min-height:800px}
+.mani .eyebrow{display:flex;gap:12px;align-items:center;margin-bottom:40px}
+.eyebrow .n{font:500 12px 'Geist Mono';color:var(--accent2-text)}
+.eyebrow .ln{width:32px;height:1px;background:var(--line2)}
+.mani p.big{font-weight:550;font-size:clamp(30px,4.2vw,60px);line-height:1.12;letter-spacing:-.035em;max-width:1120px}
+.mani p.big .u{color:var(--fx-unlit)}
+.mani p.big .k{color:var(--accent2-text)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:72px;max-width:1120px;border-top:1px solid var(--line);padding-top:32px}
+.stat .v{font-weight:600;font-size:clamp(48px,7vw,104px);line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.stat .v em{font-style:normal;font-size:.36em;color:var(--muted);letter-spacing:-.01em;margin-left:6px}
+.stat .l{margin-top:12px;font-size:15px;color:var(--muted);max-width:260px;line-height:1.5}
+.stat.counting .v{color:var(--accent2-text)}
+
+/* F3 Works track */
+.works{padding:120px 0 60px;min-height:800px}
+.works .head{padding:0 40px;display:flex;justify-content:space-between;align-items:end}
+.ghost{position:absolute;left:-30px;top:110px;font-weight:600;font-size:clamp(120px,17vw,260px);letter-spacing:-.05em;line-height:.9;white-space:nowrap;color:transparent;-webkit-text-stroke:1px var(--fx-word);pointer-events:none}
+.track{position:relative;margin-top:48px;height:560px;perspective:1400px;perspective-origin:50% 50%}
+.card{position:absolute;top:0;width:min(42vw,600px);height:540px;border-radius:28px;border:1px solid var(--line2);background:var(--surface);padding:32px;display:flex;flex-direction:column;gap:16px;box-shadow:0 40px 80px -40px rgba(0,0,0,.9);transform-style:preserve-3d}
+.card .idx{font:500 13px 'Geist Mono';color:var(--faint)}
+.card h3{font-weight:600;font-size:clamp(34px,3.6vw,56px);letter-spacing:-.04em;line-height:1}
+.card p{font-size:16px;line-height:1.55;color:var(--muted);max-width:420px}
+.card .big{margin-top:auto;font-weight:600;font-size:clamp(40px,4.6vw,72px);letter-spacing:-.05em;line-height:1;color:var(--accent2-text)}
+.card .metric{align-self:flex-start;font:500 13px 'Geist Mono';background:var(--surface2);border-radius:8px;padding:8px 10px;color:var(--muted)}
+.card .arr{position:absolute;top:28px;right:28px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center}
+.card.ai{border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--surface) 60%)}
+.card.ai .big{color:var(--accent-text)}
+.card .scr{margin-top:auto;display:flex;gap:10px;align-items:flex-end}
+.card .scr img{width:96px;border-radius:14px;border:1px solid var(--line2)}
+.card .scr img:nth-child(2){width:120px}
+.cursor-open{position:absolute;z-index:8;width:96px;height:96px;border-radius:50%;background:var(--accent2);color:var(--on-accent2);display:grid;place-items:center;font:600 13px 'Geist Mono';letter-spacing:.06em;text-transform:uppercase;translate:-50% -50%}
+.progress{position:absolute;left:40px;right:40px;bottom:36px;height:2px;background:var(--line)}
+.progress i{display:block;height:100%;width:42%;background:var(--accent2)}
+
+/* F4 Phone */
+.phoneScene{min-height:800px;display:grid;place-items:center}
+.pw{position:absolute;font-weight:600;font-size:clamp(56px,10vw,160px);letter-spacing:-.05em;line-height:1;color:var(--text)}
+.pw.dim{color:transparent;-webkit-text-stroke:1px var(--line2)}
+.pw.w1{left:40px;top:150px}
+.pw.w2{right:40px;top:330px;color:var(--accent2-text)}
+.pw.w3{left:14vw;bottom:70px}
+.stage{perspective:1600px;width:300px;height:620px;position:relative;z-index:2}
+.phone{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-28deg) rotateX(8deg) rotateZ(-4deg)}
+.phone .f{position:absolute;inset:0;border-radius:46px;backface-visibility:hidden}
+.phone .front{background:#0b0c10;padding:10px;transform:translateZ(9px);box-shadow:inset 0 0 0 2px #2a2d36}
+.phone .front img{width:100%;height:100%;object-fit:cover;border-radius:37px;display:block}
+.phone .back{background:linear-gradient(150deg,#1b1e26,#0b0c10);transform:rotateY(180deg) translateZ(9px);box-shadow:inset 0 0 0 2px #2a2d36}
+.phone .side{position:absolute;top:40px;bottom:40px;width:18px;left:50%;margin-left:-9px;background:linear-gradient(#2a2d36,#16181e);border-radius:9px}
+.phone .side.r{transform:rotateY(90deg) translateZ(150px)}
+.phone .side.l{transform:rotateY(-90deg) translateZ(150px)}
+.stage::after{content:'';position:absolute;left:10%;right:10%;bottom:-40px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,122,69,.35),transparent)}
+.phoneMeta{position:absolute;right:40px;bottom:64px;z-index:3;text-align:right;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.dots{display:flex;gap:6px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--line2)}.dots i.on{background:var(--accent2);width:18px;border-radius:3px}
+
+/* F5 Sphere */
+.sph{min-height:800px;display:grid;grid-template-columns:5fr 7fr;align-items:center;padding:120px 40px 60px;gap:24px}
+.sph h2{font-weight:600;font-size:clamp(56px,8vw,128px);letter-spacing:-.05em;line-height:.92}
+.sph h2 em{font-family:'Instrument Serif';font-style:italic;font-weight:400;color:var(--accent2-text)}
+.sph p{margin-top:20px;color:var(--muted);font-size:16px;line-height:1.6;max-width:380px}
+.globe{position:relative;height:560px;perspective:1200px}
+.globe .in{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(24deg)}
+.globe .t{position:absolute;white-space:nowrap;font:500 15px 'Geist Mono';padding:8px 12px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--surface) 85%,transparent);translate:-50% -50%}
+.globe .t.real{font-size:17px;color:var(--text);border-color:color-mix(in srgb,var(--accent2) 45%,transparent)}
+.globe .t.ai{color:var(--accent-text);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.globe .core{position:absolute;left:50%;top:50%;width:300px;height:300px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent2) 22%,transparent),transparent 60%),radial-gradient(circle at 70% 75%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%);border:1px solid var(--line)}
+
+/* F6 Finale */
+.fin{min-height:800px;padding:110px 0 40px;display:flex;align-items:stretch}
+.fin .panel{margin:0 3vw;flex:1;border-radius:28px;background:var(--accent2);color:var(--on-accent2);padding:56px 48px 40px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}
+.fin h2{font-weight:600;font-size:clamp(44px,7.4vw,118px);line-height:.94;letter-spacing:-.05em;max-width:1200px}
+.fin h2 span{display:block}
+.fin h2 .serif{font-family:'Instrument Serif';font-style:italic;font-weight:400}
+.fin .row{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.ink{height:64px;padding:0 28px;border-radius:14px;background:var(--on-accent2);color:#fff;display:inline-flex;align-items:center;gap:10px;font:500 17px Geist}
+.fin .links{display:flex;gap:28px;font:500 15px Geist}
+.fin .links a{color:var(--on-accent2);text-decoration:none;border-bottom:1.5px solid rgba(26,10,5,.35);padding-bottom:4px}
+.fin .sub{font:500 13px 'Geist Mono';letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+
+/* F7 Transitions */
+.tr-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;padding:40px}
+.tf{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.tf .pg{position:absolute;inset:12px;border-radius:8px;background:repeating-linear-gradient(var(--surface2) 0 10px,transparent 10px 22px)}
+.tf .nm{position:absolute;left:12px;bottom:10px;z-index:3;font:500 11px 'Geist Mono';letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tf .word{position:absolute;inset:0;display:grid;place-items:center;z-index:2;font-weight:600;font-size:26px;letter-spacing:-.04em}
+.zoom .pg{transform:scale(.88);opacity:.35;filter:blur(2px)}
+.shutter .bars{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);z-index:1}
+.shutter .bars i{background:var(--accent2)}
+.shutter .bars i:nth-child(1){transform:translateY(0)}.shutter .bars i:nth-child(2){transform:translateY(8%)}.shutter .bars i:nth-child(3){transform:translateY(22%)}.shutter .bars i:nth-child(4){transform:translateY(44%)}.shutter .bars i:nth-child(5){transform:translateY(70%)}
+.shutter .word{color:var(--on-accent2)}
+.iris .c{position:absolute;z-index:1;width:150%;aspect-ratio:1;border-radius:50%;left:-10%;top:-60%;background:var(--text)}
+.iris .word{color:var(--bg)}
+.pix .g{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(8,1fr)}
+.pix .g i{background:var(--accent)}
+.pix .word{color:#fff}
+.curtain .c{position:absolute;z-index:1;top:0;bottom:0;left:0;width:62%;background:var(--accent2);clip-path:polygon(0 0,100% 0,82% 100%,0 100%)}
+.curtain .word{color:var(--text);justify-items:start;padding-left:16px}
+
+/* F8 cursor + carousel */
+.f8{display:grid;grid-template-columns:4fr 8fr;gap:16px;padding:40px;min-height:560px}
+.box{border-radius:20px;border:1px solid var(--line);background:var(--surface);padding:24px;position:relative;overflow:hidden}
+.cstates{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.cs{height:120px;border-radius:14px;background:var(--bg);position:relative;border:1px solid var(--line)}
+.cs .lbl{position:absolute;left:10px;bottom:10px}
+.ring3d{position:relative;height:440px;perspective:1200px}
+.ring3d .in{position:absolute;left:50%;top:44%;transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(-18deg)}
+.ring3d .pn{position:absolute;width:220px;height:280px;margin:-140px 0 0 -110px;border-radius:20px;border:1px solid var(--line2);background:var(--surface2);padding:18px;display:flex;flex-direction:column;gap:10px}
+.ring3d .pn h4{font-weight:600;font-size:22px;letter-spacing:-.03em;line-height:1.1}
+.ring3d .pn .m{margin-top:auto;font:500 12px 'Geist Mono';color:var(--accent2-text)}
+
+@media (max-width:900px){
+  .hdr nav{display:none}
+  .hdr{padding:0 20px}
+  .rail{display:none}
+  .hero .photo{right:0;left:0;width:auto;max-width:none;height:56%;top:72px;bottom:auto;opacity:.55;-webkit-mask:linear-gradient(to bottom,#000 40%,transparent 100%);mask:linear-gradient(to bottom,#000 40%,transparent 100%)}
+  .scroll{display:none}
+  .card .scr{flex-wrap:nowrap;overflow:hidden}.card .scr img{width:30%!important}
+  .pw{font-size:56px}
+  .globe .t{font-size:12px;padding:6px 9px}.globe .t.real{font-size:13px}
+  .hero .copy{left:20px;top:92px}
+  .hero .under{left:20px;right:20px;bottom:84px}
+  .ctas{flex-wrap:wrap}
+  .mani{padding:110px 20px 60px}
+  .stats{grid-template-columns:1fr;gap:28px}
+  .works .head{padding:0 20px}
+  .track{height:auto;perspective:none;padding:0 20px;display:flex;flex-direction:column;gap:16px}
+  .card{position:relative;width:100%;height:auto;min-height:420px;transform:none!important;left:auto!important}
+  .cursor,.cursor-open{display:none}
+  .stage{width:220px;height:455px}
+  .phone .side.r{transform:rotateY(90deg) translateZ(110px)}.phone .side.l{transform:rotateY(-90deg) translateZ(110px)}
+  .pw.w1{left:20px;top:110px}.pw.w2{right:20px;top:auto;bottom:220px}.pw.w3{left:20px;bottom:120px}
+  .phoneMeta{left:20px;right:20px;bottom:32px;align-items:flex-start;text-align:left}
+  .sph{grid-template-columns:1fr;padding:110px 20px 40px}
+  .globe{height:400px}
+  .fin .panel{margin:0 12px;padding:36px 24px 28px}
+  .fin .links{flex-wrap:wrap;gap:18px}
+  .tr-grid{grid-template-columns:1fr 1fr;padding:20px}
+  .f8{grid-template-columns:1fr;padding:20px}
+  .ring3d{height:380px}
+  .ring3d .pn{width:170px;height:220px;margin:-110px 0 0 -85px}
+  .progress{left:20px;right:20px}
+}
+</style>
+</head>
+<body>
+
+<span class="cap">F1 · Сцена 1 «Вхід» (fx-hero) · dark · ім'я з частинок, курсор розсуває частинки</span>
+<section class="frame hero dark" data-frame="hero">
+  <header class="hdr"><span class="logo">Bohdan Hnidenko</span><nav><a class="on">Home</a><a>Work</a><a>About</a><a>Courses</a><a>Contact</a></nav><span class="ibtn">✦</span></header>
+  <div class="photo" aria-hidden="true"></div>
+  <canvas class="name" data-name="Bohdan|Hnidenko"></canvas>
+  <div class="copy"><span class="chip"><b></b>Open to remote work · Worldwide</span></div>
+  <div class="under">
+    <div class="hl"><span>React / Next.js Developer</span><span>TypeScript</span><span>Vue.js</span><span>Node.js</span></div>
+    <div class="ctas"><a class="btn primary">↓ Download CV</a><a class="btn">View work →</a></div>
+  </div>
+  <div class="scroll"><span class="lbl">Scroll to explore</span><i></i></div>
+  <div class="rail" aria-hidden="true"><span>01 / 06</span><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="cursor" style="left:58%;top:47%"><span class="tr" style="width:3px;height:3px;left:-46px;top:30px;opacity:.25"></span><span class="tr" style="width:4px;height:4px;left:-30px;top:20px;opacity:.45"></span><span class="tr" style="width:5px;height:5px;left:-15px;top:9px;opacity:.7"></span><span class="ring"></span><span class="dot"></span></div>
+</section>
+
+<span class="cap">F2 · Сцена 2 «Маніфест» (pinned, слова загоряються за скролом) · лічильник рахує</span>
+<section class="frame mani dark">
+  <div class="eyebrow"><span class="n mono">02</span><span class="ln"></span><span class="lbl">Build &amp; ship</span></div>
+  <p class="big"><span>3.5+ years of commercial React, Next.js and Vue.js. I ship products end to end —</span> <span>from a POS used by <span class="k">1,000+ venues</span></span> <span class="u">to my own app in both stores.</span></p>
+  <div class="stats">
+    <div class="stat"><div class="v">3.5+<em>yrs</em></div><div class="l">commercial experience</div></div>
+    <div class="stat counting"><div class="v">742<em></em></div><div class="l">restaurants and stores on the POS I worked on</div></div>
+    <div class="stat"><div class="v" style="opacity:.25">~1<em>week</em></div><div class="l" style="opacity:.25">FieldQuote MVP with my AI agents</div></div>
+  </div>
+</section>
+
+<span class="cap">F3 · Сцена 3 «Роботи» (fx-works-track, pinned, горизонтальний проїзд у перспективі) · курсор «Open»</span>
+<section class="frame works dark">
+  <div class="ghost" aria-hidden="true">Selected work — Selected work</div>
+  <div class="head"><div class="eyebrow"><span class="n mono">03</span><span class="ln"></span><span class="lbl">Selected work</span></div><span class="lbl">01 — 03</span></div>
+  <div class="track" id="track">
+    <article class="card" data-x="-0.62"><span class="idx">01 · SkyService POS</span><span class="arr">↗</span><h3>POS terminal</h3><p>Catalog render for 1,000+ items in the Vue.js 3 POS terminal.</p><div class="big">10–20 s → &lt;1 s</div></article>
+    <article class="card" data-x="0"><span class="idx">02 · Own projects</span><span class="arr">↗</span><h3>FieldQuote</h3><p>Offline-first quotes, invoices and client signatures for contractors.</p><div class="scr"><img src="../../../public/app/screen-left.webp" alt=""><img src="../../../public/app/screen-center.webp" alt=""><img src="../../../public/app/screen-right.webp" alt=""></div><span class="metric">On App Store &amp; Google Play</span></article>
+    <article class="card ai" data-x="0.62"><span class="idx" style="color:var(--accent-text)">03 · Built by me</span><span class="arr">↗</span><h3>My own AI agents</h3><p>A Claude Code team that plans, builds, reviews and tests — plus a daily agent that sorts my Gmail into Telegram.</p><div class="big" style="font-size:clamp(32px,3.4vw,52px)">6 agents · Gmail → Telegram</div></article>
+  </div>
+  <div class="cursor-open" style="left:56%;top:58%">Open</div>
+  <div class="progress"><i></i></div>
+</section>
+
+<span class="cap">F4 · Сцена 4 «FieldQuote» (fx-phone-3d, pinned, телефон обертається за скролом) · 35% прогресу</span>
+<section class="frame phoneScene dark">
+  <div class="pw w1" aria-hidden="true">Quote.</div>
+  <div class="pw w2" aria-hidden="true">Invoice.</div>
+  <div class="pw w3 dim" aria-hidden="true">Sign.</div>
+  <div class="stage"><div class="phone"><div class="f front"><img src="../../../public/app/screen-center.webp" alt="FieldQuote — home screen"></div><div class="f back"></div><div class="side r"></div><div class="side l"></div></div></div>
+  <div class="phoneMeta"><span class="lbl">FieldQuote · iOS &amp; Android</span><div class="dots"><i></i><i class="on"></i><i></i></div></div>
+</section>
+
+<span class="cap">F5 · Сцена 5 «Стек» (fx-sphere, обертається, тягнеться за курсором)</span>
+<section class="frame sph dark">
+  <div><div class="eyebrow"><span class="n mono">05</span><span class="ln"></span><span class="lbl">Stack</span></div><h2>Stack<em>.</em></h2></div>
+  <div class="globe"><div class="core"></div><div class="in" id="globe"></div></div>
+</section>
+
+<span class="cap">F6 · Сцена 6 «Фінал» (CTA, панель розкривається на весь екран)</span>
+<section class="frame fin dark">
+  <div class="panel">
+    <span class="sub">06 · Let's talk</span>
+    <h2><span>Open to full-time,</span><span>contract and freelance</span><span class="serif">remote work.</span></h2>
+    <div class="row"><div style="display:flex;flex-direction:column;gap:14px"><span class="sub">I reply within a day.</span><a class="ink">✉ Email me</a></div><div class="links"><a>LinkedIn ↗</a><a>GitHub ↗</a><a>Telegram ↗</a><a>All contacts →</a></div></div>
+  </div>
+</section>
+
+<span class="cap">F7 · Переходи між сторінками (fx-page-transition), кадр посередині покриття</span>
+<section class="frame dark" style="min-height:auto">
+  <div class="tr-grid">
+    <div class="tf zoom"><div class="pg"></div><div class="word">Build &amp; ship</div><span class="nm">→ / · Zoom</span></div>
+    <div class="tf shutter"><div class="pg"></div><div class="bars"><i></i><i></i><i></i><i></i><i></i></div><div class="word">Selected work</div><span class="nm" style="color:var(--on-accent2)">→ /work · Shutter</span></div>
+    <div class="tf iris"><div class="pg"></div><div class="c"></div><div class="word">About me</div><span class="nm">→ /about · Iris</span></div>
+    <div class="tf pix"><div class="pg"></div><div class="g" id="pix"></div><div class="word">Learning</div><span class="nm">→ /courses · Pixels</span></div>
+    <div class="tf curtain"><div class="pg"></div><div class="c"></div><div class="word">Let's talk</div><span class="nm">→ /contact · Curtain</span></div>
+  </div>
+</section>
+
+<span class="cap">F8 · Стани курсора (fx-cursor) і 3D-карусель на /work (fx-carousel)</span>
+<section class="frame dark" style="min-height:auto">
+  <div class="f8">
+    <div class="box"><span class="lbl">fx-cursor</span>
+      <div class="cstates">
+        <div class="cs"><div class="cursor" style="left:50%;top:45%"><span class="ring"></span><span class="dot"></span></div><span class="lbl">default</span></div>
+        <div class="cs"><div class="cursor" style="left:50%;top:45%"><span class="ring" style="width:64px;height:64px;background:var(--accent2-soft);border-color:var(--accent2)"></span><span class="dot" style="background:var(--accent2)"></span></div><span class="lbl">link / button</span></div>
+        <div class="cs"><div class="cursor-open" style="left:50%;top:45%;width:80px;height:80px">Open</div><span class="lbl">work card</span></div>
+        <div class="cs"><div class="cursor" style="left:50%;top:45%"><span class="dot" style="width:2px;height:22px;border-radius:1px"></span></div><span class="lbl">text field: native</span></div>
+      </div>
+    </div>
+    <div class="box"><span class="lbl">fx-carousel · /work</span><div class="ring3d"><div class="in" id="ring"></div></div></div>
+  </div>
+</section>
+
+<span class="cap">F9 · Сцена 1 у світлій темі</span>
+<section class="frame hero light" data-frame="hero">
+  <header class="hdr"><span class="logo">Bohdan Hnidenko</span><nav><a class="on">Home</a><a>Work</a><a>About</a><a>Courses</a><a>Contact</a></nav><span class="ibtn">✦</span></header>
+  <div class="photo" aria-hidden="true"></div>
+  <canvas class="name" data-name="Bohdan|Hnidenko"></canvas>
+  <div class="copy"><span class="chip"><b></b>Open to remote work · Worldwide</span></div>
+  <div class="under">
+    <div class="hl"><span>React / Next.js Developer</span><span>TypeScript</span><span>Vue.js</span><span>Node.js</span></div>
+    <div class="ctas"><a class="btn primary">↓ Download CV</a><a class="btn">View work →</a></div>
+  </div>
+  <div class="scroll"><span class="lbl">Scroll to explore</span><i></i></div>
+  <div class="rail" aria-hidden="true"><span>01 / 06</span><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+</section>
+
+<script>
+/* Ім'я з частинок: семплінг тексту з 2D-canvas, як у three.js-версії (тут статичний кадр) */
+document.fonts.ready.then(() => {
+  document.querySelectorAll('canvas.name').forEach((cv) => {
+    const frame = cv.parentElement;
+    const W = frame.clientWidth, H = frame.clientHeight;
+    const dpr = 2;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const ctx = cv.getContext('2d');
+    const cs = getComputedStyle(frame);
+    const col = [cs.getPropertyValue('--text').trim(), cs.getPropertyValue('--accent2').trim(), cs.getPropertyValue('--accent').trim()];
+    const mobile = W <= 900;
+    const size = Math.min(Math.max(64, W * (mobile ? 0.19 : 0.135)), 230);
+    const off = document.createElement('canvas'); off.width = W; off.height = H;
+    const o = off.getContext('2d');
+    o.fillStyle = '#fff'; o.font = `600 ${size}px Geist`; o.textBaseline = 'alphabetic';
+    const lines = cv.dataset.name.split('|');
+    const x0 = mobile ? 20 : 40;
+    const yBase = mobile ? H * 0.6 : H * 0.42;
+    lines.forEach((ln, i) => { o.save(); o.translate(x0, yBase + i * size * 0.86); o.fillText(ln, 0, 0); o.restore(); });
+    const data = o.getImageData(0, 0, W, H).data;
+    const step = mobile ? 3 : 4;
+    const cx = W * 0.58, cy = H * 0.47;
+    ctx.scale(dpr, dpr);
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+      if (data[(y * W + x) * 4 + 3] < 128) continue;
+      let px = x + (Math.random() - .5) * 1.4, py = y + (Math.random() - .5) * 1.4;
+      const dx = px - cx, dy = py - cy, d = Math.hypot(dx, dy);
+      if (!mobile && d < 90) { const f = (90 - d) / 90 * 40; px += dx / d * f; py += dy / d * f; }
+      const r = Math.random();
+      ctx.fillStyle = r < .8 ? col[0] : r < .9 ? col[1] : col[2];
+      ctx.globalAlpha = .55 + Math.random() * .45;
+      ctx.beginPath(); ctx.arc(px, py, mobile ? 1 : 1.25, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  });
+});
+/* Криволінійна стрічка робіт: rotateY і translateZ залежать від відстані до центру */
+(() => {
+  const tr = document.getElementById('track');
+  if (innerWidth <= 900) return;
+  const W = tr.clientWidth;
+  tr.querySelectorAll('.card').forEach((c) => {
+    const x = parseFloat(c.dataset.x);
+    const cw = c.offsetWidth;
+    c.style.left = (W / 2 - cw / 2 + x * W * 0.62) + 'px';
+    c.style.transform = `rotateY(${-x * 38}deg) translateZ(${-Math.abs(x) * 220}px)`;
+    c.style.opacity = 1 - Math.abs(x) * .25;
+  });
+})();
+/* Сфера стеку: розподіл Фібоначчі по сфері */
+(() => {
+  const real = ['React','Next.js','TypeScript','Vue.js 3','React Native','Node.js','PostgreSQL','Claude Code'];
+  const deco = ['Zustand','Expo','Pinia','SCSS','Express','WebSockets','Vitest','SQL','Gemini API','Cloudflare','Vite','Git','Postman','JWT','Webpack','HTML5'];
+  const all = []; real.forEach((r, i) => { all.push([r, 1]); if (deco[i*2]) all.push([deco[i*2], 0]); if (deco[i*2+1]) all.push([deco[i*2+1], 0]); });
+  const g = document.getElementById('globe');
+  const R = innerWidth <= 900 ? 120 : 250;
+  const n = all.length, rx = -14 * Math.PI / 180, ry = 24 * Math.PI / 180;
+  all.forEach(([name, isReal], i) => {
+    const y = 1 - (i / (n - 1)) * 2, rad = Math.sqrt(1 - y * y), th = i * 2.39996;
+    let X = Math.cos(th) * rad * R, Y = y * R, Z = Math.sin(th) * rad * R;
+    /* глибина після повороту сфери: для прозорості задніх міток */
+    const z1 = -X * Math.sin(ry) + Z * Math.cos(ry);
+    const z2 = Y * Math.sin(rx) + z1 * Math.cos(rx);
+    const el = document.createElement('span');
+    el.className = 't' + (isReal ? ' real' : '') + (name === 'Claude Code' || name === 'Gemini API' ? ' ai' : '');
+    el.textContent = name;
+    el.style.transform = `translate3d(${X}px,${Y}px,${Z}px) rotateY(${-24}deg) rotateX(${14}deg)`;
+    el.style.opacity = z2 > 0 ? 1 : .28;
+    g.appendChild(el);
+  });
+})();
+/* Карусель робіт на /work */
+(() => {
+  const items = [['SkyService POS','QR menu / online store','Next.js · 1.5 yrs'],['SkyService POS','Kitchen Display System','100+ orders / day / venue'],['SkyService POS','Admin panel &amp; POS terminal','10–20 s → &lt;1 s'],['Own projects','FieldQuote','On App Store &amp; Google Play'],['Client products','Client apps under NDA','React · React Native']];
+  const r = document.getElementById('ring');
+  const R = innerWidth <= 900 ? 150 : 300;
+  items.forEach(([l, h, m], i) => {
+    const el = document.createElement('div'); el.className = 'pn';
+    el.innerHTML = `<span class="lbl">${l}</span><h4>${h}</h4><span class="m">${m}</span>`;
+    el.style.transform = `rotateY(${i * 72}deg) translateZ(${R}px)`;
+    /* задні панелі тьмяніші: косинус кута від глядача */
+    const a = (i * 72 - 18) * Math.PI / 180; el.style.opacity = (0.35 + 0.65 * Math.max(0, Math.cos(a))).toFixed(2);
+    r.appendChild(el);
+  });
+})();
+/* Піксельний перехід: частина клітинок уже залита */
+(() => {
+  const g = document.getElementById('pix');
+  for (let i = 0; i < 96; i++) { const c = document.createElement('i'); c.style.opacity = Math.random() < .62 ? 1 : 0; g.appendChild(c); }
+})();
+</script>
+</body>
+</html>
