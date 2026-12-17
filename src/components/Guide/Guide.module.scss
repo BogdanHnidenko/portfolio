@@ -123,7 +123,7 @@
 }
 
 // ---------- Затемнення, сцена й композиція плашок ----------
-// Відступ від країв вікна; --stage-right керує і позицією сцени, і точкою, з якої виходить персонаж.
+// Відступ від країв вікна; --stage-right керує позицією сцени й плашок біля неї.
 // --tilt — множник нахилу й зсувів плашок (на вузьких екранах удвічі менший)
 .dialog {
   --gutter: clamp(24px, 5vw, 80px);
@@ -591,7 +591,7 @@
   animation: fade 240ms ease-out 300ms backwards;
 }
 
-// Персонаж готовий: тінь з'являється після його приземлення
+// Персонаж готовий: тінь з'являється після того, як він повністю проступив
 .landing .pad {
   animation: fade 240ms ease-out calc(var(--enter-delay) + 640ms) backwards;
 }
@@ -608,7 +608,8 @@
 
 .character.entering {
   opacity: 1;
-  animation: step-side 640ms steps(8, end) var(--enter-delay) both;
+  // Лише прозорість, на своєму місці; backwards тримає його невидимим під час затримки
+  animation: fade 640ms ease-out var(--enter-delay) backwards;
 }
 
 .loader {
@@ -656,6 +657,21 @@
 .typing i:nth-child(3) {
   opacity: 0.25;
   animation-delay: 300ms;
+}
+
+// ---------- Відкриття посеред прощання ----------
+// Персонаж і тінь щойно були на екрані, тож не проступають з нуля, а індикатор не миготить на їхньому місці.
+// Блок стоїть вище за закриття й прощання: за рівної специфічності їхні анімації перебивають ці
+.dialog[data-resumed] {
+  .character,
+  .pad {
+    animation: none;
+  }
+
+  // Індикатор видно лише тоді, коли повторне завантаження справді затягнулось
+  .loader {
+    animation: fade 200ms ease-out 300ms backwards;
+  }
 }
 
 // ---------- Закриття: спершу персонаж, потім плашки ----------
@@ -944,12 +960,6 @@
 @keyframes vanish {
   to {
     opacity: 0;
-  }
-}
-
-@keyframes step-side {
-  from {
-    transform: translateX(calc(100% + var(--stage-right)));
   }
 }
 
