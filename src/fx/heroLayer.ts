@@ -1,19 +1,15 @@
-// WebGL-група першого екрана: імʼя з частинок і ч/б фото зі спотворенням під мишею.
+// WebGL-група першого екрана: імʼя з частинок і ч/б фото з частинок-пікселів.
 // Координати сцени — CSS-пікселі вʼюпорта. Імпортується лише зі scene.ts (той самий лінивий чанк).
 import {
   BufferAttribute,
   BufferGeometry,
-  DoubleSide,
-  Mesh,
   OrthographicCamera,
-  PlaneGeometry,
   Points,
   Scene,
   ShaderMaterial,
   TextureLoader,
   Vector2,
   Vector3,
-  type Texture,
   type WebGLRenderer,
 } from 'three';
 import { PHOTO_SRC } from '../data/contacts';
@@ -21,18 +17,15 @@ import { parseCssColor } from './color';
 import { subscribeHero, type HeroTarget } from './heroBridge';
 import { clamp } from './math';
 import { FINE_POINTER_QUERY, matchesMedia, REDUCED_MOTION_QUERY } from './media';
-import { heroParticleCount } from './sceneConfig';
+import { createPhotoField } from './photoField';
+import { GATHER_MS, GATHER_WAVE_MS, heroParticleCount } from './sceneConfig';
 
 /** Крок семплінгу гліфів, px. */
 const SAMPLE_STEP = 3;
 /** Тривалість збирання разом із хвилею, мс (для ефектів, що не мають зупинятись раніше). */
 const GATHER_DONE_MS = 1e7;
-/** Найбільша затримка збирання зліва направо, мс. */
-const GATHER_WAVE_MS = 500;
 /** Частка відстані до курсора за кадр. */
 const MOUSE_LERP = 0.12;
-/** Час згасання спотворення фото, мс. */
-const RIPPLE_MS = 600;
 /** Затримка перерахунку після зміни розміру чи мови, мс. */
 const REBUILD_MS = 200;
 /** Ширина, до якої фото лежить тлом на всю ширину, px. */
@@ -53,7 +46,7 @@ const POINT_VERTEX = `
   varying float vKind;
   varying float vAlpha;
   void main() {
-    float t = clamp((uTime - aSeed.z) / 1600.0, 0.0, 1.0);
+    float t = clamp((uTime - aSeed.z) / ${GATHER_MS}.0, 0.0, 1.0);
     float eased = t >= 1.0 ? 1.0 : 1.0 - pow(2.0, -10.0 * t);
     vec2 pos = mix(aStart, position.xy, eased);
     float scatter = pow(uProgress, 1.4);
@@ -79,47 +72,6 @@ const POINT_FRAGMENT = `
   void main() {
     if (length(gl_PointCoord - 0.5) > 0.5) discard;
     gl_FragColor = vec4(vKind < 0.5 ? uText : (vKind < 1.5 ? uWarm : uCool), vAlpha);
-  }
-`;
-
-/** Вершини площини фото. */
-const PHOTO_VERTEX = `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-/** Фото: ч/б з дуотоном теми, мʼякі краї, брижі й розщеплення каналів під мишею. */
-const PHOTO_FRAGMENT = `
-  uniform sampler2D uMap;
-  uniform vec2 uScale;
-  uniform vec2 uMouse;
-  uniform vec2 uDir;
-  uniform float uAmount;
-  uniform float uNarrow;
-  uniform vec3 uBg;
-  uniform vec3 uWarm;
-  uniform vec3 uCool;
-  varying vec2 vUv;
-  float gray(vec2 uv) {
-    float g = dot(texture2D(uMap, uv).rgb, vec3(0.299, 0.587, 0.114));
-    return clamp((g - 0.5) * 1.15 + 0.5, 0.0, 1.0) * 0.85;
-  }
-  void main() {
-    float near = smoothstep(0.22, 0.0, distance(vUv, uMouse)) * uAmount;
-    vec2 uv = (vUv - 0.5) * uScale + vec2(0.5, 0.5 - (1.0 - uScale.y) * 0.3) - uDir * near * 0.035;
-    float split = near * 0.006;
-    vec3 base = vec3(gray(uv + vec2(split, 0.0)), gray(uv), gray(uv - vec2(split, 0.0)));
-    vec3 color = mix(uBg, base, smoothstep(0.0, 0.6, base.g));
-    color = mix(color, uWarm, 0.30 * (1.0 - smoothstep(0.0, 0.45, (vUv.x + vUv.y) * 0.5)));
-    color = mix(color, uCool, 0.26 * smoothstep(0.55, 1.0, (vUv.x + vUv.y) * 0.5));
-    float radial = 1.0 - smoothstep(0.45, 1.0, length((vUv - vec2(0.55, 0.35)) / vec2(0.75, 0.85)));
-    float fade = (1.0 - smoothstep(0.4, 1.0, vUv.y)) * 0.55;
-    float side = smoothstep(0.0, 0.22, vUv.x) * smoothstep(0.0, 0.22, 1.0 - vUv.x);
-    float ends = smoothstep(0.0, 0.18, vUv.y) * smoothstep(0.0, 0.2, 1.0 - vUv.y);
-    gl_FragColor = vec4(color, mix(radial, fade, uNarrow) * side * ends);
   }
 `;
 
@@ -157,18 +109,6 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
     uWarm: { value: new Vector3() },
     uCool: { value: new Vector3() },
   };
-  // Значення шейдера фото
-  const photoUniforms = {
-    uMap: { value: null as Texture | null },
-    uScale: { value: new Vector2(1, 1) },
-    uMouse: { value: new Vector2(-9, -9) },
-    uDir: { value: new Vector2() },
-    uAmount: { value: 0 },
-    uNarrow: { value: 0 },
-    uBg: { value: new Vector3() },
-    uWarm: uniforms.uWarm,
-    uCool: uniforms.uCool,
-  };
   // Матеріал і геометрія частинок
   const material = new ShaderMaterial({
     uniforms,
@@ -184,25 +124,16 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
   points.renderOrder = 1;
   points.visible = false;
   scene.add(points);
-  // Площина фото
-  const plane = new PlaneGeometry(1, 1);
-  // Матеріал фото з дуотоном і брижами
-  const photoMaterial = new ShaderMaterial({
-    uniforms: photoUniforms,
-    vertexShader: PHOTO_VERTEX,
-    fragmentShader: PHOTO_FRAGMENT,
-    transparent: true,
-    depthTest: false,
-    side: DoubleSide,
-  });
-  const photo = new Mesh(plane, photoMaterial); // зʼявляється, коли текстура готова
-  photo.visible = false;
-  scene.add(photo);
+  // Фото з частинок
+  const photo = createPhotoField(uniforms);
+  scene.add(photo.points);
 
   // Поточний перший екран
   let target: HeroTarget | null = null;
   // Коли почалося збирання
   let gatherStart: number | null = null;
+  // Чи вже пройшов семплінг імені: фото збирається тією ж хвилею, тож чекає на нього
+  let built = false;
   // Чи вже збирали імʼя для цієї цілі (перерахунок не повторює збирання)
   let gathered = false;
   // Таймер перерахунку
@@ -214,15 +145,15 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
   // Чи є точний вказівник і чи просить система менше руху
   const fine = matchesMedia(FINE_POINTER_QUERY);
   const reduced = matchesMedia(REDUCED_MOTION_QUERY); // без збирання
-  // Час останнього руху миші
-  let movedAt = -RIPPLE_MS;
+  // Чи курсор у вікні: коли вийшов, частинки повертаються
+  let inside = false;
 
   // Текстура фото; без неї лишається DOM-фото
   const texture = new TextureLoader().load(PHOTO_SRC, (loaded) => {
     if (disposed) return;
     loaded.flipY = false;
     loaded.needsUpdate = true;
-    photoUniforms.uMap.value = loaded;
+    photo.uniforms.uMap.value = loaded;
   });
 
   /** Семплить гліфи імені в точки. */
@@ -308,6 +239,7 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
     uniforms.uCenter.value.set(sumX / (count || 1), sumY / (count || 1));
     points.visible = count > 0;
     if (count > 0) target.root.setAttribute('data-gl', '');
+    built = true;
   };
 
   /** Перебудовує імʼя після паузи (зміна розміру, мови, шрифтів). */
@@ -321,14 +253,16 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
    * @param event - рух вказівника
    */
   const onMove = (event: PointerEvent) => {
-    // Напрямок руху для брижів фото
-    const dx = event.clientX - mouse.x;
-    const dy = event.clientY - mouse.y; // зсув по вертикалі
-    // Довжина зсуву
-    const length = Math.hypot(dx, dy);
-    if (length > 0 && length < 400) photoUniforms.uDir.value.set(dx / length, dy / length);
     mouse.set(event.clientX, event.clientY);
-    movedAt = performance.now();
+    inside = true;
+  };
+
+  /**
+   * Помічає, що курсор вийшов за межі вікна.
+   * @param event - вихід вказівника; без relatedTarget означає вихід із вікна
+   */
+  const onOut = (event: PointerEvent) => {
+    if (!event.relatedTarget) inside = false;
   };
 
   // Підписка на перший екран
@@ -337,9 +271,10 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
       target?.root.removeAttribute('data-gl');
       target?.root.removeAttribute('data-gl-photo');
       gathered = false;
+      built = false;
       gatherStart = null;
       points.visible = false;
-      photo.visible = false;
+      photo.points.visible = false;
     }
     target = next;
     if (!target) return;
@@ -350,7 +285,10 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
     });
   });
   window.addEventListener('resize', schedule);
-  if (fine) window.addEventListener('pointermove', onMove, { passive: true });
+  if (fine) {
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerout', onOut, { passive: true });
+  }
 
   return {
     render: (now) => {
@@ -366,7 +304,7 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
       camera.right = width;
       camera.bottom = height;
       camera.updateProjectionMatrix();
-      if (points.visible) {
+      if (built) {
         gatherStart ??= now;
         gathered = true;
         uniforms.uTime.value = reduced ? GATHER_DONE_MS : now - gatherStart;
@@ -377,21 +315,19 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
       uniforms.uRatio.value = renderer.getPixelRatio();
       uniforms.uOrigin.value.set(rootRect.left, rootRect.top);
       uniforms.uMouse.value.lerp(mouse, MOUSE_LERP);
-      uniforms.uPush.value = fine ? 1 : 0;
+      // Одна сила для імені й фото; inside вмикається лише з точним вказівником
+      uniforms.uPush.value += ((inside ? 1 : 0) - uniforms.uPush.value) * MOUSE_LERP;
       // Рамка фото у вікні
       const frame = target.photo.getBoundingClientRect();
       // Зображення текстури після завантаження
-      const image = photoUniforms.uMap.value?.image as { width: number; height: number } | undefined;
-      photo.visible = !!image && frame.width > 0;
-      if (photo.visible && image) {
-        photo.position.set(frame.left + frame.width / 2, frame.top + frame.height / 2, 0);
-        photo.scale.set(frame.width, frame.height, 1);
-        // Обрізання «cover»: яка частка зображення видима
-        const ratio = frame.width / frame.height / (image.width / image.height);
-        photoUniforms.uScale.value.set(Math.min(ratio, 1), Math.min(1 / ratio, 1));
-        photoUniforms.uMouse.value.set((mouse.x - frame.left) / frame.width, (mouse.y - frame.top) / frame.height);
-        photoUniforms.uAmount.value = clamp(1 - (now - movedAt) / RIPPLE_MS);
-        photoUniforms.uNarrow.value = window.innerWidth <= NARROW_WIDTH ? 1 : 0;
+      const image = photo.uniforms.uMap.value?.image as { width: number; height: number } | undefined;
+      photo.points.visible = built && !!image && frame.width > 0 && frame.height > 0;
+      if (photo.points.visible && image) {
+        photo.place(frame, image, renderer.getPixelRatio());
+        // Ті самі CSS-розміри, що й у камери: смуга прокрутки не зсуває фото
+        photo.uniforms.uBuffer.value.set(width * uniforms.uRatio.value, height * uniforms.uRatio.value);
+        photo.uniforms.uRoot.value.set(rootRect.left, rootRect.top, rootRect.width || 1, rootRect.height);
+        photo.uniforms.uNarrow.value = window.innerWidth <= NARROW_WIDTH ? 1 : 0;
         target.root.setAttribute('data-gl-photo', '');
       }
       // Малюємо поверх пилу, не стираючи його
@@ -407,12 +343,15 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
         [uniforms.uText, '--text'],
         [uniforms.uWarm, '--accent2'],
         [uniforms.uCool, '--accent'],
-        [photoUniforms.uBg, '--bg'],
+        [photo.uniforms.uBg, '--bg'],
       ] as const) {
         // Канали токена
         const color = parseCssColor(style.getPropertyValue(name));
         if (color) uniform.value.set(color.r, color.g, color.b);
       }
+      // Тему визначає яскравість фону: у світлій фото не змішується з ним
+      const { x, y, z } = photo.uniforms.uBg.value;
+      photo.uniforms.uLight.value = (x + y + z) / 3 > 0.5 ? 1 : 0;
     },
     dispose: () => {
       disposed = true;
@@ -420,12 +359,12 @@ export function createHeroLayer(renderer: WebGLRenderer, canvas: HTMLCanvasEleme
       unsubscribe();
       window.removeEventListener('resize', schedule);
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerout', onOut);
       target?.root.removeAttribute('data-gl');
       target?.root.removeAttribute('data-gl-photo');
       geometry.dispose();
       material.dispose();
-      plane.dispose();
-      photoMaterial.dispose();
+      photo.dispose();
       texture.dispose();
     },
   };

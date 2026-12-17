@@ -259,14 +259,19 @@ export function createScene(canvas: HTMLCanvasElement): FxScene | null {
     if (first) applyColors(1);
   };
 
-  /** Підганяє буфер і камеру під вікно. */
+  // CSS-розмір полотна, під який зараз виставлено буфер
+  const size = { width: 0, height: 0 };
+
+  /** Підганяє буфер і камеру під полотно: воно вужче за вікно на класичну смугу прокрутки. */
   const resize = () => {
     // Щільність пікселів із обмеженням
     const ratio = renderPixelRatio(window.innerWidth, window.devicePixelRatio);
     uniforms.uRatio.value = ratio;
     renderer.setPixelRatio(ratio);
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
-    camera.aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+    size.width = canvas.clientWidth || window.innerWidth;
+    size.height = canvas.clientHeight || window.innerHeight;
+    renderer.setSize(size.width, size.height, false);
+    camera.aspect = size.width / Math.max(size.height, 1);
     camera.updateProjectionMatrix();
   };
 
@@ -300,6 +305,8 @@ export function createScene(canvas: HTMLCanvasElement): FxScene | null {
     // Секунди від попереднього кадру
     const dt = last ? Math.min((now - last) / 1000, MAX_DT) : 0;
     last = now;
+    // Смуга прокрутки зʼявляється чи зникає без події resize
+    if (canvas.clientWidth && (canvas.clientWidth !== size.width || canvas.clientHeight !== size.height)) resize();
     // Прокручена частка сторінки
     const scrollable = document.documentElement.scrollHeight - window.innerHeight;
     // Частка прокрученої сторінки, 0..1
