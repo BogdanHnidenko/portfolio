@@ -21,9 +21,17 @@ import { useGuideStore } from './guideStore';
 import { useCharacter } from './useCharacter';
 import { useDialog } from './useDialog';
 import { useGaze } from './useGaze';
+import { useVoice } from './useVoice';
+import { bubbleShare, findClip, VOICE_MANIFEST } from './voice';
+import { unlockVoice } from './voicePlayer';
 
 /** Скільки персонаж обдумує вибрану тему, мс. */
 export const THINK_MS = 600;
+
+/** Запас понад тривалість звуку, якщо подія його кінця загубилась, мс. */
+const VOICE_END_GRACE_MS = 3000;
+/** Зміна відкриття рота, менша за цю, не варта перемальовування. */
+const MOUTH_STEP = 0.05;
 
 /** Пропси панелі гіда. */
 export interface GuidePanelProps {
@@ -45,6 +53,9 @@ export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
   const t = useT();
   // Вимкнений звук гіда
   const muted = useSettings((state) => state.guideMuted);
+  // Мова й тема: їх зміна зупиняє звук
+  const lang = useSettings((state) => state.lang);
+  const theme = useSettings((state) => state.theme); // тема сайту
   // Перемикач звуку
   const toggleMuted = useSettings((state) => state.toggleGuideMuted);
   // Панель, canvas і стрічка розмови
@@ -71,12 +82,36 @@ export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
   const lastLine = talk.line === speech.length - 1; // чи це остання репліка блоку
   // Меню з'являється разом з останньою реплікою привітання
   const menu = !loading && !topic && lastLine;
-  // Пропускати є що, поки не показана вся остання репліка
-  const canSkip = !loading && !menu && !(lastLine && talk.bubble === speech[talk.line].length);
   // Нова тема ще обдумується
   const thinking = topic !== null && thoughtBlocks !== talk.blocks.length;
   // Поза персонажа
   const gesture = gestureFor(talk, speech, thinking);
+  // Поточна репліка та її mp3
+  const bubbles = speech[talk.line] ?? speech[speech.length - 1];
+  // Актуальний mp3 репліки, якщо є
+  const clip = findClip(VOICE_MANIFEST, lang, block, talk.line, t.guide.lines.greeting.length, bubbles);
+  // Останнє передане відкриття рота
+  const mouthRef = useRef(0);
+  // Озвучка репліки; поки персонаж вантажиться чи думає, мовчимо
+  const voice = useVoice({
+    lineId: loading || thinking ? null : `${talk.blocks.length}:${talk.line}`,
+    clip,
+    silent: muted || closing,
+    lang,
+    theme,
+    onLevel: (level) => {
+      if (level !== 0 && Math.abs(level - mouthRef.current) < MOUTH_STEP) return;
+      mouthRef.current = level;
+      avatar?.setMouthOpen(level);
+    },
+  });
+  const voiceStatus = voice.status; // стан звуку поточної репліки
+  // Чи керує ротом звук
+  const voiced = voiceStatus !== 'off';
+  // Пропускати є що, поки не показана чи не дозвучала вся остання репліка
+  const sounding = !talk.finished && (voiceStatus === 'loading' || voiceStatus === 'playing');
+  // Чи показувати кнопку пропуску
+  const canSkip = !loading && !menu && !(lastLine && talk.bubble >= bubbles.length && !sounding);
 
   useDialog(panelRef, rootRef, () => onClose());
   useGaze(avatar, canvasRef, menu);
@@ -86,14 +121,23 @@ export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
     if (loading || talk.finished) return;
     // Репліки поточного блоку
     const current = speechOf(t.guide.lines, talk.blocks[talk.blocks.length - 1]);
-    // Мову могли змінити посеред репліки, а кількість бульбашок в en і ua різна
-    const shown = current[talk.line][Math.min(talk.bubble, current[talk.line].length) - 1] ?? '';
-    // Пауза: між репліками або на читання останньої бульбашки
-    const delay = talk.resting ? LINE_GAP_MS : bubblePause(shown);
+    // Чекаємо, поки звук почнеться: бульбашки йдуть разом із ним
+    if (voiceStatus === 'loading') return;
+    // Бульбашки репліки; мову могли змінити посеред неї, а їх кількість в en і ua різна
+    const parts = current[talk.line];
+    const index = Math.min(talk.bubble, parts.length) - 1; // остання показана
+    // Пауза в темпі тексту
+    let delay = bubblePause(parts[index] ?? '');
+    if (talk.resting) delay = LINE_GAP_MS;
+    else if (voiceStatus !== 'off' && clip) {
+      // Зі звуком бульбашки ділять його тривалість, а остання чекає кінця запису
+      if (talk.bubble < parts.length) delay = bubbleShare(parts, index, clip.duration);
+      else delay = voiceStatus === 'ended' ? 0 : clip.duration * 1000 + VOICE_END_GRACE_MS;
+    }
     // Таймер кроку
     const timer = setTimeout(() => dispatch({ type: 'advance', speech: current }), delay);
     return () => clearTimeout(timer);
-  }, [loading, talk, t]);
+  }, [loading, talk, t, voiceStatus, clip]);
 
   // Привітання вважається почутим, коли дійшли до меню
   useEffect(() => {
@@ -108,9 +152,16 @@ export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
     return () => clearTimeout(timer);
   }, [thinking, talk.blocks.length]);
 
+  // Жест; повторний виклик після вимкнення звуку повертає персонажу власний рух губ
   useEffect(() => {
     avatar?.playGesture(gesture);
-  }, [avatar, gesture]);
+    mouthRef.current = 0;
+  }, [avatar, gesture, voiced]);
+
+  // Поки озвучена репліка ще не звучить або вже дограла, рот закритий
+  useEffect(() => {
+    if (voiceStatus === 'loading' || voiceStatus === 'ended') avatar?.setMouthOpen(0);
+  }, [avatar, gesture, voiceStatus]);
 
   // Найновіша бульбашка завжди видна
   useEffect(() => {
@@ -174,7 +225,11 @@ export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
             className={s.iconButton}
             aria-pressed={muted}
             aria-label={muted ? t.guide.unmute : t.guide.mute}
-            onClick={toggleMuted}
+            onClick={() => {
+              // Увімкнення звуку — теж дія користувача, що дозволяє відтворення
+              if (muted) unlockVoice();
+              toggleMuted();
+            }}
             data-testid="avatar-mute"
           >
             {muted ? <SoundOffIcon /> : <SoundIcon />}
@@ -234,7 +289,10 @@ export function GuidePanel({ closing, rootRef, onClose }: GuidePanelProps) {
                   <button
                     type="button"
                     className={cx(ui.btn, s.skip)}
-                    onClick={() => dispatch({ type: 'skip', speech })}
+                    onClick={() => {
+                      voice.stop();
+                      dispatch({ type: 'skip', speech });
+                    }}
                     data-testid="avatar-skip"
                   >
                     {t.guide.skip} <SkipIcon />

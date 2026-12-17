@@ -10,6 +10,7 @@ import s from './Guide.module.scss';
 import { GuidePanel } from './GuidePanel';
 import { useGuideStore } from './guideStore';
 import { SHEET_QUERY } from './media';
+import { unlockVoice } from './voicePlayer';
 
 /** Тривалість анімації закриття, мс: панель збоку (разом зі зникненням персонажа) і нижня шторка. */
 export const CLOSE_SIDE_MS = 340;
@@ -122,7 +123,11 @@ export function Guide({ rootRef, mainRef }: GuideProps) {
       aria-haspopup="dialog"
       aria-expanded={phase === 'open'}
       title={t.guide.trigger}
-      onClick={() => setView((current) => ({ ...current, phase: 'open', after: null }))}
+      onClick={() => {
+        // Дозвіл на звук браузер дає лише з кліку
+        unlockVoice();
+        setView((current) => ({ ...current, phase: 'open', after: null }));
+      }}
       data-testid="avatar-toggle"
     >
       <GuideIcon />

@@ -1,0 +1,270 @@
+{
+  "ua": {
+    "ai-0": {
+      "file": "voice/ua/ai-0.7881a612.mp3",
+      "duration": 3.01,
+      "text": "Я зібрав власну команду AI-агентів у Claude Code.",
+      "hash": "7881a6121c5d167128dae5029698fa0b7d41630b9e4201b58daeaa98bc8745a3"
+    },
+    "ai-1": {
+      "file": "voice/ua/ai-1.16b6d3a5.mp3",
+      "duration": 2.94,
+      "text": "Вони планують, пишуть, перевіряють і тестують.",
+      "hash": "16b6d3a5d9f2b9db1543e91916416c2e8680e479fd36b838ce159d7e5ee01e77"
+    },
+    "ai-2": {
+      "file": "voice/ua/ai-2.21090356.mp3",
+      "duration": 3.49,
+      "text": "З ними MVP FieldQuote зʼявився приблизно за тиждень.",
+      "hash": "210903565b70397e18b7a909597e19d3d12aae88dcef5037ea065b85734d0c82"
+    },
+    "back-0": {
+      "file": "voice/ua/back-0.738a5657.mp3",
+      "duration": 1.77,
+      "text": "Про що ще розповісти?",
+      "hash": "738a565743dc453d3966ea400e6d44984bc3b773570408d03906cfe4f90ff13e"
+    },
+    "contacts-0": {
+      "file": "voice/ua/contacts-0.0ee20082.mp3",
+      "duration": 2.12,
+      "text": "Я відкритий до віддаленої роботи.",
+      "hash": "0ee20082c11457c5716808528a144bb7b2f0059ec3b69b9265bbc879e88baffe"
+    },
+    "contacts-1": {
+      "file": "voice/ua/contacts-1.1f652663.mp3",
+      "duration": 2.39,
+      "text": "Повна зайнятість, контракт або фриланс.",
+      "hash": "1f6526637b1df23a9d849da6bffd15f8e99fa26e19f33d7890f936eda9eee43d"
+    },
+    "contacts-2": {
+      "file": "voice/ua/contacts-2.36592320.mp3",
+      "duration": 2.55,
+      "text": "Напишіть мені — відповідаю протягом доби.",
+      "hash": "3659232039f1842cd87a77f514d7d7e93418db21d7c0cf4e7235231b79c7577a"
+    },
+    "courses-0": {
+      "file": "voice/ua/courses-0.822b172d.mp3",
+      "duration": 3.68,
+      "text": "Маю сертифікати OpenAI Academy, Google Cloud та Anthropic.",
+      "hash": "822b172d907312a3eeba02eb27d79ce0da49c857e01e2a9414deda78e565af6f"
+    },
+    "courses-1": {
+      "file": "voice/ua/courses-1.891f9c07.mp3",
+      "duration": 2.43,
+      "text": "Кожен можна перевірити за посиланням.",
+      "hash": "891f9c0715e819c89f371cacbda46ecbded9ceb7e17f308fc20054cab7c963ff"
+    },
+    "experience-0": {
+      "file": "voice/ua/experience-0.17dad7e1.mp3",
+      "duration": 2.5,
+      "text": "Три роки я робив софт для SkyService POS.",
+      "hash": "17dad7e1fa459cfdb0da13a86f1368259c58455b1e59538ecc772d40215d066f"
+    },
+    "experience-1": {
+      "file": "voice/ua/experience-1.06bbd7db.mp3",
+      "duration": 3.37,
+      "text": "Ним користуються 1 000+ ресторанів і магазинів.",
+      "hash": "06bbd7dbbea899a64f903e291f014b76907f2a80731b05cba59be70b5f262a97"
+    },
+    "experience-2": {
+      "file": "voice/ua/experience-2.95926cb5.mp3",
+      "duration": 2.81,
+      "text": "Був заступником тімліда в команді з чотирьох.",
+      "hash": "95926cb51870169a7f65ff1a39bd325de008f906462db2fc96f2d4cd67f5b196"
+    },
+    "experience-3": {
+      "file": "voice/ua/experience-3.758d3911.mp3",
+      "duration": 2.14,
+      "text": "Тепер — фриланс і власні продукти.",
+      "hash": "758d3911cd700edd26a0ea88fcc95bf42797c8069ba868eb6c835607cbf0a107"
+    },
+    "greeting-0": {
+      "file": "voice/ua/greeting-0.8ca21c6c.mp3",
+      "duration": 1.41,
+      "text": "Привіт! Я Богдан.",
+      "hash": "8ca21c6c7d6795f04bc5e53b6d1f3f6a12ed29db064fdb438452386b044b39cf"
+    },
+    "greeting-1": {
+      "file": "voice/ua/greeting-1.9505a4da.mp3",
+      "duration": 4.96,
+      "text": "Я React / Next.js розробник, 3,5+ роки комерційного досвіду.",
+      "hash": "9505a4da85b2580cd0059289351891577f9db695bfd2795c9e2f32085023b950"
+    },
+    "greeting-2": {
+      "file": "voice/ua/greeting-2.a8a7e5e4.mp3",
+      "duration": 1.33,
+      "text": "Про що розповісти?",
+      "hash": "a8a7e5e485d2c969314ee101ad48976bb4ced7188322355f96f530a63ee880c3"
+    },
+    "projects-0": {
+      "file": "voice/ua/projects-0.b469823b.mp3",
+      "duration": 3.39,
+      "text": "FieldQuote — мій застосунок для кошторисів та інвойсів.",
+      "hash": "b469823b0ce4a97bc2c30bf91b6426160dbac677d7fd8c138d075d52418357d4"
+    },
+    "projects-1": {
+      "file": "voice/ua/projects-1.004a376b.mp3",
+      "duration": 1.98,
+      "text": "Він уже в App Store і Google Play.",
+      "hash": "004a376bbb43f9e086172045d8ea3368bff3c8ef01e6bf261a8a01b4c1c57e83"
+    },
+    "projects-2": {
+      "file": "voice/ua/projects-2.ade61942.mp3",
+      "duration": 2.74,
+      "text": "А ще — QR-меню, екран кухні та POS-термінал.",
+      "hash": "ade619425478e9c6732073652fb43251cd80e4fd4d35a75a78576008ac634851"
+    },
+    "skills-0": {
+      "file": "voice/ua/skills-0.42a608b4.mp3",
+      "duration": 2.63,
+      "text": "Основне — React, Next.js і TypeScript.",
+      "hash": "42a608b4a9574b058322d6d038799a9f93d0501929c198d8a86fb30545a3b159"
+    },
+    "skills-1": {
+      "file": "voice/ua/skills-1.1f65bcb7.mp3",
+      "duration": 2.95,
+      "text": "Також Vue.js 3, React Native та Node.js.",
+      "hash": "1f65bcb733126ac401762bec6be36c7df2a34176ff15fe2886b695aa51683439"
+    },
+    "skills-2": {
+      "file": "voice/ua/skills-2.0c4076de.mp3",
+      "duration": 1.86,
+      "text": "Дані тримаю в PostgreSQL.",
+      "hash": "0c4076de66f6a50feca3fde1d72d2ca6f8b8e503cc03f77b8d1c65a7f45245e4"
+    }
+  },
+  "en": {
+    "ai-0": {
+      "file": "voice/en/ai-0.61e7e3e3.mp3",
+      "duration": 3.92,
+      "text": "I built my own team of AI agents in Claude Code.",
+      "hash": "61e7e3e3da348ea7af41de4fe8d1ff1340ccdf9ad4369ec6b062f9d4e0176299"
+    },
+    "ai-1": {
+      "file": "voice/en/ai-1.4a24f554.mp3",
+      "duration": 2.7,
+      "text": "They plan, build, review and test.",
+      "hash": "4a24f55430f2b6b13119be708fd99b19159ddbd77b8baa78f0e3d6acc9112ba7"
+    },
+    "ai-2": {
+      "file": "voice/en/ai-2.ecf2cefe.mp3",
+      "duration": 3.82,
+      "text": "With them the FieldQuote MVP took about a week.",
+      "hash": "ecf2cefec5cb8dfafd71aeb841ee8d156229ae6b503e01b056fd924df048e3c2"
+    },
+    "back-0": {
+      "file": "voice/en/back-0.b8829d57.mp3",
+      "duration": 2.96,
+      "text": "What else would you like to hear about?",
+      "hash": "b8829d57846a99bb73940bb3667ff15ebd4b38f24447502694c5db4debc1fc6d"
+    },
+    "contacts-0": {
+      "file": "voice/en/contacts-0.c2081565.mp3",
+      "duration": 1.95,
+      "text": "I'm open to remote work.",
+      "hash": "c20815655a90adb442a5b467ad041890a7bcfa581085e9d883bee5bd4fb1d77b"
+    },
+    "contacts-1": {
+      "file": "voice/en/contacts-1.7091a4e5.mp3",
+      "duration": 2.87,
+      "text": "Full-time, contract or freelance.",
+      "hash": "7091a4e5b68f5376ac79e4df665458b550bd346d3eb835c4f6ae938ecf58d9c6"
+    },
+    "contacts-2": {
+      "file": "voice/en/contacts-2.1aa9aec3.mp3",
+      "duration": 2.82,
+      "text": "Drop me a line — I reply within a day.",
+      "hash": "1aa9aec3cb29c45ff344df855e63d1f3f35a17c68324d22e274e07705dee2190"
+    },
+    "courses-0": {
+      "file": "voice/en/courses-0.705002d3.mp3",
+      "duration": 5.78,
+      "text": "I hold certificates from OpenAI Academy, Google Cloud and Anthropic.",
+      "hash": "705002d3f2de476e8315f13ddafe4bedbcaacdbd49f44c03e582ede1e9b79553"
+    },
+    "courses-1": {
+      "file": "voice/en/courses-1.43759d81.mp3",
+      "duration": 2.7,
+      "text": "Each one can be verified online.",
+      "hash": "43759d81d789df4183df2a815e94e0dceff4550805b4831cb8a71858ec620553"
+    },
+    "experience-0": {
+      "file": "voice/en/experience-0.72fb2fea.mp3",
+      "duration": 4.2,
+      "text": "For three years I built software at SkyService POS.",
+      "hash": "72fb2fea9379ed4a77c09e47987107dd73c28b31cd86ee0f41f1f87cef43e3ef"
+    },
+    "experience-1": {
+      "file": "voice/en/experience-1.794ddc31.mp3",
+      "duration": 3.66,
+      "text": "1,000+ restaurants and shops run it.",
+      "hash": "794ddc31dd88961a1faca88f83a013edacba3a3790da2e17c7fd65609f8e4985"
+    },
+    "experience-2": {
+      "file": "voice/en/experience-2.a1778126.mp3",
+      "duration": 3.18,
+      "text": "I was deputy team lead in a team of four.",
+      "hash": "a1778126123ac6decf23818342b3f6680979c8477e38a9ad5d096706fd56c873"
+    },
+    "experience-3": {
+      "file": "voice/en/experience-3.2e30af88.mp3",
+      "duration": 3.2,
+      "text": "Now it's freelance and my own products.",
+      "hash": "2e30af886ecc76fc8278e9e414972839effcf7f25f5f2092dcb67913225fe730"
+    },
+    "greeting-0": {
+      "file": "voice/en/greeting-0.be4e4c84.mp3",
+      "duration": 1.68,
+      "text": "Hi! I'm Bohdan.",
+      "hash": "be4e4c8405c77fbc0e5f24e84f8f788a6c3700c86dcf2bf31535b4fd7b9bb660"
+    },
+    "greeting-1": {
+      "file": "voice/en/greeting-1.c67b146e.mp3",
+      "duration": 8.01,
+      "text": "I'm a React / Next.js developer with 3.5+ years of commercial experience.",
+      "hash": "c67b146e5f4c86329b1ff742015b4613e85f988922bfee972d4d07a3ca40af51"
+    },
+    "greeting-2": {
+      "file": "voice/en/greeting-2.fa14701e.mp3",
+      "duration": 2.6,
+      "text": "What would you like to hear about?",
+      "hash": "fa14701eea16f0a09cdb653e7e75a1dd82b2683c7aff7ef5a4d9f8668ce93fa4"
+    },
+    "projects-0": {
+      "file": "voice/en/projects-0.86de2c4f.mp3",
+      "duration": 3.85,
+      "text": "FieldQuote is my app for quotes and invoices.",
+      "hash": "86de2c4fed28660ca8a0a362b7654a1d44632c79a5b39d1bd8cd8c8f40104a1e"
+    },
+    "projects-1": {
+      "file": "voice/en/projects-1.185b9f4f.mp3",
+      "duration": 3.42,
+      "text": "It's live on the App Store and Google Play.",
+      "hash": "185b9f4f9b7bc178b910870a4ba53f380e26af67984ef3991013233a5d9240cc"
+    },
+    "projects-2": {
+      "file": "voice/en/projects-2.32484718.mp3",
+      "duration": 5.12,
+      "text": "There's also a QR menu, a kitchen display and a POS terminal.",
+      "hash": "3248471851fe8e8b52708df7e8d5839104895d4498e33fc1ef21ed8f2d398dc4"
+    },
+    "skills-0": {
+      "file": "voice/en/skills-0.6954d0a8.mp3",
+      "duration": 3.48,
+      "text": "My core is React, Next.js and TypeScript.",
+      "hash": "6954d0a8e64aa6da6e0c25191def43e378804ba77a38b62ea7e4e23c480ac07a"
+    },
+    "skills-1": {
+      "file": "voice/en/skills-1.a1cbbf72.mp3",
+      "duration": 4.52,
+      "text": "I also work with Vue.js 3, React Native and Node.js.",
+      "hash": "a1cbbf721066a61f7f1320bcc6e21bce308428fe60825af716a34d2cb7158c4a"
+    },
+    "skills-2": {
+      "file": "voice/en/skills-2.d38dc02d.mp3",
+      "duration": 2.22,
+      "text": "For data I use PostgreSQL.",
+      "hash": "d38dc02d1eee6b06c533f1f02e20d64f451714b2f3bd86e465da7a9eb08ddc3d"
+    }
+  }
+}
