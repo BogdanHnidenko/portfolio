@@ -33,6 +33,15 @@ const VOICE_END_GRACE_MS = 3000;
 /** Зміна відкриття рота, менша за цю, не варта перемальовування. */
 const MOUTH_STEP = 0.05;
 
+/**
+ * Позначає стрічку розмови, коли частина її прокручена вгору: лише тоді потрібна маска згасання.
+ * Постійна маска не дала б бульбашкам розмивати сторінку під ними.
+ * @param element - стрічка розмови
+ */
+function markFaded(element: HTMLElement) {
+  element.toggleAttribute('data-faded', element.scrollTop > 0);
+}
+
 /** Пропси панелі гіда. */
 export interface GuidePanelProps {
   /** Триває анімація закриття */
@@ -46,7 +55,7 @@ export interface GuidePanelProps {
 }
 
 /**
- * Діалог гіда: затемнення, сцена з персонажем праворуч і HUD-панель (шапка, розмова бульбашками, меню тем чи дії теми).
+ * Діалог гіда: затемнення, сцена з персонажем праворуч і скляні плашки біля нього (шапка, бульбашки, меню тем чи дії теми).
  * Монтується на кожне відкриття, тож розмова починається спочатку.
  * Сцена — сусід панелі, а не її дитина: `transform`-анімація панелі зламала б `position: fixed` сцени.
  * Під час прощання лишаються тільки сцена з персонажем і бульбашка; панель порожня й діалогом вже не є.
@@ -180,7 +189,9 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
   useEffect(() => {
     // Стрічка розмови
     const element = talkRef.current;
-    if (element) element.scrollTop = element.scrollHeight;
+    if (!element) return;
+    element.scrollTop = element.scrollHeight;
+    markFaded(element);
   }, [loading, talk.blocks.length, talk.line, talk.bubble]);
 
   // Фокус на головну дію кожного стану
@@ -228,7 +239,6 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
             aria-hidden="true"
           >
             <div className={s.spot} />
-            <div className={s.beam} />
             <div className={s.pad} />
             <canvas ref={canvasRef} className={cx(s.character, status === 'ready' && s.entering)} width={887} height={1774} />
             {loading && (
@@ -266,8 +276,6 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
             {t.guide.title}
           </h2>
         )}
-        {/* Світлова смуга сканування поверх фону панелі */}
-        {!leaving && <div className={s.sweep} aria-hidden="true" />}
         {!leaving && (
           <div className={s.head}>
             <span className={s.who}>{t.guide.who}</span>
@@ -290,9 +298,8 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
             </button>
           </div>
         )}
-        {!leaving && <div className={s.rule} aria-hidden="true" />}
         {!leaving && (
-          <div ref={talkRef} className={s.talk} aria-live="polite" tabIndex={-1}>
+          <div ref={talkRef} className={s.talk} aria-live="polite" tabIndex={-1} onScroll={(event) => markFaded(event.currentTarget)}>
             {loading ? (
               <div className={cx(s.bubble, s.typing)} role="img" aria-label={t.guide.loading}>
                 <i />
@@ -343,7 +350,7 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
                 {canSkip && (
                   <button
                     type="button"
-                    className={cx(ui.btn, s.hudButton, s.skip)}
+                    className={cx(ui.btn, s.glassButton, s.skip)}
                     onClick={() => {
                       voice.stop();
                       dispatch({ type: 'skip', speech });
@@ -358,11 +365,10 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
             {menu && (
               <ul className={s.menu} role="list" data-testid="avatar-menu">
                 {TOPIC_IDS.map((id, index) => (
-                  <li key={id}>
+                  <li key={id} style={{ '--tile-index': index } as CSSProperties}>
                     <button
                       type="button"
                       className={cx(s.tile, id === 'ai' && s.tileAi)}
-                      style={{ '--tile-index': index } as CSSProperties}
                       onClick={() => dispatch({ type: 'open', block: id })}
                       data-testid={`avatar-topic-${id}`}
                     >
@@ -386,7 +392,7 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
                 </a>
                 <button
                   type="button"
-                  className={cx(ui.btn, s.hudButton)}
+                  className={cx(ui.btn, s.glassButton, s.back)}
                   onClick={() => dispatch({ type: 'open', block: 'back' })}
                   data-testid="avatar-back"
                 >

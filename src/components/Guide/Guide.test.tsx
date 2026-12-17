@@ -118,6 +118,20 @@ describe('гід', () => {
     expect(bubble.closest('[aria-live="polite"]')).not.toBeNull();
   });
 
+  it('вмикає згасання стрічки лише тоді, коли розмова прокручена вгору', async () => {
+    renderApp();
+    await open();
+    // Стрічка розмови; jsdom не прокручує, тож положення задаємо самі
+    const talk = screen.getByTestId('avatar-bubble').closest('[aria-live="polite"]')!;
+    expect(talk).not.toHaveAttribute('data-faded');
+    Object.defineProperty(talk, 'scrollTop', { configurable: true, writable: true, value: 24 });
+    fireEvent.scroll(talk);
+    expect(talk).toHaveAttribute('data-faded');
+    Object.defineProperty(talk, 'scrollTop', { configurable: true, writable: true, value: 0 });
+    fireEvent.scroll(talk);
+    expect(talk).not.toHaveAttribute('data-faded');
+  });
+
   it('не створює персонажа до кліку', () => {
     renderApp();
     expect(screen.getByTestId('avatar-toggle')).toHaveTextContent('Meet my guide');
