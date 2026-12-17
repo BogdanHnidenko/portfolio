@@ -446,3 +446,77 @@ describe('курсор і карусель', () => {
     await advance(300);
   });
 });
+
+/** Запит сенсорного пристрою, на який реагує підроблений matchMedia. */
+const TOUCH = 'pointer: coarse';
+
+/**
+ * Імітує пристрій, тип вказівника якого можна змінити під час роботи.
+ * @param initial - чи пристрій сенсорний на старті
+ * @returns дія, що змінює тип пристрою і повідомляє підписників
+ */
+function stubPointerDevice(initial: boolean): (touch: boolean) => void {
+  // Поточний тип пристрою
+  let isTouch = initial;
+  // Підписники на зміну media-запитів
+  const listeners = new Set<() => void>();
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    /** Виконується лише запит сенсорного пристрою. */
+    get matches() {
+      return isTouch && query.includes(TOUCH);
+    },
+    addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+    removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+  }));
+  return (touch) => {
+    isTouch = touch;
+    act(() => listeners.forEach((listener) => listener()));
+  };
+}
+
+describe('сенсорний пристрій', () => {
+  beforeEach(() => {
+    scrubs.length = 0;
+  });
+
+  it.each([null, true])('вибір %s: звичайний вигляд без кнопок, чанків і fx-*; вибір не змінюється', async (effects) => {
+    stubMedia(TOUCH);
+    useSettings.setState({ effects });
+    // Запис у сховищі до рендеру
+    const stored = window.localStorage.getItem('portfolio-settings');
+    // Відрендерений застосунок
+    const { container } = renderApp('/');
+    await advance(100);
+    expect(document.documentElement).toHaveAttribute('data-effects', 'off');
+    expect(screen.getByTestId('app-root')).toHaveAttribute('data-effects', 'off');
+    expect(screen.queryByTestId('effects-toggle')).toBeNull();
+    expect(screen.queryByTestId('menu-effects-toggle')).toBeNull();
+    expect(screen.getByTestId('home-intro')).toBeInTheDocument();
+    expect(container.querySelector('[data-testid^="fx-"]')).toBeNull();
+    expect(createScene).not.toHaveBeenCalled();
+    expect(scrubs).toHaveLength(0);
+    expect(useSettings.getState().effects).toBe(effects);
+    expect(window.localStorage.getItem('portfolio-settings')).toBe(stored);
+  });
+
+  it('зміна типу вказівника застосовується без перезавантаження в обидва боки', async () => {
+    // Перемикач типу пристрою
+    const setTouch = stubPointerDevice(false);
+    useSettings.setState({ effects: true });
+    renderApp('/work');
+    await advance(2000);
+    expect(screen.getByTestId('fx-canvas')).toBeInTheDocument();
+    setTouch(true);
+    expect(screen.queryByTestId('effects-toggle')).toBeNull();
+    expect(screen.queryByTestId('menu-effects-toggle')).toBeNull();
+    await advance(300);
+    expect(document.documentElement).toHaveAttribute('data-effects', 'off');
+    expect(screen.queryByTestId('fx-canvas')).toBeNull();
+    setTouch(false);
+    await advance(100);
+    expect(document.documentElement).toHaveAttribute('data-effects', 'on');
+    expect(screen.getByTestId('effects-toggle')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('fx-canvas')).toBeInTheDocument();
+    expect(useSettings.getState().effects).toBe(true);
+  });
+});

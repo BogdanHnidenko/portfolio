@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSettingsStore, SETTINGS_STORAGE_KEY } from '../store/settings';
 import { parseCssColor } from './color';
+import { TOUCH_DEVICE_QUERY } from './media';
 import { magnetOffset } from './pointer';
 import { createScene } from './scene';
 import { particleCount, renderPixelRatio } from './sceneConfig';
@@ -48,6 +49,15 @@ describe('inline-скрипт index.html — data-effects', () => {
     stubReducedMotion(true);
     window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ state: { effects: true }, version: 0 }));
     expect(runInlineScript()).toBe('on');
+  });
+
+  it.each([null, true])('сенсорний пристрій: вибір %s → off, сховище не змінюється', (effects) => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === TOUCH_DEVICE_QUERY }));
+    // Збережений стан до запуску скрипта
+    const raw = JSON.stringify({ state: effects === null ? {} : { effects }, version: 0 });
+    window.localStorage.setItem(SETTINGS_STORAGE_KEY, raw);
+    expect(runInlineScript()).toBe('off');
+    expect(window.localStorage.getItem(SETTINGS_STORAGE_KEY)).toBe(raw);
   });
 
   it('без matchMedia ефекти увімкнені', () => {

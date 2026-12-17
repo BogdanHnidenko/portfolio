@@ -47,6 +47,13 @@
             if (String(langs[i] || '').toLowerCase().indexOf('uk') === 0) { lang = 'ua'; break; }
           }
         }
+        // Сенсорний пристрій (телефон, планшет): ефекти вимкнені завжди; запит дублює TOUCH_DEVICE_QUERY з src/fx/media.ts
+        var touch = false;
+        try {
+          touch = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+        } catch (e) {
+          touch = false;
+        }
         // Ефекти: вибір користувача, а без нього — вимкнені лише за prefers-reduced-motion
         var effects = typeof saved.effects === 'boolean' ? saved.effects : null;
         if (effects === null) {
@@ -56,7 +63,7 @@
             effects = true;
           }
         }
-        root.setAttribute('data-effects', effects ? 'on' : 'off');
+        root.setAttribute('data-effects', !touch && effects ? 'on' : 'off');
         root.setAttribute('data-theme', theme);
         root.setAttribute('lang', lang === 'ua' ? 'uk' : 'en');
         if (lang === 'ua') document.title = 'Богдан Гніденко — React / Next.js розробник · TypeScript · Vue.js · Node.js';

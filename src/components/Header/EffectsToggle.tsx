@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react';
 import { useFxStore } from '../../fx/fxStore';
 import { useEffectsOn } from '../../fx/useEffectsOn';
+import { useTouchDevice } from '../../fx/useMediaQuery';
 import { useT } from '../../i18n';
 import { useSettings } from '../../store/settings';
 import { cx } from '../../utils/cx';
@@ -17,6 +18,7 @@ export interface EffectsToggleProps {
 
 /**
  * Кнопка режиму ефектів: перемикає вибір користувача і при увімкненні запускає кільце з центру кнопки.
+ * На сенсорному пристрої не рендериться зовсім.
  * @param props - data-testid і додатковий клас
  */
 export function EffectsToggle({ testId, className }: EffectsToggleProps) {
@@ -26,6 +28,8 @@ export function EffectsToggle({ testId, className }: EffectsToggleProps) {
   const on = useEffectsOn();
   // Дія збереження вибору
   const setEffects = useSettings((state) => state.setEffects);
+  // На телефоні чи планшеті перемикати нічого
+  const touch = useTouchDevice();
 
   /**
    * Перемикає ефекти; кожне натискання замінює попередній перехід, тож перемагає останнє.
@@ -41,6 +45,8 @@ export function EffectsToggle({ testId, className }: EffectsToggleProps) {
     const rect = event.currentTarget.getBoundingClientRect();
     useFxStore.getState().startTransition(rect.left + rect.width / 2, rect.top + rect.height / 2);
   };
+
+  if (touch) return null;
 
   return (
     <button

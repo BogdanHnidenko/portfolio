@@ -238,6 +238,23 @@ describe('Header — бургер-меню', () => {
     expect(document.activeElement).toBe(screen.getByTestId('mmenu-link-home'));
   });
 
+  it('на сенсорному пристрої кнопок ефектів немає, а коло Tab замикається на темі', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('pointer: coarse') }));
+    // Імітація користувача
+    const user = userEvent.setup();
+    renderHeaderAt('/');
+    await openMenu(user);
+    expect(screen.queryByTestId('effects-toggle')).toBeNull();
+    expect(screen.queryByTestId('menu-effects-toggle')).toBeNull();
+    // Бургер
+    const toggle = screen.getByTestId('menu-toggle');
+    screen.getByTestId('menu-theme-toggle').focus();
+    await user.tab();
+    expect(document.activeElement).toBe(toggle);
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(screen.getByTestId('menu-theme-toggle'));
+  });
+
   it('поки панель відкрита, сторінка не прокручується; після закриття стилі повертаються', async () => {
     // Імітація користувача
     const user = userEvent.setup();
