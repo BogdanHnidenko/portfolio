@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Гід Богдана: кнопка, панель, меню</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap"
+    />
+    <script>
+      // Явна тема з посилання (?theme=dark|light) має перевагу над системною.
+      const theme = new URLSearchParams(location.search).get('theme')
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+    </script>
+    <style>
+      /* Токени з src/styles/_tokens.scss; позначені NEW — нові для цієї задачі. */
+      :root {
+        --bg: #f6f6f4;
+        --bg2: #eeeeeb;
+        --surface: #ffffff;
+        --surface2: #f4f4f2;
+        --line: rgba(14, 15, 20, 0.08);
+        --line2: rgba(14, 15, 20, 0.15);
+        --text: #111318;
+        --muted: #4d515c;
+        --faint: #61656f;
+        --accent: #1c5fe0;
+        --accent-text: #1a4fc0;
+        --accent2: #f2683a;
+        --accent2-text: #c2410c;
+        --accent2-soft: rgba(242, 104, 58, 0.09);
+        --on-accent2: #1a0a05;
+        --ok: #178a57;
+        --shadow: 0 1px 2px rgba(10, 20, 48, 0.04), 0 18px 36px -26px rgba(10, 20, 48, 0.22);
+        /* NEW */
+        --scrim: rgba(17, 19, 24, 0.46);
+        --guide-spot: rgba(255, 255, 255, 0.6);
+        --shadow-float: 0 1px 2px rgba(10, 20, 48, 0.06), 0 12px 32px -10px rgba(10, 20, 48, 0.3);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme]) {
+          --bg: #08090d; --bg2: #0d0f15; --surface: #121419; --surface2: #191c23;
+          --line: rgba(255, 255, 255, 0.07); --line2: rgba(255, 255, 255, 0.13);
+          --text: #f1f2f5; --muted: #a6aab4; --faint: #8c909b;
+          --accent: #2f7bff; --accent-text: #86b4ff;
+          --accent2: #ff7a45; --accent2-text: #ff9466; --accent2-soft: rgba(255, 122, 69, 0.12);
+          --ok: #5bd69b;
+          --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 48px -28px rgba(0, 0, 0, 0.8);
+          --scrim: rgba(3, 4, 7, 0.72);
+          --guide-spot: rgba(134, 180, 255, 0.2);
+          --shadow-float: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 14px 36px -10px rgba(0, 0, 0, 0.75);
+        }
+      }
+      :root[data-theme='dark'] {
+        --bg: #08090d; --bg2: #0d0f15; --surface: #121419; --surface2: #191c23;
+        --line: rgba(255, 255, 255, 0.07); --line2: rgba(255, 255, 255, 0.13);
+        --text: #f1f2f5; --muted: #a6aab4; --faint: #8c909b;
+        --accent: #2f7bff; --accent-text: #86b4ff;
+        --accent2: #ff7a45; --accent2-text: #ff9466; --accent2-soft: rgba(255, 122, 69, 0.12);
+        --ok: #5bd69b;
+        --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 48px -28px rgba(0, 0, 0, 0.8);
+        --scrim: rgba(3, 4, 7, 0.72);
+        --guide-spot: rgba(134, 180, 255, 0.2);
+        --shadow-float: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 14px 36px -10px rgba(0, 0, 0, 0.75);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 400 16px/1.6 'Geist', ui-sans-serif, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button { font: inherit; color: inherit; }
+      .mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+
+      /* Підпис кадру макета (не частина інтерфейсу) */
+      .cap {
+        margin: 0;
+        padding: 20px 24px 12px;
+        font: 500 12px/1.4 'Geist Mono', monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--faint);
+        border-top: 1px dashed var(--line2);
+      }
+
+      /* Кадр — імітація вікна 800 px заввишки; у застосунку це position: fixed відносно вікна */
+      .frame { position: relative; height: 800px; overflow: hidden; }
+
+      /* Умовна сторінка сайту під затемненням */
+      .site { position: absolute; inset: 0; }
+      .s-top {
+        height: 68px; display: flex; align-items: center; justify-content: space-between;
+        padding: 0 40px; border-bottom: 1px solid var(--line);
+      }
+      .s-logo { font-weight: 600; letter-spacing: -0.03em; font-size: 18px; }
+      .s-nav { display: flex; gap: 8px; }
+      .s-nav i { display: block; width: 64px; height: 10px; border-radius: 5px; background: var(--line2); }
+      .s-cv { height: 40px; padding: 0 16px; border-radius: 10px; background: var(--accent2); color: var(--on-accent2); font-weight: 600; font-size: 14px; display: grid; place-items: center; }
+      .s-body { max-width: 1200px; margin: 0 auto; padding: 56px 40px; }
+      .s-h1 { font-size: 64px; line-height: 1; font-weight: 600; letter-spacing: -0.045em; margin: 0 0 20px; }
+      .s-p { color: var(--muted); max-width: 560px; margin: 0 0 32px; }
+      .s-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .s-card { height: 220px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
+
+      /* ---------- Кнопка виклику (avatar-toggle) ---------- */
+      .trigger {
+        position: absolute; right: 24px; bottom: 24px; z-index: 40;
+        display: inline-flex; align-items: center; gap: 10px;
+        height: 48px; padding: 0 18px 0 8px;
+        border-radius: 999px; border: 1px solid var(--line2);
+        background: var(--surface); color: var(--text);
+        font-size: 15px; font-weight: 500; letter-spacing: -0.005em;
+        box-shadow: var(--shadow-float); cursor: pointer;
+      }
+      .trigger .face {
+        width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center;
+        background: var(--accent2-soft); color: var(--accent2-text);
+      }
+      .trigger:hover, .trigger.is-hover { border-color: var(--accent2); }
+      .trigger.is-focus { outline: 2px solid var(--accent2); outline-offset: 3px; }
+
+      /* ---------- Затемнення (avatar-overlay) ---------- */
+      .scrim { position: absolute; inset: 0; z-index: 64; background: var(--scrim); }
+
+      /* ---------- Панель (avatar-panel) ---------- */
+      .panel {
+        position: absolute; z-index: 65;
+        left: 16px; bottom: 16px; width: 420px; height: min(640px, calc(100% - 32px));
+        display: flex; flex-direction: column;
+        padding: 16px 24px 24px;
+        background: var(--surface); border: 1px solid var(--line2); border-radius: 24px;
+        box-shadow: var(--shadow-float);
+      }
+      .head { display: flex; align-items: center; gap: 8px; height: 44px; }
+      .who {
+        flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0;
+        font: 500 11.5px/1 'Geist Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .who::before { content: ''; width: 6px; height: 6px; background: var(--ok); flex: none; }
+      .ibtn {
+        width: 40px; height: 40px; flex: none; display: grid; place-items: center;
+        border-radius: 10px; border: 1px solid var(--line); background: var(--surface);
+        color: var(--muted); cursor: pointer;
+      }
+      .ibtn:hover { color: var(--text); border-color: var(--line2); }
+      .ibtn[aria-pressed='true'] { color: var(--accent2-text); border-color: color-mix(in srgb, var(--accent2) 45%, transparent); background: var(--accent2-soft); }
+
+      /* Розмова: найновіше внизу, старі репліки тихіші */
+      .talk {
+        flex: 1; min-height: 0; overflow: auto;
+        display: flex; flex-direction: column; align-items: flex-end;
+        gap: 8px; padding: 16px 0;
+        /* старі репліки м'яко зникають під верхнім краєм, а не обрізаються */
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32px);
+        mask-image: linear-gradient(to bottom, transparent 0, #000 32px);
+      }
+      .talk > :first-child { margin-top: auto; }
+      .topic {
+        align-self: stretch; text-align: right; margin-bottom: 4px;
+        font: 500 11.5px/1 'Geist Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint);
+      }
+      .topic b { color: var(--accent2-text); font-weight: 500; }
+      .bubble {
+        max-width: 100%;
+        padding: 9px 14px;
+        border-radius: 16px 16px 4px 16px;
+        background: var(--surface2); border: 1px solid var(--line2);
+        font-size: 16px; line-height: 1.4; font-weight: 500; color: var(--text);
+      }
+      .bubble.old { background: transparent; border-color: var(--line); color: var(--muted); font-weight: 400; }
+      .gap { height: 8px; flex: none; }
+      .typing { display: inline-flex; gap: 5px; padding: 15px 16px; }
+      .typing i { width: 6px; height: 6px; background: var(--faint); }
+
+      .foot { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+      .prog { display: flex; align-items: center; justify-content: space-between; height: 40px; }
+      .dots { display: flex; gap: 6px; }
+      .dots i { width: 6px; height: 6px; border-radius: 1px; background: var(--line2); }
+      .dots i.done { background: var(--muted); }
+      .dots i.now { background: var(--accent2); }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        height: 48px; padding: 0 18px; border-radius: 12px;
+        border: 1px solid var(--line2); background: var(--surface); color: var(--text);
+        font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; text-decoration: none;
+      }
+      .btn.sm { height: 40px; padding: 0 12px 0 14px; border-radius: 10px; font-size: 14px; }
+      .btn.primary {
+        background: var(--accent2); border-color: transparent; color: var(--on-accent2); font-weight: 600;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 10px 28px -12px var(--accent2);
+      }
+      .acts { display: flex; gap: 8px; }
+      .acts .primary { flex: 1; }
+
+      /* Меню тем 2 × 3 */
+      .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .tile {
+        display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+        height: 64px; padding: 11px 14px 12px; text-align: left;
+        border-radius: 12px; border: 1px solid var(--line2); background: var(--surface); cursor: pointer;
+      }
+      .tile .n { font: 500 11.5px/1 'Geist Mono', monospace; letter-spacing: 0.06em; color: var(--faint); }
+      .tile .t { font-size: 15px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; }
+      .tile.is-hover { border-color: var(--accent2); background: linear-gradient(var(--accent2-soft), var(--accent2-soft)), var(--surface); }
+      .tile.is-hover .n { color: var(--accent2-text); }
+      .tile.ai .n { color: var(--accent-text); }
+
+      /* ---------- Сцена персонажа (avatar-canvas) ---------- */
+      .stage {
+        position: absolute; z-index: 65;
+        /* відносно панелі: ліва межа сцени = права зовнішня межа панелі, з-за неї персонаж і виходить */
+        left: calc(100% + 1px); bottom: -1px; width: 340px; height: min(600px, calc(100% - 48px));
+        overflow: hidden; pointer-events: none;
+      }
+      .spot {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 100%;
+        background: radial-gradient(48% 46% at 50% 56%, var(--guide-spot), transparent 72%);
+      }
+      .floor {
+        position: absolute; left: 50%; bottom: 4px; width: 180px; height: 14px; margin-left: -90px;
+        border-radius: 50%; background: rgba(0, 0, 0, 0.28); filter: blur(4px);
+      }
+      .char {
+        position: absolute; left: 50%; bottom: 0; height: 100%; width: auto; aspect-ratio: 1 / 2;
+        transform: translateX(-50%); image-rendering: pixelated;
+      }
+      .loader {
+        position: absolute; left: 0; right: 0; bottom: 40%; display: flex; flex-direction: column; align-items: center; gap: 12px;
+        font: 500 11.5px/1 'Geist Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(241, 242, 245, 0.72);
+      }
+      .loader .sq { display: flex; gap: 6px; }
+      .loader .sq i { width: 10px; height: 10px; background: var(--accent2); }
+      .loader .sq i:nth-child(2) { opacity: 0.55; }
+      .loader .sq i:nth-child(3) { opacity: 0.25; }
+
+      /* Анімація входу — лише для живого перегляду (?anim=1) */
+      .anim .scrim { animation: fade 240ms ease-out both; }
+      .anim .panel { animation: slideL 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+      .anim .char { animation: stepOut 640ms steps(8, end) 360ms both; }
+      @keyframes fade { from { opacity: 0; } }
+      @keyframes slideL { from { transform: translateX(calc(-100% - 16px)); } }
+      @keyframes stepOut { from { transform: translateX(-150%); } }
+
+      /* ---------- Телефон і планшет: нижня шторка ---------- */
+      @media (max-width: 900px) {
+        .s-top { padding: 0 20px; }
+        .s-nav { display: none; }
+        .s-body { padding: 40px 20px; }
+        .s-h1 { font-size: 44px; }
+        .s-grid { grid-template-columns: 1fr; }
+        .s-card { height: 160px; }
+
+        .trigger { right: 16px; bottom: 16px; }
+
+        .panel {
+          left: 0; right: 0; top: auto; bottom: 0; margin: 0 auto;
+          width: min(100%, 640px); height: auto; max-height: calc(100% - 72px);
+          display: grid; grid-template-columns: 1fr 112px; column-gap: 12px;
+          grid-template-areas: 'head char' 'talk char' 'foot foot';
+          padding: 16px 16px 20px;
+          border-radius: 24px 24px 0 0; border-bottom: 0;
+        }
+        .head { grid-area: head; }
+        .talk { grid-area: talk; height: 120px; flex: none; padding: 8px 0 0; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24px); mask-image: linear-gradient(to bottom, transparent 0, #000 24px); }
+        .foot { grid-area: foot; margin-top: 16px; }
+        .stage {
+          left: auto; right: 16px; bottom: auto; top: -36px;
+          width: 112px; height: 224px;
+        }
+        .floor { width: 72px; margin-left: -36px; height: 8px; }
+        .tile { height: 56px; padding: 9px 12px 10px; }
+        .tile .t { font-size: 14.5px; }
+        .loader { bottom: 30%; font-size: 0; gap: 0; }
+        .panel.nocanvas { grid-template-columns: 1fr; grid-template-areas: 'head' 'talk' 'foot'; }
+        .anim .panel { animation-name: slideU; }
+        .anim .char { animation-name: rise; }
+        @keyframes slideU { from { transform: translateY(100%); } }
+        @keyframes rise { from { transform: translate(-50%, 100%); } }
+      }
+      @media (max-width: 720px) {
+        .trigger { width: 52px; height: 52px; padding: 0; justify-content: center; bottom: 16px; }
+        .trigger .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+        .trigger .face { width: 36px; height: 36px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .anim .scrim, .anim .panel, .anim .char { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Піктограми (NEW): обличчя з пікселів, динамік, динамік вимкнено, пропуск, стрілки -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-face" viewBox="0 0 10 10">
+        <path fill="currentColor" shape-rendering="crispEdges" d="M2 0h6v1H2zM1 1h8v2H1zM1 3h1v3H1zM8 3h1v3H8zM3 4h1v1H3zM6 4h1v1H6zM2 6h1v1H2zM7 6h1v1H7zM3 6h4v1H3zM3 7h4v1H3zM4 8h2v1H4z" />
+      </symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></g></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M16 9.5l5 5M21 9.5l-5 5" /></g></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></symbol>
+      <symbol id="i-skip" viewBox="0 0 24 24"><path d="M6 7l5 5-5 5M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-go" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+    </svg>
+
+    <template id="site">
+      <div class="site" aria-hidden="true">
+        <div class="s-top"><span class="s-logo">BH</span><span class="s-nav"><i></i><i></i><i></i><i></i><i></i></span><span class="s-cv">CV</span></div>
+        <div class="s-body">
+          <h1 class="s-h1">Bohdan Hnidenko</h1>
+          <p class="s-p">React / Next.js developer. 3.5+ years of commercial experience, AI-assisted engineering.</p>
+          <div class="s-grid"><div class="s-card"></div><div class="s-card"></div><div class="s-card"></div></div>
+        </div>
+      </div>
+    </template>
+
+    <!-- 1. Закрито: кнопка виклику -->
+    <p class="cap">1 · Закрито — кнопка виклику (avatar-toggle), ховер</p>
+    <section class="frame" data-site>
+      <button class="trigger is-hover" data-testid="avatar-toggle" aria-haspopup="dialog">
+        <span class="face"><svg width="20" height="20"><use href="#i-face" /></svg></span>
+        <span class="lbl">Розповісти про мене</span>
+      </button>
+    </section>
+
+    <!-- 2. Привітання: друга репліка -->
+    <p class="cap">2 · Привітання, репліка 2 з 3 (UA), поза speak</p>
+    <section class="frame" data-site data-anim>
+      <div class="scrim" data-testid="avatar-overlay"></div>
+      <aside class="panel" role="dialog" aria-modal="true" aria-label="Гід Богдана" data-testid="avatar-panel">
+        <div class="head">
+          <span class="who">Богдан · гід</span>
+          <button class="ibtn" data-testid="avatar-mute" aria-pressed="false" aria-label="Вимкнути звук"><svg width="18" height="18"><use href="#i-sound" /></svg></button>
+          <button class="ibtn" data-testid="avatar-close" aria-label="Закрити"><svg width="18" height="18"><use href="#i-close" /></svg></button>
+        </div>
+        <div class="talk" aria-live="polite">
+          <div class="bubble old">Привіт! Я Богдан.</div>
+          <div class="gap"></div>
+          <div class="bubble" data-testid="avatar-bubble">Я React / Next.js розробник,</div>
+          <div class="bubble" data-testid="avatar-bubble">3,5+ роки</div>
+        </div>
+        <div class="foot">
+          <div class="prog">
+            <span class="dots" aria-hidden="true"><i class="done"></i><i class="now"></i><i></i></span>
+            <button class="btn sm" data-testid="avatar-skip">Пропустити <svg width="14" height="14"><use href="#i-skip" /></svg></button>
+          </div>
+        </div>
+        <div class="stage"><div class="spot"></div><div class="floor"></div><img class="char" data-testid="avatar-canvas" src="../avatar-guide/poses/speak.png" alt="" /></div>
+      </aside>
+    </section>
+
+    <!-- 3. Меню тем -->
+    <p class="cap">3 · Меню тем (UA), поза point, ховер на «AI-агенти»</p>
+    <section class="frame" data-site>
+      <div class="scrim" data-testid="avatar-overlay"></div>
+      <aside class="panel" role="dialog" aria-modal="true" aria-label="Гід Богдана" data-testid="avatar-panel">
+        <div class="head">
+          <span class="who">Богдан · гід</span>
+          <button class="ibtn" data-testid="avatar-mute" aria-pressed="true" aria-label="Увімкнути звук"><svg width="18" height="18"><use href="#i-mute" /></svg></button>
+          <button class="ibtn" data-testid="avatar-close" aria-label="Закрити"><svg width="18" height="18"><use href="#i-close" /></svg></button>
+        </div>
+        <div class="talk" aria-live="polite">
+          <div class="bubble old">Привіт! Я Богдан.</div>
+          <div class="bubble old">Я React / Next.js розробник,</div>
+          <div class="bubble old">3,5+ роки</div>
+          <div class="bubble old">комерційного досвіду.</div>
+          <div class="gap"></div>
+          <div class="bubble" data-testid="avatar-bubble">Про що розповісти?</div>
+        </div>
+        <div class="foot">
+          <div class="menu" data-testid="avatar-menu" role="list">
+            <button class="tile" data-testid="avatar-topic-experience"><span class="n">01</span><span class="t">Досвід роботи</span></button>
+            <button class="tile ai is-hover" data-testid="avatar-topic-ai"><span class="n">02</span><span class="t">AI-агенти</span></button>
+            <button class="tile" data-testid="avatar-topic-projects"><span class="n">03</span><span class="t">Проєкти</span></button>
+            <button class="tile" data-testid="avatar-topic-skills"><span class="n">04</span><span class="t">Навички</span></button>
+            <button class="tile" data-testid="avatar-topic-courses"><span class="n">05</span><span class="t">Курси й сертифікати</span></button>
+            <button class="tile" data-testid="avatar-topic-contacts"><span class="n">06</span><span class="t">Контакти</span></button>
+          </div>
+        </div>
+        <div class="stage"><div class="spot"></div><div class="floor"></div><img class="char" data-testid="avatar-canvas" src="../avatar-guide/poses/point.png" alt="" /></div>
+      </aside>
+    </section>
+
+    <!-- 4. Тема -->
+    <p class="cap">4 · Тема «AI agents» (EN), репліка 2 з 3, поза speak</p>
+    <section class="frame" data-site>
+      <div class="scrim" data-testid="avatar-overlay"></div>
+      <aside class="panel" role="dialog" aria-modal="true" aria-label="Bohdan's guide" data-testid="avatar-panel">
+        <div class="head">
+          <span class="who">Bohdan · guide</span>
+          <button class="ibtn" data-testid="avatar-mute" aria-pressed="false" aria-label="Mute"><svg width="18" height="18"><use href="#i-sound" /></svg></button>
+          <button class="ibtn" data-testid="avatar-close" aria-label="Close"><svg width="18" height="18"><use href="#i-close" /></svg></button>
+        </div>
+        <div class="talk" aria-live="polite">
+          <div class="topic"><b>02</b> · AI agents</div>
+          <div class="bubble old">I built my own team</div>
+          <div class="bubble old">of AI agents in Claude Code.</div>
+          <div class="gap"></div>
+          <div class="bubble" data-testid="avatar-bubble">They plan, build,</div>
+        </div>
+        <div class="foot">
+          <div class="prog">
+            <span class="dots" aria-hidden="true"><i class="done"></i><i class="now"></i><i></i></span>
+            <button class="btn sm" data-testid="avatar-skip">Skip <svg width="14" height="14"><use href="#i-skip" /></svg></button>
+          </div>
+          <div class="acts">
+            <a class="btn primary" data-testid="avatar-go" href="#">Open the page <svg width="15" height="15"><use href="#i-go" /></svg></a>
+            <button class="btn" data-testid="avatar-back"><svg width="15" height="15"><use href="#i-back" /></svg> Other topics</button>
+          </div>
+        </div>
+        <div class="stage"><div class="spot"></div><div class="floor"></div><img class="char" data-testid="avatar-canvas" src="../avatar-guide/poses/speak.png" alt="" /></div>
+      </aside>
+    </section>
+
+    <!-- 5. Завантаження -->
+    <p class="cap">5 · Завантаження модуля персонажа (UA)</p>
+    <section class="frame" data-site>
+      <div class="scrim" data-testid="avatar-overlay"></div>
+      <aside class="panel" role="dialog" aria-modal="true" aria-label="Гід Богдана" aria-busy="true" data-testid="avatar-panel">
+        <div class="head">
+          <span class="who">Богдан · гід</span>
+          <button class="ibtn" data-testid="avatar-mute" aria-pressed="false" aria-label="Вимкнути звук"><svg width="18" height="18"><use href="#i-sound" /></svg></button>
+          <button class="ibtn" data-testid="avatar-close" aria-label="Закрити"><svg width="18" height="18"><use href="#i-close" /></svg></button>
+        </div>
+        <div class="talk"><div class="bubble typing" aria-label="Завантаження…"><i></i><i></i><i></i></div></div>
+        <div class="stage"><div class="loader"><span class="sq"><i></i><i></i><i></i></span>Завантаження…</div></div>
+      </aside>
+    </section>
+
+    <!-- 6. Без Canvas 2D -->
+    <p class="cap">6 · Без Canvas 2D — лише текст (EN), меню працює</p>
+    <section class="frame" data-site>
+      <div class="scrim" data-testid="avatar-overlay"></div>
+      <aside class="panel nocanvas" role="dialog" aria-modal="true" aria-label="Bohdan's guide" data-testid="avatar-panel">
+        <div class="head">
+          <span class="who">Bohdan · guide</span>
+          <button class="ibtn" data-testid="avatar-mute" aria-pressed="false" aria-label="Mute"><svg width="18" height="18"><use href="#i-sound" /></svg></button>
+          <button class="ibtn" data-testid="avatar-close" aria-label="Close"><svg width="18" height="18"><use href="#i-close" /></svg></button>
+        </div>
+        <div class="talk" aria-live="polite">
+          <div class="bubble old">Hi! I'm Bohdan.</div>
+          <div class="bubble old">I'm a React / Next.js developer</div>
+          <div class="bubble old">with 3.5+ years</div>
+          <div class="bubble old">of commercial experience.</div>
+          <div class="gap"></div>
+          <div class="bubble" data-testid="avatar-bubble">What would you like</div>
+          <div class="bubble" data-testid="avatar-bubble">to hear about?</div>
+        </div>
+        <div class="foot">
+          <div class="menu" data-testid="avatar-menu" role="list">
+            <button class="tile" data-testid="avatar-topic-experience"><span class="n">01</span><span class="t">Experience</span></button>
+            <button class="tile ai" data-testid="avatar-topic-ai"><span class="n">02</span><span class="t">AI agents</span></button>
+            <button class="tile" data-testid="avatar-topic-projects"><span class="n">03</span><span class="t">Projects</span></button>
+            <button class="tile" data-testid="avatar-topic-skills"><span class="n">04</span><span class="t">Skills</span></button>
+            <button class="tile" data-testid="avatar-topic-courses"><span class="n">05</span><span class="t">Courses</span></button>
+            <button class="tile" data-testid="avatar-topic-contacts"><span class="n">06</span><span class="t">Contacts</span></button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <script>
+      // Вставляє умовну сторінку в кожен кадр; анімацію входу вмикає лише ?anim=1
+      const tpl = document.getElementById('site')
+      document.querySelectorAll('[data-site]').forEach((f) => f.prepend(tpl.content.cloneNode(true)))
+      // Як у застосунку: після кожної нової бульбашки розмова прокручується до найновішої
+      document.querySelectorAll('.talk').forEach((t) => { t.scrollTop = t.scrollHeight })
+      if (new URLSearchParams(location.search).get('anim') === '1') {
+        document.querySelectorAll('[data-anim]').forEach((f) => f.classList.add('anim'))
+      }
+    </script>
+  </body>

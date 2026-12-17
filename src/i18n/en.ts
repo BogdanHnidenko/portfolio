@@ -287,4 +287,64 @@ export const en = {
   cvPdf: 'Download CV (PDF)',
   copy: '© 2026 Bohdan Hnidenko',
   langs: 'English B2 · Ukrainian native',
+  guide: {
+    trigger: 'Meet my guide',
+    title: "Bohdan's guide",
+    who: 'Bohdan · guide',
+    skip: 'Skip',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    close: 'Close',
+    go: 'Open the page',
+    back: 'Other topics',
+    loading: 'Loading…',
+    topics: {
+      experience: 'Experience',
+      ai: 'AI agents',
+      projects: 'Projects',
+      skills: 'Skills',
+      courses: 'Courses',
+      contacts: 'Contacts',
+    },
+    lines: {
+      greeting: [
+        ["Hi! I'm Bohdan."],
+        ["I'm a React / Next.js developer", 'with 3.5+ years', 'of commercial experience.'],
+        ['What would you like', 'to hear about?'],
+      ],
+      experience: [
+        ['For three years', 'I built software', 'at SkyService POS.'],
+        ['1,000+ restaurants and shops', 'run it.'],
+        ['I was deputy team lead', 'in a team of four.'],
+        ["Now it's freelance", 'and my own products.'],
+      ],
+      ai: [
+        ['I built my own team', 'of AI agents in Claude Code.'],
+        ['They plan, build,', 'review and test.'],
+        ['With them the FieldQuote MVP', 'took about a week.'],
+      ],
+      projects: [
+        ['FieldQuote is my app', 'for quotes and invoices.'],
+        ["It's live on the App Store", 'and Google Play.'],
+        ["There's also a QR menu,", 'a kitchen display', 'and a POS terminal.'],
+      ],
+      skills: [
+        ['My core is React,', 'Next.js and TypeScript.'],
+        ['I also work with Vue.js 3,', 'React Native and Node.js.'],
+        ['For data I use PostgreSQL.'],
+      ],
+      courses: [
+        ['I hold certificates', 'from OpenAI Academy,', 'Google Cloud and Anthropic.'],
+        ['Each one can be', 'verified online.'],
+      ],
+      contacts: [
+        ["I'm open to remote work."],
+        ['Full-time, contract', 'or freelance.'],
+        ['Drop me a line —', 'I reply within a day.'],
+      ],
+      back: [
+        ['What else would you like', 'to hear about?'],
+      ],
+    },
+  },
 } satisfies Dictionary;

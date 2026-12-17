@@ -286,6 +286,22 @@
   }
 }
 
+// Слот кнопки гіда не створює власного боксу: кнопка стає прямим елементом ряду
+.guideSlot {
+  display: contents;
+}
+
+// 901–1000: пʼять пунктів і кнопка гіда не лишають місця для повного напису CV
+@container page (min-width: 901px) and (max-width: 1000px) {
+  .full {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+}
+
 @include narrow {
   .nav,
   .wideOnly {

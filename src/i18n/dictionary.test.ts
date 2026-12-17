@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { COURSES } from '../data/courses';
 import { dictionaries, htmlLang } from './index';
+import type { Dictionary } from './types';
 
 /**
  * Будує «форму» значення: ключі об'єктів, довжини масивів і типи листків, без самих текстів.
@@ -19,6 +20,17 @@ function shape(value: unknown): unknown {
   return typeof value;
 }
 
+/**
+ * Замінює репліки гіда на їхню кількість: розбиття на бульбашки залежить від мови.
+ * @param dict - словник однієї мови
+ * @returns словник, придатний для порівняння структури
+ */
+function comparable(dict: Dictionary): unknown {
+  // Кількість реплік кожного блоку розмови
+  const lines = Object.fromEntries(Object.entries(dict.guide.lines).map(([key, speech]) => [key, speech.length]));
+  return { ...dict, guide: { ...dict.guide, lines } };
+}
+
 /** Ключі макета, які розмітка не використовує, тож їх не переносимо (розділ «Тексти» специфікації). */
 const DROPPED_KEYS = ['featured', 'allWork', 'openCase', 'teaserGo', 'photoBadge', 'photoCap', 'photoCap2'];
 
@@ -33,7 +45,7 @@ const OLD_COURSE_KEYS = ['courseHomeMeta', 'courseLbl', 'courseIssuer', 'courseT
 
 describe('словник', () => {
   it('en і ua мають однаковий набір ключів і однакову структуру', () => {
-    expect(shape(dictionaries.ua)).toEqual(shape(dictionaries.en));
+    expect(shape(comparable(dictionaries.ua))).toEqual(shape(comparable(dictionaries.en)));
   });
 
   it('не містить невикористаних ключів макета і ключів старої версії', () => {

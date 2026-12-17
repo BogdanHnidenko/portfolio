@@ -1,7 +1,8 @@
-import { useId } from 'react';
+import { useCallback, useEffect, useId } from 'react';
 import { CV_FILENAME, CV_HREF } from '../../data/contacts';
 import { NAV_ITEMS, PATHS, navLabel } from '../../data/routes';
 import { useT } from '../../i18n';
+import { useGuideStore } from '../Guide/guideStore';
 import ui from '../../styles/ui.module.scss';
 import { cx } from '../../utils/cx';
 import { CloseIcon, DownloadIcon, MenuIcon } from '../icons/Icons';
@@ -16,7 +17,7 @@ import { useMobileMenu } from './useMobileMenu';
 
 /**
  * Sticky-хедер: лого (→ Home), десктопна навігація Home · Work · About · Courses · Contact, перемикач мов,
- * кнопки ефектів і теми, кнопка CV. На ≤ 900 px навігація, мова, ефекти й тема ховаються, замість них — кнопка-бургер
+ * кнопки ефектів і теми, кнопка гіда, кнопка CV. На ≤ 900 px навігація, мова, ефекти й тема ховаються, замість них — кнопка-бургер
  * і панель меню під хедером. Пункти меню — справжні посилання на /, /work, /about, /courses, /contact.
  */
 export function Header() {
@@ -26,6 +27,20 @@ export function Header() {
   const { open, toggleRef, panelRef, toggle, onLinkClick } = useMobileMenu();
   // id панелі меню для aria-controls бургера
   const menuId = useId();
+
+  /**
+   * Віддає гіду місце в хедері під його кнопку.
+   * @param element - слот або null після демонтажу
+   */
+  const setGuideSlot = useCallback((element: HTMLSpanElement | null) => {
+    useGuideStore.setState({ triggerSlot: element });
+  }, []);
+
+  // Кнопка гіда ховається, поки відкрите меню
+  useEffect(() => {
+    useGuideStore.setState({ menuOpen: open });
+    return () => useGuideStore.setState({ menuOpen: false });
+  }, [open]);
 
   return (
     <header className={s.top} data-testid="site-header">
@@ -44,6 +59,7 @@ export function Header() {
           <LangSwitch testIdPrefix="lang" className={s.wideOnly} />
           <EffectsToggle testId="effects-toggle" className={s.wideOnly} />
           <ThemeToggle testId="theme-toggle" className={s.wideOnly} />
+          <span ref={setGuideSlot} className={s.guideSlot} />
           <a className={cx(ui.btn, ui.primary, ui.sm)} href={CV_HREF} download={CV_FILENAME} data-testid="cv-header">
             <DownloadIcon size={15} />
             <span className={s.full}>{t.cv}</span>

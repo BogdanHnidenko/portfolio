@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Footer } from './components/Footer/Footer';
+import { Guide } from './components/Guide/Guide';
 import { Header } from './components/Header/Header';
 import { PATHS } from './data/routes';
 import { FxLayer } from './fx/FxLayer';
@@ -32,6 +33,8 @@ export function App() {
   const t = useT();
   // <main>, на який переходить фокус після зміни сторінки
   const mainRef = useRef<HTMLElement>(null);
+  // Корінь сторінки: стає inert, поки відкрита панель гіда
+  const rootRef = useRef<HTMLDivElement>(null);
   // Поточний шлях: нові блоки сторінки треба підхопити для fx-появи
   const { pathname } = useLocation();
   // Фаза ефектів: увімкнені, згасають чи вимкнені
@@ -45,6 +48,7 @@ export function App() {
 
   return (
     <div
+      ref={rootRef}
       className={s.root}
       data-theme={theme}
       data-effects={phase === 'off' ? 'off' : 'on'}
@@ -67,6 +71,7 @@ export function App() {
         </Routes>
       </main>
       <Footer />
+      <Guide rootRef={rootRef} mainRef={mainRef} />
     </div>
   );
 }

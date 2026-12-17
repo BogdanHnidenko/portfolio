@@ -98,6 +98,29 @@ export interface AppScreenAlts {
   right: string;
 }
 
+/** Тема меню гіда; порядок оголошення збігається з порядком плиток. */
+export type GuideTopicId = 'experience' | 'ai' | 'projects' | 'skills' | 'courses' | 'contacts';
+
+/** Репліки одного блоку розмови: кожна репліка — масив бульбашок. */
+export type GuideSpeech = string[][];
+
+/** Тексти гіда: інтерфейс панелі, назви тем і репліки. */
+export interface GuideText {
+  trigger: string;
+  title: string;
+  who: string;
+  skip: string;
+  mute: string;
+  unmute: string;
+  close: string;
+  go: string;
+  back: string;
+  loading: string;
+  topics: Record<GuideTopicId, string>;
+  /** Розбиття на бульбашки в мовах різне, кількість реплік — однакова */
+  lines: Record<GuideTopicId | 'greeting' | 'back', GuideSpeech>;
+}
+
 /**
  * Повний набір текстів сайту однією мовою.
  * Обидві мови мають реалізувати цей інтерфейс, тож набір ключів у en і ua завжди однаковий.
@@ -216,4 +239,5 @@ export interface Dictionary {
   cvPdf: string;
   copy: string;
   langs: string;
+  guide: GuideText;
 }

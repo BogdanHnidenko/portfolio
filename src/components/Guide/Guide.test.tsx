@@ -1,0 +1,295 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createAvatar } from '../../avatar/createAvatar';
+import { App } from '../../App';
+import { useSettings } from '../../store/settings';
+import { CLOSE_SIDE_MS } from './Guide';
+import { useGuideStore } from './guideStore';
+import { LOAD_TIMEOUT_MS } from './useCharacter';
+
+vi.mock('../../avatar/createAvatar', () => ({ createAvatar: vi.fn() }));
+
+// Двійник керування персонажем
+const avatar = {
+  playGesture: vi.fn(),
+  setMouthOpen: vi.fn(),
+  lookAt: vi.fn(),
+  setView: vi.fn(),
+  start: vi.fn(),
+  stop: vi.fn(),
+  dispose: vi.fn(),
+};
+
+/**
+ * Показує поточну адресу й дає кнопку «Назад».
+ */
+function Probe() {
+  // Поточна адреса
+  const location = useLocation();
+  // Навігація по історії
+  const navigate = useNavigate();
+  return (
+    <>
+      <output data-testid="probe">{location.pathname + location.hash}</output>
+      <button type="button" data-testid="probe-back" onClick={() => navigate(-1)}>
+        back
+      </button>
+    </>
+  );
+}
+
+/**
+ * Рендерить застосунок.
+ * @param entries - історія роутера; остання адреса поточна
+ * @returns результат render
+ */
+function renderApp(...entries: string[]) {
+  return render(
+    <MemoryRouter initialEntries={entries.length ? entries : ['/']}>
+      <App />
+      <Probe />
+    </MemoryRouter>,
+  );
+}
+
+/**
+ * Прокручує фальшивий час разом із промісами.
+ * @param ms - мілісекунди
+ */
+async function wait(ms = 0) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
+
+/** Відкриває панель і чекає на персонажа. */
+async function open() {
+  fireEvent.click(screen.getByTestId('avatar-toggle'));
+  await act(async () => {
+    await vi.dynamicImportSettled();
+  });
+  await wait();
+}
+
+/** Пропускає привітання до меню. */
+function skipToMenu() {
+  fireEvent.click(screen.getByTestId('avatar-skip'));
+  fireEvent.click(screen.getByTestId('avatar-skip'));
+}
+
+/**
+ * Тексти бульбашок поточної репліки.
+ * @returns масив рядків
+ */
+function bubbles() {
+  return screen.queryAllByTestId('avatar-bubble').map((element) => element.textContent);
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.mocked(createAvatar).mockReset().mockReturnValue(avatar);
+  Object.values(avatar).forEach((spy) => spy.mockClear());
+  act(() => {
+    useSettings.setState({ theme: 'dark', lang: 'en', guideMuted: false });
+    useGuideStore.setState({ greeted: false, menuOpen: false });
+  });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('гід', () => {
+  it('не створює персонажа до кліку', () => {
+    renderApp();
+    expect(screen.getByTestId('avatar-toggle')).toHaveTextContent('Meet my guide');
+    expect(createAvatar).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('avatar-panel')).not.toBeInTheDocument();
+  });
+
+  it('відкриває діалог, веде привітання з жестами й показує меню', async () => {
+    renderApp();
+    await open();
+    expect(screen.getByRole('dialog', { name: "Bohdan's guide" })).toBeInTheDocument();
+    expect(screen.getByTestId('app-root')).toHaveAttribute('inert');
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(avatar.start).toHaveBeenCalled();
+    expect(avatar.playGesture).toHaveBeenLastCalledWith('wave');
+    expect(screen.getByTestId('avatar-skip')).toHaveFocus();
+    expect(bubbles()).toEqual(["Hi! I'm Bohdan."]);
+    await wait(1400);
+    await wait(400);
+    expect(avatar.playGesture).toHaveBeenLastCalledWith('speak');
+    fireEvent.click(screen.getByTestId('avatar-skip'));
+    expect(screen.getByTestId('avatar-menu')).toBeInTheDocument();
+    expect(screen.getByTestId('avatar-topic-experience')).toHaveFocus();
+    expect(screen.queryByTestId('avatar-skip')).not.toBeInTheDocument();
+    expect(avatar.playGesture).toHaveBeenLastCalledWith('point');
+    await wait(2000);
+    expect(bubbles()).toEqual(['What would you like', 'to hear about?']);
+  });
+
+  it('розповідає тему, повертається до меню, а вдруге одразу показує меню', async () => {
+    renderApp();
+    await open();
+    skipToMenu();
+    fireEvent.click(screen.getByTestId('avatar-topic-contacts'));
+    expect(avatar.playGesture).toHaveBeenLastCalledWith('think');
+    expect(screen.getByTestId('avatar-go')).toHaveAttribute('href', '/contact');
+    await wait(600);
+    expect(avatar.playGesture).toHaveBeenLastCalledWith('speak');
+    fireEvent.click(screen.getByTestId('avatar-skip'));
+    fireEvent.click(screen.getByTestId('avatar-skip'));
+    await wait(1800);
+    expect(screen.queryByTestId('avatar-skip')).not.toBeInTheDocument();
+    expect(screen.getByTestId('avatar-go')).toBeInTheDocument();
+    await wait(3200);
+    expect(avatar.playGesture).toHaveBeenLastCalledWith('smile');
+    fireEvent.click(screen.getByTestId('avatar-back'));
+    expect(bubbles()).toEqual(['What else would you like']);
+    expect(screen.getByTestId('avatar-menu')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('avatar-close'));
+    await wait(CLOSE_SIDE_MS);
+    await open();
+    expect(screen.getByTestId('avatar-menu')).toBeInTheDocument();
+    expect(bubbles()).toEqual(['What would you like']);
+  });
+
+  it.each([
+    ['хрестиком', () => fireEvent.click(screen.getByTestId('avatar-close'))],
+    ['клавішею Esc', () => fireEvent.keyDown(document, { key: 'Escape' })],
+    ['кліком по затемненню', () => fireEvent.click(screen.getByTestId('avatar-overlay'))],
+  ])('закривається %s і повертає все як було', async (_, close) => {
+    renderApp();
+    document.documentElement.style.overflow = 'clip';
+    await open();
+    close();
+    expect(screen.getByTestId('avatar-panel')).toBeInTheDocument();
+    await wait(CLOSE_SIDE_MS);
+    expect(screen.queryByTestId('avatar-panel')).not.toBeInTheDocument();
+    expect(avatar.stop).toHaveBeenCalled();
+    expect(avatar.dispose).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('app-root')).not.toHaveAttribute('inert');
+    expect(document.documentElement.style.overflow).toBe('clip');
+    expect(screen.getByTestId('avatar-toggle')).toHaveFocus();
+    document.documentElement.style.overflow = '';
+  });
+
+  it.each([
+    ['/', 'projects', '/work'],
+    ['/about', 'ai', '/about#ai'],
+    ['/courses', 'courses', '/courses'],
+  ])('з %s відкриває сторінку теми %s після закриття і фокусує main', async (from, topic, to) => {
+    renderApp(from);
+    await open();
+    skipToMenu();
+    fireEvent.click(screen.getByTestId(`avatar-topic-${topic}`));
+    fireEvent.click(screen.getByTestId('avatar-go'));
+    expect(screen.getByTestId('probe')).toHaveTextContent(from);
+    await wait(CLOSE_SIDE_MS);
+    expect(screen.getByTestId('probe').textContent).toBe(to);
+    expect(screen.getByTestId('main')).toHaveFocus();
+  });
+
+  it('зміна сторінки під панеллю закриває її', async () => {
+    renderApp('/work', '/about');
+    await open();
+    fireEvent.click(screen.getByTestId('probe-back'));
+    await wait();
+    expect(screen.queryByTestId('avatar-panel')).not.toBeInTheDocument();
+    expect(screen.getByTestId('main')).toHaveFocus();
+  });
+
+  it.each([
+    ['без Canvas 2D', () => vi.mocked(createAvatar).mockReturnValue(null)],
+    [
+      'за помилки модуля',
+      () =>
+        vi.mocked(createAvatar).mockImplementation(() => {
+          throw new Error('boom');
+        }),
+    ],
+  ])('%s говорить лише текстом', async (_, breakAvatar) => {
+    breakAvatar();
+    renderApp();
+    await open();
+    expect(screen.queryByTestId('avatar-canvas')).not.toBeInTheDocument();
+    skipToMenu();
+    expect(screen.getByTestId('avatar-menu')).toBeInTheDocument();
+  });
+
+  it('після 8 секунд очікування переходить на текст', async () => {
+    vi.stubGlobal(
+      'Image',
+      class {
+        /** Малюнок, що ніколи не декодується. */
+        decode = () => new Promise<void>(() => {});
+      },
+    );
+    renderApp();
+    await open();
+    expect(screen.getByRole('img', { name: 'Loading…' })).toBeInTheDocument();
+    expect(screen.getByTestId('avatar-close')).toHaveFocus();
+    expect(screen.queryByTestId('avatar-skip')).not.toBeInTheDocument();
+    await wait(LOAD_TIMEOUT_MS);
+    expect(screen.queryByTestId('avatar-canvas')).not.toBeInTheDocument();
+    expect(bubbles()).toEqual(["Hi! I'm Bohdan."]);
+  });
+
+  it('помилка малюнка звільняє персонажа й лишає текст', async () => {
+    renderApp();
+    await open();
+    fireEvent(screen.getByTestId('avatar-canvas').querySelector('canvas')!, new Event('error'));
+    expect(avatar.dispose).toHaveBeenCalled();
+    expect(screen.queryByTestId('avatar-canvas')).not.toBeInTheDocument();
+  });
+
+  it('зберігає вимкнений звук між відкриттями', async () => {
+    renderApp();
+    await open();
+    fireEvent.click(screen.getByTestId('avatar-mute'));
+    expect(screen.getByTestId('avatar-mute')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('avatar-mute')).toHaveAccessibleName('Unmute');
+    expect(localStorage.getItem('portfolio-settings')).toContain('"guideMuted":true');
+  });
+
+  it('тримає Tab у межах панелі', async () => {
+    renderApp();
+    await open();
+    screen.getByTestId('avatar-skip').focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(screen.getByTestId('avatar-mute')).toHaveFocus();
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(screen.getByTestId('avatar-skip')).toHaveFocus();
+  });
+
+  it('тримає кнопку в хедері й не ховає її прокруткою', () => {
+    renderApp();
+    // Кнопка виклику
+    const trigger = screen.getByTestId('avatar-toggle');
+    expect(screen.getByTestId('site-header')).toContainElement(trigger);
+    vi.stubGlobal('scrollY', 400);
+    fireEvent.scroll(window);
+    expect(trigger).not.toHaveClass('gone');
+  });
+
+  it('ховає кнопку, поки відкрите бургер-меню', () => {
+    renderApp();
+    fireEvent.click(screen.getByTestId('menu-toggle'));
+    expect(screen.getByTestId('avatar-toggle')).toHaveClass('gone');
+  });
+
+  it('не падає, коли мову змінюють посеред репліки з меншою кількістю бульбашок', async () => {
+    renderApp();
+    await open();
+    fireEvent.click(screen.getByTestId('avatar-skip'));
+    fireEvent.click(screen.getByTestId('avatar-skip'));
+    await wait(1600);
+    expect(bubbles()).toEqual(['What would you like', 'to hear about?']);
+    act(() => useSettings.setState({ lang: 'ua' }));
+    await wait(4000);
+    expect(bubbles()).toEqual(['Про що розповісти?']);
+  });
+});
