@@ -14,7 +14,7 @@ import { unlockVoice } from './voicePlayer';
 
 /** Тривалість анімації закриття, мс: панель збоку (разом зі зникненням персонажа) і нижня шторка. */
 export const CLOSE_SIDE_MS = 340;
-export const CLOSE_SHEET_MS = 220; // шторка й персонаж ідуть разом
+export const CLOSE_SHEET_MS = 220; // шторка зʼїжджає вниз, персонаж окремо зникає на місці
 /** Скільки персонаж прощається після закриття, мс; кінцеве згасання в Guide.module.scss входить сюди. */
 export const GOODBYE_MS = 1500;
 

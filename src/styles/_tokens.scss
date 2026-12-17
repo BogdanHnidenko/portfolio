@@ -41,6 +41,13 @@ $bg-light: #f6f6f4;
   --guide-spot: rgba(134, 180, 255, 0.2);
   --shadow-float: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 14px 36px -10px rgba(0, 0, 0, 0.75);
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 48px -28px rgba(0, 0, 0, 0.8);
+  // HUD гіда: напівпрозора панель, щільніша шторка, світні лінії, кутики, сяйво й сканування
+  --hud-surface: rgba(10, 13, 20, 0.74);
+  --hud-surface-strong: rgba(10, 13, 20, 0.9);
+  --hud-line: rgba(134, 180, 255, 0.28);
+  --hud-line-hi: rgba(134, 180, 255, 0.72);
+  --hud-glow: rgba(47, 123, 255, 0.3);
+  --hud-scan: rgba(134, 180, 255, 0.045);
 }
 
 // Світла тема
@@ -75,4 +82,10 @@ $bg-light: #f6f6f4;
   --guide-spot: rgba(255, 255, 255, 0.6);
   --shadow-float: 0 1px 2px rgba(10, 20, 48, 0.06), 0 12px 32px -10px rgba(10, 20, 48, 0.3);
   --shadow: 0 1px 2px rgba(10, 20, 48, 0.04), 0 18px 36px -26px rgba(10, 20, 48, 0.22);
+  --hud-surface: rgba(250, 251, 253, 0.94);
+  --hud-surface-strong: rgba(250, 251, 253, 0.95);
+  --hud-line: rgba(28, 95, 224, 0.26);
+  --hud-line-hi: rgba(28, 95, 224, 0.75);
+  --hud-glow: rgba(28, 95, 224, 0.16);
+  --hud-scan: rgba(28, 95, 224, 0.035);
 }

@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Гід Богдана: HUD-меню ліворуч, аватар праворуч</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap"
+    />
+    <style>
+      /*
+        Кожен кадр — окремий «екран» фіксованого розміру з container-type: size.
+        У макеті cqw / cqh замінюють vw / dvh: у коді це 100vw і 100dvh.
+        Токени з src/styles/_tokens.scss; позначені NEW — нові для цієї задачі.
+      */
+      .dark {
+        --bg: #08090d; --bg2: #0d0f15; --surface: #121419; --surface2: #191c23;
+        --line: rgba(255, 255, 255, 0.07); --line2: rgba(255, 255, 255, 0.13);
+        --text: #f1f2f5; --muted: #a6aab4; --faint: #8c909b;
+        --accent: #2f7bff; --accent-text: #86b4ff; --accent-soft: rgba(47, 123, 255, 0.13);
+        --accent2: #ff7a45; --accent2-text: #ff9466; --accent2-soft: rgba(255, 122, 69, 0.12);
+        --on-accent2: #1a0a05; --ok: #5bd69b;
+        --scrim: rgba(3, 4, 7, 0.72); --guide-spot: rgba(134, 180, 255, 0.2);
+        --shadow-float: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 14px 36px -10px rgba(0, 0, 0, 0.75);
+        /* NEW: HUD-ролі */
+        --hud-surface: rgba(10, 13, 20, 0.74);
+        --hud-surface-strong: rgba(10, 13, 20, 0.9);
+        --hud-line: rgba(134, 180, 255, 0.28);
+        --hud-line-hi: rgba(134, 180, 255, 0.72);
+        --hud-glow: rgba(47, 123, 255, 0.3);
+        --hud-scan: rgba(134, 180, 255, 0.045);
+      }
+      .light {
+        --bg: #f6f6f4; --bg2: #eeeeeb; --surface: #ffffff; --surface2: #f4f4f2;
+        --line: rgba(14, 15, 20, 0.08); --line2: rgba(14, 15, 20, 0.15);
+        --text: #111318; --muted: #4d515c; --faint: #61656f;
+        --accent: #1c5fe0; --accent-text: #1a4fc0; --accent-soft: rgba(28, 95, 224, 0.08);
+        --accent2: #f2683a; --accent2-text: #c2410c; --accent2-soft: rgba(242, 104, 58, 0.09);
+        --on-accent2: #1a0a05; --ok: #178a57;
+        --scrim: rgba(17, 19, 24, 0.46); --guide-spot: rgba(255, 255, 255, 0.6);
+        --shadow-float: 0 1px 2px rgba(10, 20, 48, 0.06), 0 12px 32px -10px rgba(10, 20, 48, 0.3);
+        --hud-surface: rgba(250, 251, 253, 0.94);
+        --hud-surface-strong: rgba(250, 251, 253, 0.95);
+        --hud-line: rgba(28, 95, 224, 0.26);
+        --hud-line-hi: rgba(28, 95, 224, 0.75);
+        --hud-glow: rgba(28, 95, 224, 0.16);
+        --hud-scan: rgba(28, 95, 224, 0.035);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; padding: 32px; background: #1d1f24; color: #e6e7ea;
+        font-family: Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+      }
+      h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+      .note { margin: 0 0 24px; max-width: 900px; color: #a6aab4; font-size: 14px; line-height: 1.5; }
+      .row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; margin-bottom: 40px; }
+      figure { margin: 0; }
+      figcaption { margin-bottom: 10px; font: 500 12px/1.4 'Geist Mono', monospace; color: #a6aab4; letter-spacing: 0.04em; }
+
+      /* ---------- Кадр-екран ---------- */
+      .frame {
+        position: relative; overflow: clip; container: f / size;
+        background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.55;
+        border-radius: 6px; outline: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      /* Сторінка під затемненням (умовна) */
+      .page { position: absolute; inset: 0; padding: 22px 40px; }
+      .page .bar { display: flex; justify-content: space-between; align-items: center; height: 44px; border-bottom: 1px solid var(--line); }
+      .page .bar i { display: block; width: 120px; height: 12px; border-radius: 6px; background: var(--line2); }
+      .page .hero { margin-top: 12cqh; display: grid; gap: 14px; }
+      .page .hero i { display: block; height: clamp(28px, 5cqw, 64px); width: 46cqw; border-radius: 8px; background: var(--line2); }
+      .page .hero i + i { width: 34cqw; }
+      .page .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+      .page .tiles i { height: 160px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); }
+      .scrim { position: absolute; inset: 0; background: var(--scrim); }
+
+      /* ---------- Сцена аватара (праворуч, 70% висоти) ---------- */
+      .stage {
+        --gutter: clamp(24px, 5cqw, 80px);
+        position: absolute; right: var(--gutter); top: 15cqh;
+        height: 70cqh; aspect-ratio: 1 / 2; pointer-events: none;
+      }
+      .spot { position: absolute; inset: -6% -20%; background: radial-gradient(46% 44% at 50% 52%, var(--guide-spot), transparent 72%); }
+      /* Промінь проєктора: вузький унизу, ширшає догори */
+      .beam {
+        position: absolute; left: 0; right: 0; bottom: 2%; height: 78%;
+        background: linear-gradient(to top, var(--hud-glow), transparent 85%);
+        clip-path: polygon(30% 100%, 70% 100%, 100% 0, 0 0); opacity: 0.55;
+      }
+      .pad {
+        position: absolute; left: 14%; right: 14%; bottom: -3%; aspect-ratio: 8 / 1;
+        border: 1.5px solid var(--hud-line-hi); border-radius: 50%;
+        box-shadow: 0 0 24px var(--hud-glow), inset 0 0 16px var(--hud-glow);
+      }
+      .pad::after {
+        content: ''; position: absolute; inset: 22% 18%; border: 1px solid var(--hud-line); border-radius: 50%;
+      }
+      .character { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+
+      /* ---------- HUD-панель (ліворуч) ---------- */
+      .panel {
+        --gutter: clamp(24px, 5cqw, 80px);
+        position: absolute; left: var(--gutter); top: 50%; transform: translateY(-50%);
+        display: flex; flex-direction: column;
+        width: clamp(320px, calc(100cqw - 2 * var(--gutter) - 35cqh - 24px), 440px);
+        height: min(680px, calc(100cqh - 48px));
+        padding: 20px 24px 24px;
+        border: 1px solid var(--hud-line); border-radius: 6px;
+        background: var(--hud-surface); backdrop-filter: blur(14px) saturate(1.2);
+        box-shadow: 0 0 48px -12px var(--hud-glow), var(--shadow-float);
+        isolation: isolate; overflow: hidden;
+      }
+      /* Кутики-рамки 16 × 16, 2 px */
+      .panel::before {
+        --c: var(--hud-line-hi);
+        content: ''; position: absolute; inset: -1px; pointer-events: none; z-index: 2;
+        background:
+          linear-gradient(var(--c), var(--c)) top left / 16px 2px no-repeat,
+          linear-gradient(var(--c), var(--c)) top left / 2px 16px no-repeat,
+          linear-gradient(var(--c), var(--c)) top right / 16px 2px no-repeat,
+          linear-gradient(var(--c), var(--c)) top right / 2px 16px no-repeat,
+          linear-gradient(var(--c), var(--c)) bottom left / 16px 2px no-repeat,
+          linear-gradient(var(--c), var(--c)) bottom left / 2px 16px no-repeat,
+          linear-gradient(var(--c), var(--c)) bottom right / 16px 2px no-repeat,
+          linear-gradient(var(--c), var(--c)) bottom right / 2px 16px no-repeat;
+      }
+      /* Лінії сканування: 1 px через кожні 4 px */
+      .panel::after {
+        content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+        background: repeating-linear-gradient(to bottom, var(--hud-scan) 0 1px, transparent 1px 4px);
+      }
+      /* Світлова смуга, що повільно проходить згори донизу (у макеті — застигла) */
+      .sweep {
+        position: absolute; left: 0; right: 0; top: 30%; height: 96px; z-index: -1; pointer-events: none;
+        background: linear-gradient(to bottom, transparent, var(--hud-scan) 40%, var(--hud-glow) 50%, var(--hud-scan) 60%, transparent);
+        opacity: 0.35;
+      }
+
+      .head { display: flex; align-items: center; gap: 8px; min-height: 44px; flex: none; }
+      .who {
+        flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        font: 500 11.5px/1.5 'Geist Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-text);
+      }
+      .who::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 10px; vertical-align: middle; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+      .ib {
+        display: grid; place-items: center; width: 40px; height: 40px; padding: 0; flex: none;
+        border: 1px solid var(--hud-line); border-radius: 4px; background: transparent; color: var(--muted);
+      }
+      .ib.hover { border-color: var(--hud-line-hi); color: var(--text); }
+      .ib.on { border-color: color-mix(in srgb, var(--accent2) 45%, transparent); background: var(--accent2-soft); color: var(--accent2-text); }
+      .rule { flex: none; height: 1px; margin-top: 12px; background: linear-gradient(to right, var(--hud-line-hi) 48px, var(--hud-line) 48px); }
+
+      .talk {
+        display: flex; flex: 1; flex-direction: column; gap: 12px; min-height: 0; padding: 16px 0; overflow-y: auto;
+        mask-image: linear-gradient(to bottom, transparent 0, #000 32px);
+      }
+      .talk > :first-child { margin-top: auto; }
+      .line { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+      .topic { text-align: right; font: 500 11.5px/1 'Geist Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+      .topic b { font-weight: 500; color: var(--accent2-text); }
+      .bubble {
+        max-width: 100%; padding: 10px 14px; border: 1px solid var(--hud-line); border-radius: 8px 8px 2px 8px;
+        background: var(--accent-soft); font-size: 16px; font-weight: 500; line-height: 1.4;
+      }
+      .bubble.old { border-color: var(--line); background: transparent; color: var(--muted); font-weight: 400; }
+
+      .foot { display: flex; flex: none; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--hud-line); }
+      .menu { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 0; padding: 0; list-style: none; }
+      .tile {
+        position: relative; display: grid; grid-template-columns: 36px 1fr 16px; align-items: center; width: 100%;
+        min-height: 52px; padding: 8px 14px 8px 14px; border: 1px solid var(--hud-line); border-radius: 4px;
+        background: transparent; color: var(--text); text-align: left; font: inherit;
+      }
+      .tile::before { content: ''; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 3px; background: var(--accent2); transform: scaleY(0); }
+      .num { font: 500 12px/1 'Geist Mono', monospace; letter-spacing: 0.06em; color: var(--faint); }
+      .ai .num { color: var(--accent-text); }
+      .name { font-size: 15px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+      .chev { color: var(--faint); }
+      .tile.hover { border-color: var(--accent2); background: var(--accent2-soft); padding-left: 18px; }
+      .tile.hover::before { transform: scaleY(1); }
+      .tile.hover .num, .tile.hover .chev { color: var(--accent2-text); }
+      .tile.focus { outline: 2px solid var(--accent2-text); outline-offset: 3px; }
+
+      .progress { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+      .segs { display: flex; gap: 4px; }
+      .segs i { width: 20px; height: 3px; background: var(--line2); }
+      .segs .done { background: var(--muted); }
+      .segs .now { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 18px;
+        border: 1px solid var(--hud-line); border-radius: 4px; background: transparent; color: var(--text);
+        font: 500 15px/1 Geist, sans-serif; white-space: nowrap; text-decoration: none;
+      }
+      .btn.sm { height: 40px; padding: 0 12px 0 14px; font-size: 14px; }
+      .btn.primary { flex: 1; border-color: var(--accent2); background: var(--accent2); color: var(--on-accent2); font-weight: 600; }
+      .actions { display: flex; gap: 8px; }
+
+      /* Прощання: бульбашка ліворуч від обличчя */
+      .bye { position: absolute; top: 5%; right: 64%; white-space: nowrap; }
+
+      /* ---------- ≤900: аватар праворуч угорі, компактне меню внизу ---------- */
+      @container f (max-width: 900px) {
+        .stage { --gutter: 0px; top: 8px; right: 0; }
+        .panel {
+          left: 0; right: 0; top: auto; bottom: 0; transform: none; margin: 0 auto;
+          width: min(100%, 640px); height: auto; max-height: calc(79cqh - 8px);
+          padding: 12px 16px 16px; border-bottom: 0; border-radius: 8px 8px 0 0;
+          background: var(--hud-surface-strong);
+        }
+        .panel::before {
+          background:
+            linear-gradient(var(--c), var(--c)) top left / 16px 2px no-repeat,
+            linear-gradient(var(--c), var(--c)) top left / 2px 16px no-repeat,
+            linear-gradient(var(--c), var(--c)) top right / 16px 2px no-repeat,
+            linear-gradient(var(--c), var(--c)) top right / 2px 16px no-repeat;
+        }
+        .ib { width: 44px; height: 44px; }
+        .rule { margin-top: 8px; }
+        .talk { flex: none; height: 104px; padding: 8px 0 12px; mask-image: linear-gradient(to bottom, transparent 0, #000 20px); }
+        .foot { flex: 0 1 auto; padding-top: 12px; overflow-y: auto; min-height: 0; }
+        .menu { grid-template-columns: 1fr 1fr; }
+        .tile { grid-template-columns: 28px 1fr; min-height: 48px; padding: 6px 10px; }
+        .chev { display: none; }
+        .name { font-size: 14.5px; line-height: 1.2; }
+        .progress { min-height: 44px; }
+        .btn.sm { height: 44px; }
+        .bye { top: 4%; right: 70%; }
+      }
+      /* Низький ландшафт: знову поруч, меню ліворуч у дві колонки */
+      @container f (max-width: 900px) and (max-height: 500px) {
+        .stage { top: 15cqh; right: 16px; }
+        .panel {
+          left: 16px; right: auto; top: 12px; bottom: 12px; margin: 0;
+          width: min(440px, calc(100cqw - 35cqh - 56px)); max-height: none;
+          padding: 10px 16px 14px; border-bottom: 1px solid var(--hud-line); border-radius: 6px;
+        }
+        .talk { flex: 1; height: auto; min-height: 72px; }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>guide-hud — HUD-меню ліворуч, аватар праворуч 70% висоти</h1>
+    <p class="note">
+      Кадри мають розмір реального вікна; у коді <code>cqw/cqh</code> = <code>vw/dvh</code>. Помаранчевий — лише дія та
+      ховер (як на сайті), синій — «голограма»: рамки, кутики, промінь, сканування.
+    </p>
+
+    <div class="row" id="rows"></div>
+
+    <template id="tpl-stage">
+      <div class="stage">
+        <div class="spot"></div>
+        <div class="beam"></div>
+        <div class="pad"></div>
+        <img class="character" src="../avatar-guide/bohdan-v2.png" alt="" />
+      </div>
+    </template>
+
+    <script>
+      // Тексти з src/i18n (en / ua)
+      const T = {
+        en: {
+          who: 'Bohdan · guide', skip: 'Skip', go: 'Open the page', back: 'Other topics', bye: 'Bye!',
+          topics: ['Experience', 'AI agents', 'Projects', 'Skills', 'Courses', 'Contacts'],
+          greet: [["Hi! I'm Bohdan."], ["I'm a React / Next.js developer", 'with 3.5+ years', 'of commercial experience.'], ['What would you like', 'to hear about?']],
+          exp: [['For three years', 'I built software', 'at SkyService POS.'], ['1,000+ restaurants and shops', 'run it.']],
+        },
+        ua: {
+          who: 'Богдан · гід', skip: 'Пропустити', go: 'Відкрити сторінку', back: 'Інші теми', bye: 'Бувай!',
+          topics: ['Досвід роботи', 'AI-агенти', 'Проєкти', 'Навички', 'Курси й сертифікати', 'Контакти'],
+          greet: [['Привіт! Я Богдан.'], ['Я React / Next.js розробник,', '3,5+ роки', 'комерційного досвіду.'], ['Про що розповісти?']],
+          exp: [['Три роки я створював програми', 'у SkyService POS.'], ['Ними користуються понад 1000 закладів', 'і магазинів.']],
+        },
+      };
+      // Іконки (ті самі шляхи, що в Icons.tsx)
+      const ICON = {
+        sound: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+        close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+        chev: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+        skip: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 7 7-7 7M13 5l7 7-7 7"/></svg>',
+        up: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+        left: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+      };
+
+      /**
+       * Збирає HTML бульбашок для списку реплік.
+       * @param lines - репліки (масиви бульбашок)
+       * @param liveIndex - індекс поточної репліки; решта — «старі»
+       * @returns розмітка реплік
+       */
+      function talkHtml(lines, liveIndex) {
+        return lines
+          .map((b, i) => `<div class="line">${b.map((x) => `<div class="bubble ${i === liveIndex ? '' : 'old'}">${x}</div>`).join('')}</div>`)
+          .join('');
+      }
+
+      /**
+       * Будує один кадр-екран гіда.
+       * @param o - параметри кадру: розмір, тема, мова, стан
+       * @returns елемент figure з кадром
+       */
+      function frame(o) {
+        const t = T[o.lang];
+        const fig = document.createElement('figure');
+        fig.innerHTML = `<figcaption>${o.caption}</figcaption>`;
+        const f = document.createElement('div');
+        f.className = `frame ${o.theme}`;
+        f.style.width = o.w + 'px';
+        f.style.height = o.h + 'px';
+        f.innerHTML = `<div class="page"><div class="bar"><i></i><i style="width:220px"></i></div><div class="hero"><i></i><i></i></div><div class="tiles"><i></i><i></i><i></i></div></div><div class="scrim"></div>`;
+        f.append(document.getElementById('tpl-stage').content.cloneNode(true));
+        if (o.state === 'bye') {
+          f.querySelector('.stage').insertAdjacentHTML('beforeend', `<div class="bubble bye">${t.bye}</div>`);
+          fig.append(f);
+          return fig;
+        }
+        let talk = '', foot = '';
+        // На вузьких кадрах стрічка коротка: показуємо лише те, що видно після прокрутки донизу
+        const narrow = o.w <= 900;
+        if (o.state === 'menu') {
+          talk = narrow ? talkHtml(t.greet.slice(2), 0) : talkHtml(t.greet, 2);
+          foot = `<ul class="menu">${t.topics
+            .map((n, i) => `<li><button class="tile ${i === 1 ? 'ai' : ''} ${o.hover === i ? 'hover' : ''} ${o.focus === i ? 'focus' : ''}"><span class="num">0${i + 1}</span><span class="name">${n}</span><span class="chev">${ICON.chev}</span></button></li>`)
+            .join('')}</ul>`;
+        } else if (o.state === 'talk') {
+          talk = narrow ? talkHtml(t.exp.slice(1), 0) : `<div class="line"><div class="topic"><b>01</b> · ${t.topics[0]}</div></div>` + talkHtml(t.exp, 1);
+          foot = `<div class="progress"><span class="segs"><i class="done"></i><i class="now"></i><i></i><i></i></span><button class="btn sm">${t.skip} ${ICON.skip}</button></div>`;
+        } else {
+          talk = narrow ? talkHtml(t.exp.slice(1), 0) : `<div class="line"><div class="topic"><b>01</b> · ${t.topics[0]}</div></div>` + talkHtml(t.exp, 1);
+          foot = `<div class="actions"><a class="btn primary">${t.go} ${ICON.up}</a><button class="btn">${ICON.left} ${t.back}</button></div>`;
+        }
+        f.insertAdjacentHTML(
+          'beforeend',
+          `<div class="panel"><div class="sweep"></div>
+            <div class="head"><span class="who">${t.who}</span><button class="ib ${o.muted ? 'on' : ''}">${ICON.sound}</button><button class="ib">${ICON.close}</button></div>
+            <div class="rule"></div>
+            <div class="talk">${talk}</div>
+            <div class="foot">${foot}</div>
+          </div>`,
+        );
+        fig.append(f);
+        return fig;
+      }
+
+      // Перелік кадрів: десктоп, телефон, низький ландшафт, прощання
+      const frames = [
+        { caption: '1440 × 900 · dark · EN · меню (ховер на 03)', w: 1440, h: 900, theme: 'dark', lang: 'en', state: 'menu', hover: 2 },
+        { caption: '1280 × 800 · light · UA · меню (фокус на 01)', w: 1280, h: 800, theme: 'light', lang: 'ua', state: 'menu', focus: 0 },
+        { caption: '1280 × 720 · dark · UA · тема, репліка звучить, звук вимкнено', w: 1280, h: 720, theme: 'dark', lang: 'ua', state: 'talk', muted: true },
+        { caption: '1024 × 640 · light · EN · тема дозвучала: дії', w: 1024, h: 640, theme: 'light', lang: 'en', state: 'done' },
+        { caption: '390 × 844 · dark · UA · меню', w: 390, h: 844, theme: 'dark', lang: 'ua', state: 'menu' },
+        { caption: '390 × 844 · light · EN · тема звучить', w: 390, h: 844, theme: 'light', lang: 'en', state: 'talk' },
+        { caption: '360 × 640 · dark · UA · меню (низький телефон)', w: 360, h: 640, theme: 'dark', lang: 'ua', state: 'menu' },
+        { caption: '768 × 1024 · dark · UA · дії', w: 768, h: 1024, theme: 'dark', lang: 'ua', state: 'done' },
+        { caption: '844 × 390 · dark · UA · низький ландшафт, меню', w: 844, h: 390, theme: 'dark', lang: 'ua', state: 'menu' },
+        { caption: '1280 × 720 · dark · прощання «Бувай!»', w: 1280, h: 720, theme: 'dark', lang: 'ua', state: 'bye' },
+        { caption: '390 × 844 · light · прощання', w: 390, h: 844, theme: 'light', lang: 'ua', state: 'bye' },
+      ];
+      // Контейнер кадрів
+      const rows = document.getElementById('rows');
+      // Фільтр кадрів для перегляду: ?only=4,5,6
+      const only = new URLSearchParams(location.search).get('only');
+      // Індекси кадрів, які показати
+      const pick = only ? only.split(',').map(Number) : frames.map((_, i) => i);
+      pick.forEach((i) => rows.append(frame(frames[i])));
+      // Як у коді: стрічка розмови прокручена до найновішої бульбашки
+      document.querySelectorAll('.talk').forEach((el) => (el.scrollTop = el.scrollHeight));
+    </script>
+  </body>
+</html>

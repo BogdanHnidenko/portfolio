@@ -103,6 +103,21 @@ afterEach(() => {
 });
 
 describe('гід', () => {
+  it('тримає сцену поза панеллю, а прощання показує на тому самому canvas', async () => {
+    renderApp();
+    await open();
+    // Сцена персонажа до закриття
+    const stage = screen.getByTestId('avatar-canvas');
+    expect(screen.getByTestId('avatar-panel')).not.toContainElement(stage);
+    fireEvent.click(screen.getByTestId('avatar-close'));
+    expect(screen.getByTestId('avatar-canvas')).toBe(stage);
+    // Бульбашка прощання лежить поряд зі сценою, поза прихованою від скрінрідера частиною
+    const bubble = screen.getByTestId('avatar-goodbye-bubble');
+    expect(screen.getByTestId('avatar-goodbye')).not.toContainElement(bubble);
+    expect(bubble.closest('[aria-hidden="true"]')).toBeNull();
+    expect(bubble.closest('[aria-live="polite"]')).not.toBeNull();
+  });
+
   it('не створює персонажа до кліку', () => {
     renderApp();
     expect(screen.getByTestId('avatar-toggle')).toHaveTextContent('Meet my guide');

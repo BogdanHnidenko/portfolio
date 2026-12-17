@@ -4,7 +4,7 @@ import type { GuideTopicId } from '../../i18n/types';
 import { useSettings } from '../../store/settings';
 import ui from '../../styles/ui.module.scss';
 import { cx } from '../../utils/cx';
-import { ArrowLeftIcon, ArrowUpRightIcon, CloseIcon, SkipIcon, SoundIcon, SoundOffIcon } from '../icons/Icons';
+import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, CloseIcon, SkipIcon, SoundIcon, SoundOffIcon } from '../icons/Icons';
 import {
   bubblePause,
   conversationReducer,
@@ -46,9 +46,10 @@ export interface GuidePanelProps {
 }
 
 /**
- * Діалог гіда: затемнення, шапка, розмова бульбашками, меню тем чи дії теми та сцена з персонажем.
+ * Діалог гіда: затемнення, сцена з персонажем праворуч і HUD-панель (шапка, розмова бульбашками, меню тем чи дії теми).
  * Монтується на кожне відкриття, тож розмова починається спочатку.
- * Під час прощання від панелі лишаються тільки сцена з персонажем і бульбашка; діалогом вона вже не є.
+ * Сцена — сусід панелі, а не її дитина: `transform`-анімація панелі зламала б `position: fixed` сцени.
+ * Під час прощання лишаються тільки сцена з персонажем і бульбашка; панель порожня й діалогом вже не є.
  * @param props - стан закриття та прощання, корінь сторінки й обробник закриття
  */
 export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelProps) {
@@ -75,8 +76,6 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
   const { status, avatar, enterDelay, canWave } = useCharacter(canvasRef);
   // Кількість блоків, для яких обдумування вже закінчилось
   const [thoughtBlocks, setThoughtBlocks] = useState(1);
-  // Висота панелі в мить закриття: без вмісту шторка стиснулась би й персонаж зʼїхав би
-  const [frozenHeight, setFrozenHeight] = useState(0);
 
   // Поки модуль вантажиться, розмова не йде
   const loading = status === 'loading';
@@ -118,11 +117,8 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
   // Чи показувати кнопку пропуску
   const canSkip = !loading && !menu && !(lastLine && talk.bubble >= bubbles.length && !sounding);
 
-  /** Закриває без переходу на сторінку, запамʼятавши розмір панелі для прощання. */
-  const dismiss = () => {
-    setFrozenHeight(panelRef.current?.offsetHeight ?? 0);
-    onClose(undefined, canWave);
-  };
+  /** Закриває без переходу на сторінку; персонаж прощається, якщо поза готова. */
+  const dismiss = () => onClose(undefined, canWave);
 
   useDialog(panelRef, rootRef, dismiss, !leaving);
   useGaze(leaving ? null : avatar, canvasRef, menu);
@@ -223,10 +219,42 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
   return (
     <div className={s.dialog} data-closing={closing ? '' : undefined} data-leaving={leaving ? '' : undefined}>
       {!leaving && <div className={s.overlay} onClick={dismiss} data-testid="avatar-overlay" aria-hidden="true" />}
+      <div className={s.scene}>
+        {status !== 'fallback' && (
+          <div
+            className={cx(s.stage, status === 'ready' && s.landing)}
+            style={{ '--enter-delay': `${enterDelay}ms` } as CSSProperties}
+            data-testid="avatar-canvas"
+            aria-hidden="true"
+          >
+            <div className={s.spot} />
+            <div className={s.beam} />
+            <div className={s.pad} />
+            <canvas ref={canvasRef} className={cx(s.character, status === 'ready' && s.entering)} width={887} height={1774} />
+            {loading && (
+              <div className={s.loader}>
+                <span className={s.squares}>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className={s.loaderText}>{t.guide.loading}</span>
+              </div>
+            )}
+          </div>
+        )}
+        {/* Жива область існує завжди, інакше скрінрідер не оголосить прощання */}
+        <div className={s.farewell} aria-live="polite">
+          {leaving && (
+            <div className={cx(s.bubble, s.farewellBubble)} data-testid="avatar-goodbye-bubble">
+              {t.guide.bye}
+            </div>
+          )}
+        </div>
+      </div>
       <div
         ref={panelRef}
         className={cx(s.panel, status === 'fallback' && s.noCanvas)}
-        style={leaving && frozenHeight ? { height: frozenHeight } : undefined}
         role={leaving ? undefined : 'dialog'}
         aria-modal={leaving ? undefined : true}
         aria-labelledby={leaving ? undefined : titleId}
@@ -238,6 +266,8 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
             {t.guide.title}
           </h2>
         )}
+        {/* Світлова смуга сканування поверх фону панелі */}
+        {!leaving && <div className={s.sweep} aria-hidden="true" />}
         {!leaving && (
           <div className={s.head}>
             <span className={s.who}>{t.guide.who}</span>
@@ -260,6 +290,7 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
             </button>
           </div>
         )}
+        {!leaving && <div className={s.rule} aria-hidden="true" />}
         {!leaving && (
           <div ref={talkRef} className={s.talk} aria-live="polite" tabIndex={-1}>
             {loading ? (
@@ -312,7 +343,7 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
                 {canSkip && (
                   <button
                     type="button"
-                    className={cx(ui.btn, s.skip)}
+                    className={cx(ui.btn, s.hudButton, s.skip)}
                     onClick={() => {
                       voice.stop();
                       dispatch({ type: 'skip', speech });
@@ -337,6 +368,7 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
                     >
                       <span className={s.number}>{String(index + 1).padStart(2, '0')}</span>
                       <span className={s.name}>{t.guide.topics[id]}</span>
+                      <ArrowRightIcon className={s.chevron} />
                     </button>
                   </li>
                 ))}
@@ -352,40 +384,14 @@ export function GuidePanel({ closing, leaving, rootRef, onClose }: GuidePanelPro
                 >
                   {t.guide.go} <ArrowUpRightIcon size={15} />
                 </a>
-                <button type="button" className={ui.btn} onClick={() => dispatch({ type: 'open', block: 'back' })} data-testid="avatar-back">
+                <button
+                  type="button"
+                  className={cx(ui.btn, s.hudButton)}
+                  onClick={() => dispatch({ type: 'open', block: 'back' })}
+                  data-testid="avatar-back"
+                >
                   <ArrowLeftIcon /> {t.guide.back}
                 </button>
-              </div>
-            )}
-          </div>
-        )}
-        {/* Жива область існує завжди, інакше скрінрідер не оголосить прощання */}
-        <div className={s.farewell} aria-live="polite">
-          {leaving && (
-            <div className={cx(s.bubble, s.farewellBubble)} data-testid="avatar-goodbye-bubble">
-              {t.guide.bye}
-            </div>
-          )}
-        </div>
-        {status !== 'fallback' && (
-          <div className={s.stage} data-testid="avatar-canvas" aria-hidden="true">
-            <div className={s.spot} />
-            <div className={s.floor} />
-            <canvas
-              ref={canvasRef}
-              className={cx(s.character, status === 'ready' && s.entering)}
-              style={{ '--enter-delay': `${enterDelay}ms` } as CSSProperties}
-              width={887}
-              height={1774}
-            />
-            {loading && (
-              <div className={s.loader}>
-                <span className={s.squares}>
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className={s.loaderText}>{t.guide.loading}</span>
               </div>
             )}
           </div>
