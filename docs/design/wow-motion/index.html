@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="uk" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Богдан Гніденко · Світлова дуга у русі</title>
+<link rel="stylesheet" href="mask.css">
+<link rel="stylesheet" href="wow.css">
+</head>
+<body data-mode="wow" data-lang="uk" class="booting">
+
+<!-- Глобальне полотно: світлова дуга, орбіти, горизонт, пил -->
+<canvas id="arc" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="bloom" id="bloom" aria-hidden="true"></div>
+
+<!-- Вступ -->
+<div class="intro-ov" id="intro" aria-hidden="true">
+  <div class="intro-logo" id="intro-logo"><span class="bh">BH</span><i class="id" id="intro-dot"></i></div>
+  <button class="intro-skip" id="intro-skip" type="button"><span lang="uk">Пропустити</span><span lang="en">Skip</span><kbd>Esc</kbd></button>
+</div>
+
+<!-- Шаблон рядків налаштувань (вставляється в панель і в мобільне меню) -->
+<template id="tpl-rows">
+  <div class="rowline lang-row">
+    <span class="rl"><span lang="uk">Мова</span><span lang="en">Language</span></span>
+    <div class="seg" data-seg="lang" role="group" aria-label="Мова">
+      <i class="seg-i"></i>
+      <button type="button" data-lang="uk" class="on" id="__lang-ua">UA</button>
+      <button type="button" data-lang="en" id="__lang-en">EN</button>
+    </div>
+  </div>
+  <button type="button" class="rowline" data-action="theme" id="__theme-toggle" role="switch" aria-checked="false">
+    <span class="row"><svg class="sunmoon" viewBox="0 0 24 24" aria-hidden="true"><mask id="__mm"><rect x="0" y="0" width="24" height="24" fill="#fff"/><circle class="mc" cx="24" cy="2" r="6" fill="#000"/></mask><circle class="core" cx="12" cy="12" r="5" mask="url(#__mm)"/><g class="rays"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.2 1.2m11.6 11.6L19 19M5 19l1.2-1.2m11.6-11.6L19 5"/></g></svg><span lang="uk">Світла тема</span><span lang="en">Light theme</span></span>
+    <i class="switch"></i>
+  </button>
+  <button type="button" class="rowline fx-row" data-action="fx" id="__effects-toggle" role="switch" aria-checked="true">
+    <span class="row"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M10 3q0 8 8 9-8 1-8 9-1-8-8-9 7-1 8-9Z"/><path class="s2" d="M19 2v6M16 5h6"/></svg><span class="two"><b><span lang="uk">Анімаційні ефекти</span><span lang="en">Motion effects</span></b><small class="fxmode"><span lang="uk" class="m-wow">Вау-режим</span><span lang="uk" class="m-cl">Звичайний</span><span lang="en" class="m-wow">Wow mode</span><span lang="en" class="m-cl">Classic</span></small></span></span>
+    <i class="switch"></i>
+  </button>
+</template>
+
+<!-- Хедер -->
+<header id="site-header">
+  <a class="brand" id="logo-link" href="#s1" aria-label="Головна" data-cursor="link" data-nav="s1">
+    <span class="bh">BH</span><span class="bd" aria-hidden="true"><i class="tr"></i><i class="tr"></i><i class="tr"></i><i class="tr"></i><i class="tr"></i><i class="tr"></i><i class="d"></i></span>
+  </a>
+
+  <nav class="group nav" id="nav-desktop" aria-label="Навігація">
+    <i class="glass" aria-hidden="true"></i>
+    <a class="nav-link" id="nav-link-home" href="#s1" data-nav="s1" data-cursor="link"><span lang="uk">Головна</span><span lang="en">Home</span></a>
+    <a class="nav-link" id="nav-link-work" href="#s3" data-nav="s3" data-cursor="link"><span lang="uk">Роботи</span><span lang="en">Work</span></a>
+    <a class="nav-link" id="nav-link-about" href="#s2" data-nav="s2" data-cursor="link"><span lang="uk">Про мене</span><span lang="en">About</span></a>
+    <a class="nav-link" id="nav-link-courses" href="#" data-nav="courses" data-cursor="link"><span lang="uk">Курси</span><span lang="en">Courses</span></a>
+    <a class="nav-link" id="nav-link-contact" href="#s6" data-nav="s6" data-cursor="link"><span lang="uk">Контакти</span><span lang="en">Contact</span></a>
+  </nav>
+
+  <div class="hright">
+    <div class="settings" id="settings">
+      <div class="pop" id="header-settings-menu" role="dialog" aria-label="Налаштування" hidden>
+        <div class="pop-rows" data-prefix=""></div>
+      </div>
+      <button class="gbtn sliders" id="header-settings-toggle" type="button" aria-label="Налаштування" aria-expanded="false" data-cursor="link">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 17h18"/><circle class="k1" cx="8" cy="7" r="2.4"/><circle class="k2" cx="16" cy="17" r="2.4"/></svg>
+        <svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <button class="pill cv" id="cv-header" type="button" data-cursor="link" data-magnet="6">
+      <i class="edge" aria-hidden="true"></i>
+      <span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg></span>
+      <span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>
+      <span class="lab"><span class="full"><span lang="uk">Завантажити CV</span><span lang="en">Download CV</span></span><span class="short">CV</span></span>
+      <span class="lab done" aria-hidden="true"><span lang="uk">Готово</span><span lang="en">Saved</span></span>
+    </button>
+    <button class="gbtn burger" id="menu-toggle" type="button" aria-label="Відкрити меню" aria-expanded="false">
+      <span class="bl"><i></i><i></i></span>
+    </button>
+  </div>
+</header>
+
+<!-- Мобільне меню -->
+<div class="mm-scrim" id="mm-scrim"></div>
+<div class="mmenu" id="mobile-menu" role="dialog" aria-label="Меню" hidden>
+  <nav class="mm-nav">
+    <a id="mmenu-link-home" href="#s1" data-nav="s1"><span lang="uk">Головна</span><span lang="en">Home</span></a>
+    <a id="mmenu-link-work" href="#s3" data-nav="s3"><span lang="uk">Роботи</span><span lang="en">Work</span></a>
+    <a id="mmenu-link-about" href="#s2" data-nav="s2"><span lang="uk">Про мене</span><span lang="en">About</span></a>
+    <a id="mmenu-link-courses" href="#" data-nav="courses"><span lang="uk">Курси</span><span lang="en">Courses</span></a>
+    <a id="mmenu-link-contact" href="#s6" data-nav="s6"><span lang="uk">Контакти</span><span lang="en">Contact</span></a>
+  </nav>
+  <div class="pop-rows" data-prefix="menu-"></div>
+</div>
+
+<!-- Кнопка виклику голосового аватара (сам гід не змінюється) -->
+<button class="talk" id="avatar-toggle" type="button" data-cursor="link" data-magnet="5">
+  <i class="ripple" aria-hidden="true"></i>
+  <i class="wavepulse" aria-hidden="true"></i>
+  <span class="face" aria-hidden="true"><i class="face-bg"></i><i class="face-fig f0"></i><i class="face-fig f1"></i></span>
+  <span class="tx"><strong><span lang="uk">Розповісти про мене</span><span lang="en">Meet my guide</span></strong><small><span lang="uk">Голосовий гід</span><span lang="en">Voice guide</span></small></span>
+  <span class="wave" aria-hidden="true"><i style="--h:6px"></i><i style="--h:14px"></i><i style="--h:24px"></i><i style="--h:12px"></i><i style="--h:19px"></i><i style="--h:9px"></i><i style="--h:5px"></i></span>
+</button>
+
+<!-- Кастомний курсор -->
+<div class="mcur" id="cursor" aria-hidden="true"><i class="cd"></i><i class="cr"></i><span class="cl"><span lang="uk">Відкрити ↗</span><span lang="en">Open ↗</span></span></div>
+
+<!-- Телефони FieldQuote: одна фіксована 3D-сцена, яку веде прокручування -->
+<div class="phones" id="phones" aria-hidden="true">
+  <div class="ph-floor"></div>
+  <div class="ph" data-ph="left"><div class="ph-sh"></div><div class="ph-box"></div></div>
+  <div class="ph" data-ph="right"><div class="ph-sh"></div><div class="ph-box"></div></div>
+  <div class="ph" data-ph="center"><div class="ph-sh"></div><div class="ph-box"></div></div>
+</div>
+
+<!-- Мітки технологій у 3D-сфері -->
+<div class="techs" id="techs" aria-hidden="false"></div>
+
+<main id="story">
+
+<!-- 01 · Портрет -->
+<section class="scene hero" id="s1" style="--len:1.3">
+ <div class="pin" data-z="2">
+  <div class="stage-glow" id="stage-glow"></div>
+  <div class="ring-static"><i></i></div>
+  <div class="anchor" id="anchor"></div>
+  <div class="portrait-wrap" id="portrait-wrap">
+    <div class="portrait" id="portrait"><div class="photo"></div><div class="photo-fx"></div></div>
+  </div>
+  <div class="intro-copy" id="hero-copy">
+    <div class="status" id="hero-status"><span lang="uk">Відкритий до віддаленої роботи</span><span lang="en">Open to remote work · Worldwide</span></div>
+    <h1 id="hero-name">
+      <span class="nm" id="nm-first"><span lang="uk" data-split>Богдан</span><span lang="en" data-split>Bohdan</span></span>
+      <em class="sn" id="nm-last"><span class="sn-t"><span lang="uk">Гніденко</span><span lang="en">Hnidenko</span></span><b class="dot" id="name-dot"></b></em>
+    </h1>
+    <p class="role" id="hero-headline"><span lang="uk">React / Next.js розробник</span><span lang="en">React / Next.js Developer</span></p>
+    <div class="tech">TypeScript<i></i>Vue.js<i></i>Node.js</div>
+    <div class="actions">
+      <a class="pill hot" id="view-work" href="#s3" data-nav="s3" data-cursor="link" data-magnet="5"><span lang="uk">Мої роботи</span><span lang="en">View work</span><svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      <button class="pill cv ghost" id="cv-hero" type="button" data-cursor="link" data-magnet="5"><i class="edge" aria-hidden="true"></i><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg></span><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span><span class="lab"><span class="full"><span lang="uk">Завантажити CV</span><span lang="en">Download CV</span></span><span class="short">CV</span></span><span class="lab done" aria-hidden="true"><span lang="uk">Готово</span><span lang="en">Saved</span></span></button>
+    </div>
+  </div>
+  <div class="foot" id="hero-foot">
+    <a class="scroll" href="#s2" data-nav="s2" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></svg><span lang="uk">Гортайте далі</span><span lang="en">Scroll to explore</span></a>
+    <div class="langs"><svg viewBox="0 0 24 24"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM2.5 12h19M12 2.5q-8 9.5 0 19 8-9.5 0-19Z"/></svg><span lang="uk">Англійська B2 · Українська — рідна</span><span lang="en">English B2 · Ukrainian native</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- 02 · Досвід -->
+<section class="scene manifest" id="s2" style="--len:2">
+ <div class="pin" data-z="3">
+  <div class="chapter" data-r="ch"><span>02</span><b></b><span lang="uk">Створюю</span><span lang="en">Build &amp; ship</span></div>
+  <h2 class="lit" id="lit"><span lang="uk" data-words>Роблю продукти від початку до <em>релізу.</em></span><span lang="en" data-words>I ship products <em>end to end.</em></span></h2>
+  <p class="lead" data-r="lead"><span lang="uk">Від POS для 1 000+ закладів до власного застосунку в обох сторах.</span><span lang="en">From a POS used by 1,000+ venues to my own app in both stores.</span></p>
+  <div class="metrics" id="metrics">
+    <div class="m" data-m="0"><div class="mk"><strong class="odo" data-odo="3,5+"></strong></div><span class="mt"><span lang="uk">роки комерційного досвіду</span><span lang="en">years of commercial experience</span></span></div>
+    <div class="m big" data-m="1"><div class="mk"><strong class="odo" data-odo="1 000+"></strong></div><span class="mt"><span lang="uk">ресторанів і магазинів на POS, над яким я працював</span><span lang="en">restaurants and stores on the POS I worked on</span></span></div>
+    <div class="m big" data-m="2"><div class="mk"><strong class="odo" data-odo="~7"></strong></div><span class="mt"><span lang="uk">днів на MVP FieldQuote з AI-агентами</span><span lang="en">days to build the FieldQuote MVP with AI agents</span></span></div>
+  </div>
+ </div>
+</section>
+
+<!-- 03 · Роботи -->
+<section class="scene works" id="s3" style="--len:2">
+ <div class="pin" data-z="4">
+  <div class="chapter" data-r="ch"><span>03</span><b></b><span lang="uk">Вибрані роботи</span><span lang="en">Selected work</span></div>
+  <h2 class="wk-h" id="works-h"><span lang="uk">Вибрані <em>роботи</em></span><span lang="en">Selected <em>work</em></span></h2>
+  <div class="rows" id="rows">
+    <a class="row" href="#s3" data-i="0" data-cursor="project" id="work-pos">
+      <div class="r-t"><small class="micro">SkyService POS</small><h3><span lang="uk">POS-термінал</span><span lang="en">POS terminal</span></h3></div>
+      <p><span lang="uk">Рендер каталогу з 1 000+ позицій на Vue.js 3.</span><span lang="en">Catalog render for 1,000+ items in Vue.js 3.</span></p>
+      <div class="result r1"><span lang="uk">10–20 с → <em>&lt;1 с</em></span><span lang="en">10–20 s → <em>&lt;1 s</em></span></div>
+      <span class="arr"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
+    </a>
+    <a class="row" href="#s4" data-i="1" data-cursor="project" id="work-fq">
+      <div class="r-t"><small class="micro">iOS + Android</small><h3>FieldQuote</h3></div>
+      <p><span lang="uk">Офлайн-кошториси, інвойси та підпис клієнта для контракторів.</span><span lang="en">Offline-first quotes, invoices and client signatures for contractors.</span></p>
+      <div class="result"><span lang="uk">App Store · Google Play</span><span lang="en">App Store · Google Play</span></div>
+      <span class="arr"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
+    </a>
+    <a class="row" href="#s5" data-i="2" data-cursor="project" id="work-ai">
+      <div class="r-t"><small class="micro">Claude Code</small><h3><span lang="uk">Мої власні AI-агенти</span><span lang="en">My own AI agents</span></h3></div>
+      <p><span lang="uk">Команда для розробки й агент, що сортує мій Gmail у Telegram.</span><span lang="en">A team for development and a daily agent that sorts my Gmail into Telegram.</span></p>
+      <div class="result"><span lang="uk">6 агентів + Gmail</span><span lang="en">6 agents + Gmail</span></div>
+      <span class="arr"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
+    </a>
+  </div>
+  <div class="peek" id="peek" aria-hidden="true">
+    <div class="pk pk0"><div class="pk-t"><i></i><i></i><i></i><span>SkyService POS</span></div><div class="pk-grid"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="pk-m"><s>10–20 s</s><span>→</span><strong>&lt;1 s</strong></div></div>
+    <div class="pk pk1"><div class="pk-ph"></div></div>
+    <div class="pk pk2"><div class="pk-t"><i></i><i></i><i></i><span>claude · team</span></div><ul><li><b>designer</b> mockup ready</li><li><b>backend</b> api + tests</li><li><b>web</b> build passed</li><li><b>mobile</b> expo ok</li><li><b>qa</b> 0 issues</li><li><b>reviewer</b> approved</li><li class="g"><b>gmail → telegram</b> 07:30</li></ul></div>
+  </div>
+  <div class="ghost-hint" id="works-hint"><span lang="uk">Наведіть на роботу</span><span lang="en">Hover a project</span></div>
+ </div>
+</section>
+
+<!-- 04 · FieldQuote -->
+<section class="scene phone" id="s4" style="--len:3.4">
+ <div class="pin" data-z="5">
+  <div class="chapter" data-r="ch"><span>04</span><b></b><span lang="uk">FieldQuote · iOS та Android</span><span lang="en">FieldQuote · iOS &amp; Android</span></div>
+  <h2 class="words3" id="words3">
+    <span class="wl"><span class="wi"><span lang="uk">Кошторис.</span><span lang="en">Quote.</span></span></span>
+    <span class="wl"><span class="wi"><span lang="uk">Рахунок.</span><span lang="en">Invoice.</span></span></span>
+    <span class="wl"><span class="wi"><em><span lang="uk">Підпис.</span><span lang="en">Sign.</span></em></span></span>
+  </h2>
+  <div class="ph-caption" id="ph-cap"><span lang="uk">Офлайн · iOS · Android</span><span lang="en">Offline · iOS · Android</span></div>
+ </div>
+</section>
+
+<!-- 05 · Стек -->
+<section class="scene stack" id="s5" style="--len:2">
+ <div class="pin" data-z="6">
+  <div class="chapter" data-r="ch"><span>05</span><b></b><span lang="uk">Стек</span><span lang="en">Stack</span></div>
+  <h2 class="stk-h" id="stack-h"><span class="sl"><span class="wi">React<b class="period">.</b></span></span><span class="sl"><span class="wi"><em>Next.js</em></span></span></h2>
+  <p class="lead" id="stack-p">TypeScript · Vue.js 3 · React Native<br>Node.js · PostgreSQL · Claude Code</p>
+  <div class="orbit-static" aria-hidden="true"><div class="ring-static o"><i></i></div><strong>BH<b class="period">.</b></strong><i style="--a:0deg"></i><i style="--a:17deg"></i><i style="--a:34deg"></i><i style="--a:51deg"></i><i style="--a:68deg"></i><i style="--a:85deg"></i><i style="--a:102deg"></i><i style="--a:119deg"></i><i style="--a:136deg"></i><i style="--a:153deg"></i></div>
+  <div class="core" id="core"><strong>BH<b class="period">.</b></strong></div>
+  <div class="hint-sphere" id="sphere-hint"><span lang="uk">Рухайте курсором · клік — на передній план</span><span lang="en">Move to steer · click to bring forward</span></div>
+ </div>
+</section>
+
+<!-- 06 · Контакти -->
+<section class="scene contact" id="s6" style="--len:1">
+ <div class="pin" data-z="7">
+  <div class="horizon-static"></div>
+  <div class="chapter" data-r="ch"><span>06</span><b></b><span lang="uk">Поговорімо</span><span lang="en">Let’s talk</span></div>
+  <h2 id="fin-h"><span class="fl"><span class="wi"><span lang="uk">Відкритий до повної</span><span lang="en">Open to full-time,</span></span></span><span class="fl"><span class="wi"><span lang="uk">зайнятості, контракту</span><span lang="en">contract and freelance</span></span></span><span class="fl"><span class="wi"><span lang="uk">та фрилансу — <em>віддалено.</em></span><span lang="en"><em>remote work.</em></span></span></span></h2>
+  <p class="lead" id="fin-p"><span lang="uk">Відповідаю протягом доби.</span><span lang="en">I reply within a day.</span></p>
+  <div class="social" id="fin-links">
+    <button class="pill hot big" id="home-email" type="button" data-cursor="link" data-magnet="10"><span lang="uk">Написати на email</span><span lang="en">Email me</span><svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></button>
+    <button class="lnk" type="button" data-cursor="link">LinkedIn<svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></button>
+    <button class="lnk" type="button" data-cursor="link">GitHub<svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></button>
+    <button class="lnk" type="button" data-cursor="link">Telegram<svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></button>
+    <button class="lnk" type="button" data-cursor="link"><span lang="uk">Усі контакти</span><span lang="en">All contacts</span><svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></button>
+  </div>
+ </div>
+</section>
+</main>
+
+<!-- Права шкала сцен -->
+<div class="rail" id="rail" aria-hidden="true"><span class="rn"><b>01</b> / 06</span><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<!-- Тост «не підключено» -->
+<div class="toast" id="toast" role="status"></div>
+<div class="guide-note" id="guide-note"><span lang="uk">Тут відкривається чинний голосовий гід — без змін</span><span lang="en">The existing voice guide opens here — unchanged</span></div>
+
+<!-- Лабораторія макета (лише для перегляду; не частина продукту) -->
+<button class="lab-fab" id="lab-fab" type="button" aria-expanded="false" aria-controls="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/></svg><span>Lab</span></button>
+<aside class="labp" id="lab" hidden>
+  <div class="lab-h"><b>Лабораторія макета</b><small>не частина продукту</small></div>
+  <div class="lab-g">
+    <button data-lab="intro">▶ Вступ ще раз</button>
+    <button data-lab="mode">⇄ Вау ↔ Звичайний</button>
+    <button data-lab="theme">◐ Тема</button>
+    <button data-lab="lang">UA / EN</button>
+    <button data-lab="mobile">▯ Мобільна концепція</button>
+    <button data-lab="rm">Reduced motion</button>
+  </div>
+  <div class="lab-s"><b>Показати стан</b></div>
+  <div class="lab-g">
+    <button data-lab="s-orbit">Орбіта BH</button>
+    <button data-lab="s-cv">CV: стиснення + підтвердження</button>
+    <button data-lab="s-settings">Налаштування: розкриття</button>
+    <button data-lab="s-menu">Мобільне меню</button>
+    <button data-lab="s-avatar-hover">Аватар: наведення</button>
+    <button data-lab="s-avatar-press">Аватар: натискання</button>
+    <button data-lab="s-avatar-idle">Аватар: реакція в спокої</button>
+    <button data-lab="s-pulse">Сфера: імпульс React→Next.js→TS</button>
+  </div>
+  <div class="lab-s"><b>Перейти до сцени</b></div>
+  <div class="lab-g sc">
+    <button data-go="s1">01</button><button data-go="s2">02</button><button data-go="s3">03</button><button data-go="s4">04</button><button data-go="s5">05</button><button data-go="s6">06</button>
+  </div>
+  <div class="lab-l"><a href="../wow-art-direction/mockup.html">Попередній статичний макет</a><a href="../cinematic-fx/mockup.html">Поточний кіно-режим (cinematic-fx)</a></div>
+</aside>
+<div class="mviewer" id="mviewer" hidden>
+  <div class="mv-bar"><b>Мобільна концепція · 390 × 844</b><button type="button" id="mv-close">Закрити ✕</button></div>
+  <div class="mv-dev"><iframe id="mv-frame" title="Мобільна концепція" loading="lazy"></iframe></div>
+</div>
+
+<script src="wow.js"></script>
+</body>
+</html>
