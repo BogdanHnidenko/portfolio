@@ -6,9 +6,8 @@ import type { FxScene } from './scene';
 /**
  * Canvas 3D-фону. Чанк three.js вантажиться динамічно лише тут; без WebGL 2, при помилці чанка
  * чи сцени фон просто відсутній, без повідомлень.
- * @param props - чи піднімати фон над заставкою
  */
-export function FxCanvas({ overIntro }: { overIntro: boolean }) {
+export function FxCanvas() {
   // Полотно фону
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Запущена сцена
@@ -61,7 +60,7 @@ export function FxCanvas({ overIntro }: { overIntro: boolean }) {
   return (
     <canvas
       ref={canvasRef}
-      className={overIntro ? 'fx-canvas fx-canvas-intro' : 'fx-canvas'}
+      className="fx-canvas"
       data-ready={ready ? '' : undefined}
       aria-hidden="true"
       data-testid="fx-canvas"

@@ -6,7 +6,11 @@ import { LangSwitch } from './LangSwitch';
 import { ThemeToggle } from './ThemeToggle';
 import s from './Header.module.scss';
 
-/** Обʼєднує десктопні налаштування в доступну компактну панель. */
+/**
+ * Обʼєднує десктопні налаштування (мова, тема, ефекти) в доступну компактну панель.
+ * З ефектами панель розкривається через `clip-path` від самої кнопки (350–500 мс), керує цим CSS: елемент завжди
+ * в DOM, а атрибут `hidden` + `transition-behavior: allow-discrete` дає закриттю доанімуватись. Без ефектів — просто зʼявляється.
+ */
 export function HeaderSettings() {
   // Стан панелі та її межа для кліку поза нею
   const [open, setOpen] = useState(false);
@@ -56,14 +60,17 @@ export function HeaderSettings() {
   return (
     <div ref={containerRef} className={s.settingsWrap}>
       <button ref={buttonRef} type="button" className={s.ibtn} aria-label={t.settingsLabel} aria-expanded={open} aria-controls={menuId} onClick={() => setOpen((value) => !value)} data-testid="header-settings-toggle">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+        <svg className={s.sliders} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
           <path d="M4 7h16M4 17h16M8 4v6m8 4v6" />
+          <path className={s.slidersX} d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
-      <div id={menuId} className={s.settingsMenu} hidden={!open} data-testid="header-settings-menu">
-        <LangSwitch testIdPrefix="lang" />
-        <ThemeToggle testId="theme-toggle" />
-        <EffectsToggle testId="effects-toggle" />
+      <div id={menuId} className={s.settingsPanel} hidden={!open} data-testid="header-settings-panel">
+        <div className={s.settingsMenu} data-testid="header-settings-menu">
+          <LangSwitch testIdPrefix="lang" />
+          <ThemeToggle testId="theme-toggle" />
+          <EffectsToggle testId="effects-toggle" />
+        </div>
       </div>
     </div>
   );

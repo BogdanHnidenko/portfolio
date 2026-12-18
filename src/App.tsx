@@ -7,8 +7,8 @@ import { PATHS } from './data/routes';
 import { FxLayer } from './fx/FxLayer';
 import { useFxDocument } from './fx/useFxDocument';
 import { useFxInteractions } from './fx/useFxInteractions';
-import { useFxIntro } from './fx/useFxIntro';
 import { useFxPhase } from './fx/useFxPhase';
+import { useWowIntro } from './fx/useWowIntro';
 import { useDocumentSettings } from './hooks/useDocumentSettings';
 import { usePageTransition } from './hooks/usePageTransition';
 import { useT } from './i18n';
@@ -20,6 +20,7 @@ import { WorkPage } from './pages/WorkPage';
 import { useSettings } from './store/settings';
 import s from './App.module.scss';
 import './styles/effects.scss';
+import './styles/wowGuide.scss';
 
 /**
  * Корінь портфоліо: задає тему (`data-theme`), режим ефектів (`data-effects`) і контейнер для адаптиву, рендерить skip-link, хедер,
@@ -39,8 +40,8 @@ export function App() {
   const { pathname } = useLocation();
   // Фаза ефектів: увімкнені, згасають чи вимкнені
   const phase = useFxPhase();
-  // Заставка першого рендеру сесії
-  const { intro, endIntro } = useFxIntro(phase, pathname);
+  // Інтро першого візиту сесії (лише на головній)
+  const { intro, endIntro } = useWowIntro(phase, pathname);
   useDocumentSettings();
   usePageTransition(mainRef);
   useFxDocument(phase);

@@ -20,6 +20,41 @@ export interface WorkTileItem {
   metric: string;
 }
 
+/** Рядок галереї робіт вау-головної: мітка, назва, опис і результат (частина результату в курсиві — `resultEm`). */
+export interface WowRow {
+  lbl: string;
+  title: string;
+  text: string;
+  result: string;
+  resultEm: string;
+}
+
+/** Тексти вау-головної (шість сцен макета wow-motion). */
+export interface WowText {
+  /** Підписи розділів 02–06 над заголовками сцен */
+  chapters: [string, string, string, string, string];
+  /** Заголовок сцени «Досвід»: звичайна частина і курсивне закінчення */
+  manifestoA: string;
+  manifestoEm: string;
+  /** Підзаголовок сцени «Досвід» */
+  lead: string;
+  /** Три показники: значення для одометра і підпис */
+  metrics: [StatItem, StatItem, StatItem];
+  /** Підказка над галереєю робіт */
+  worksHint: string;
+  /** Три рядки галереї */
+  rows: [WowRow, WowRow, WowRow];
+  /** Підпис під телефонами FieldQuote */
+  phoneCaption: string;
+  /** Підказка біля сфери стеку */
+  stackHint: string;
+  /** Заголовок фіналу: три рядки і курсивне закінчення останнього */
+  finalLines: [string, string, string];
+  finalEm: string;
+  /** Підтвердження на кнопці CV після кліку */
+  cvDone: string;
+}
+
 /** Посилання в картці кейсу; порожній `href` означає «ще немає URL» — таке посилання не рендериться. */
 export interface CaseLink {
   label: string;
@@ -154,6 +189,8 @@ export interface Dictionary {
   fxPhoneWords: [string, string, string];
   /** Контурні слова фону за сторінками */
   fxWords: { home: string; work: string; about: string; courses: string; contact: string };
+  /** Тексти сцен вау-головної */
+  wow: WowText;
   skip: string;
   status: string;
   name: string;

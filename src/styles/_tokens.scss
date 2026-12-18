@@ -50,6 +50,18 @@ $bg-light: #f6f6f4;
   --glass-aura-a: rgba(255, 122, 69, 0.16);
   --glass-aura-b: rgba(47, 123, 255, 0.18);
   --floor-shadow: rgba(0, 0, 0, 0.55);
+  // Вау-головна (макет wow-motion): мідь «металу», скло панелей, підсвітка імені
+  --wow-metal: #ffc093;
+  --wow-glint: #ffffff50;
+  --wow-pane: #151516bd;
+  --wow-panel: #1c1b1afa;
+  --wow-fill: #ffffff0b;
+  --wow-film: #ffa470;
+  --wow-line: #ffffff2a;
+  --wow-nm-a: #fbfcff;
+  --wow-nm-b: #c9cdd8;
+  --wow-nm-hi: #fff1e0;
+  --wow-on-accent: #241108;
 }
 
 // Світла тема
@@ -92,4 +104,15 @@ $bg-light: #f6f6f4;
   --glass-aura-a: rgba(242, 104, 58, 0.18);
   --glass-aura-b: rgba(28, 95, 224, 0.16);
   --floor-shadow: rgba(10, 20, 48, 0.35);
+  --wow-metal: #9a431e;
+  --wow-glint: #fff;
+  --wow-pane: #ffffff99;
+  --wow-panel: #fffefbf7;
+  --wow-fill: #1e0f000a;
+  --wow-film: #b95225;
+  --wow-line: #1a0f0026;
+  --wow-nm-a: #14161c;
+  --wow-nm-b: #3b3e49;
+  --wow-nm-hi: #b95225;
+  --wow-on-accent: #241108;
 }

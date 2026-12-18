@@ -1,0 +1,280 @@
+// Вигляд кнопки голосового гіда у вау-режимі (docs/design/wow-motion.md §7): преміальне скло, мідний контур, круглий піксель-аватар, хвиля.
+// ЛИШЕ стилі: розмітку, стан, aria, текст і поведінку кнопки (`Guide.tsx`) не змінено; кнопку знаходимо за `data-testid`.
+// Піксельна іконка всередині кнопки стає колом-підкладкою аватара, а сам аватар і хвиля — псевдоелементи.
+// Без ефектів кнопка лишається такою, якою її малює Guide.module.scss.
+@use './breakpoints' as *;
+
+$spring: cubic-bezier(0.25, 1.25, 0.35, 1);
+$out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+@property --guide-ang {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes guideEdge {
+  to {
+    --guide-ang: 360deg;
+  }
+}
+
+// Реакція аватара раз на 15–20 с: легкий кивок
+@keyframes guideNod {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-4px) scale(1.07);
+  }
+}
+
+// Хвиля оживає: смужки «дихають»
+@keyframes guideWave {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  30% {
+    transform: scaleY(0.4);
+  }
+  60% {
+    transform: scaleY(1.3);
+  }
+}
+
+// Кільцевий імпульс при натисканні
+@keyframes guideRing {
+  from {
+    box-shadow:
+      0 0 0 0 #ff8a4590,
+      0 14px 44px #0003;
+  }
+  to {
+    box-shadow:
+      0 0 0 18px #ff8a4500,
+      0 14px 44px #0003;
+  }
+}
+
+html[data-effects='on'] button[data-testid='avatar-toggle'] {
+  --guide-ang: 0deg;
+  --guide-face: url('../avatar/assets/idle.webp');
+  min-height: 68px;
+  height: 68px;
+  gap: 13px;
+  padding: 7px 21px 7px 72px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  // Заливка скла + мідний контур, що повільно обходить капсулу (кут підсвітки реагує на курсор через --tang)
+  background:
+    linear-gradient(155deg, var(--wow-panel), var(--wow-pane)) padding-box,
+    conic-gradient(from calc(var(--guide-ang) + var(--tang, 130deg)), #ffcb98, #dd784360 22%, var(--wow-line) 40%, #d88c5c99 60%, #ffcb98) border-box;
+  box-shadow:
+    0 14px 44px #0003,
+    inset 0 1px #fff2,
+    0 0 28px #fd781214;
+  backdrop-filter: blur(26px) saturate(1.3);
+  -webkit-backdrop-filter: blur(26px) saturate(1.3);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  overflow: visible;
+  animation: guideEdge 14s linear infinite;
+  transition:
+    transform 0.5s $spring,
+    box-shadow 0.35s,
+    padding 0.45s $spring,
+    border-color 0.2s;
+
+  // Піксельна іконка → кругла підкладка аватара (тепле тло з внутрішньою тінню)
+  svg {
+    position: absolute;
+    left: 7px;
+    top: 50%;
+    width: 52px;
+    height: 52px;
+    margin-top: -26px;
+    border-radius: 50%;
+    background: radial-gradient(at 45% 85%, #ffe6c1, #ec8a51 62%, #562a18);
+    box-shadow:
+      inset 0 1px #fff8,
+      inset 0 -6px 14px #3a1a0a55;
+    z-index: 1;
+    transition:
+      transform 0.5s $spring,
+      filter 0.5s;
+
+    * {
+      display: none;
+    }
+  }
+
+  // Аватар: фігура вище підкладки; у спокої обрізана колом, при hover голова виступає над капсулою
+  &::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: calc(50% - 50px);
+    width: 52px;
+    height: 76px;
+    z-index: 2;
+    background: var(--guide-face) 50% 19px / 146% auto no-repeat;
+    clip-path: inset(24px 0 0 0 round 26px);
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 1px 0 #ffb86e66);
+    transition:
+      clip-path 0.5s $spring,
+      transform 0.5s $spring,
+      opacity 0.25s;
+    pointer-events: none;
+  }
+
+  // Хвиля: сім смужок різної висоти
+  &::after {
+    content: '';
+    flex: none;
+    width: 32px;
+    height: 28px;
+    margin-left: 4px;
+    color: var(--wow-metal);
+    background:
+      linear-gradient(currentcolor, currentcolor) 0 50% / 2px 10px no-repeat,
+      linear-gradient(currentcolor, currentcolor) 5px 50% / 2px 18px no-repeat,
+      linear-gradient(currentcolor, currentcolor) 10px 50% / 2px 26px no-repeat,
+      linear-gradient(currentcolor, currentcolor) 15px 50% / 2px 16px no-repeat,
+      linear-gradient(currentcolor, currentcolor) 20px 50% / 2px 22px no-repeat,
+      linear-gradient(currentcolor, currentcolor) 25px 50% / 2px 12px no-repeat,
+      linear-gradient(currentcolor, currentcolor) 30px 50% / 2px 8px no-repeat;
+    transition: margin 0.45s $spring;
+  }
+
+  span {
+    position: relative;
+    z-index: 1;
+  }
+
+  &[data-pose='smile'] {
+    --guide-face: url('../avatar/assets/smile.webp');
+  }
+
+  &[data-pose='wave'] {
+    --guide-face: url('../avatar/assets/wave.webp');
+  }
+
+  &[data-pose='approve'] {
+    --guide-face: url('../avatar/assets/approve.webp');
+  }
+
+  // Реакція в спокої
+  &[data-react] {
+    svg,
+    &::before {
+      animation: guideNod 0.9s $spring;
+    }
+
+    &::after {
+      animation: guideWave 0.7s ease-in-out;
+    }
+  }
+
+  &:hover {
+    transform: translateY(-3px) scale(1.025);
+    padding-right: 27px;
+    box-shadow:
+      0 18px 50px #0003,
+      0 0 40px #fd781233,
+      inset 0 1px #fff3;
+
+    svg {
+      transform: translateY(-7px) scale(1.14);
+      filter: brightness(1.18) saturate(1.1);
+    }
+
+    &::before {
+      clip-path: inset(0 0 0 0 round 0 0 26px 26px);
+      transform: translateY(-7px) scale(1.05);
+    }
+
+    &::after {
+      margin-left: 10px;
+      animation: guideWave 0.9s ease-in-out infinite;
+    }
+  }
+
+  &:active {
+    transform: scale(0.965);
+    transition-duration: 0.09s;
+    animation:
+      guideEdge 14s linear infinite,
+      guideRing 0.6s $out;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent2-text);
+    outline-offset: 4px;
+  }
+}
+
+// Компактна капсула на вузьких екранах
+@media (max-width: 900px) {
+  html[data-effects='on'] button[data-testid='avatar-toggle'] {
+    min-height: 56px;
+    height: 56px;
+    gap: 9px;
+    padding: 5px 15px 5px 58px;
+    font-size: 13px;
+
+    svg {
+      left: 5px;
+      width: 44px;
+      height: 44px;
+      margin-top: -22px;
+    }
+
+    &::before {
+      left: 5px;
+      top: calc(50% - 46px);
+      width: 44px;
+      height: 68px;
+      background-position: 50% 16px;
+      clip-path: inset(24px 0 0 0 round 22px);
+    }
+
+    &::after {
+      width: 32px;
+      transform-origin: left center;
+      scale: 0.8;
+      margin-right: -6px;
+    }
+  }
+}
+
+// Світла тема: мідь темнішає для контрасту (токен --wow-metal), тло скла світле
+html[data-effects='on'][data-theme='light'] button[data-testid='avatar-toggle'] {
+  box-shadow:
+    0 14px 44px #6b3a1a22,
+    inset 0 1px #fff,
+    0 0 28px #fd781214;
+}
+
+// Менше руху: без нескінченних циклів і кивків
+@media (prefers-reduced-motion: reduce) {
+  html[data-effects='on'] button[data-testid='avatar-toggle'] {
+    animation: none;
+
+    &::after,
+    &[data-react] svg,
+    &[data-react]::before,
+    &[data-react]::after {
+      animation: none;
+    }
+
+    &:hover::after {
+      animation: none;
+    }
+  }
+}

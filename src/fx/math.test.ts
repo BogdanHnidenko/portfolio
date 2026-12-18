@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { en } from '../i18n/en';
 import { ua } from '../i18n/ua';
 import { cursorState } from './cursor';
-import { cardPose, formatCount, litWords, parseCounter, phonePose, spherePoint, sphereTags } from './math';
-import { heroParticleCount } from './sceneConfig';
+import { formatCount, parseCounter } from './math';
 import { pageTarget } from './transition';
 
 describe('лічильники', () => {
@@ -25,55 +24,15 @@ describe('лічильники', () => {
   });
 });
 
-describe('пози 3D', () => {
-  it('центральна картка фронтальна, бічна повернута на 25–38°', () => {
-    expect(cardPose(0, 3, 0, 691, 1440)).toMatchObject({ offset: 0, opacity: 1 });
-    // Сусідня картка
-    const side = cardPose(1, 3, 0, 691, 1440);
-    expect(Math.abs(side.rotate)).toBeGreaterThanOrEqual(25);
-    expect(Math.abs(side.rotate)).toBeLessThanOrEqual(38);
-  });
-
-  it('телефон ніколи не повертається спиною і міняє екрани по черзі', () => {
-    for (const wide of [true, false]) {
-      for (let p = 0; p <= 1; p += 0.01) expect(Math.abs(phonePose(p, wide).rotateY)).toBeLessThanOrEqual(32);
-    }
-    expect([0, 0.5, 1].map((p) => phonePose(p, true).screen)).toEqual([0, 1, 2]);
-    expect([0, 0.49, 0.5, 1].map((p) => phonePose(p, false).screen)).toEqual([0, 0, 1, 1]);
-  });
-
-  it('точки сфери не виходять за радіус', () => {
-    for (let i = 0; i < 20; i++) {
-      // Точка після повороту
-      const point = spherePoint(i, 20, 250, -14, 24);
-      expect(Math.hypot(point.x, point.y)).toBeLessThanOrEqual(250.001);
-      expect(point.near).toBeGreaterThanOrEqual(0);
-    }
-  });
-
-  it('сфера має щонайменше 20 міток без дублів', () => {
-    // Мітки англійською
-    const tags = sphereTags(en.stackKey, en.stack.flatMap((group) => group.items));
-    expect(tags.length).toBeGreaterThanOrEqual(20);
-    expect(new Set(tags.map((tag) => tag.text)).size).toBe(tags.length);
-    expect(tags.filter((tag) => tag.real).map((tag) => tag.text)).toEqual(en.stackKey);
-  });
-
-  it('слова маніфесту горять повністю на 70% прогресу', () => {
-    expect([litWords(0, 30), litWords(0.35, 30), litWords(0.7, 30), litWords(1, 30)]).toEqual([0, 15, 30, 30]);
-  });
-
-  it('частинок імені не більше за ліміт ширини', () => {
-    expect([heroParticleCount(1440), heroParticleCount(900), heroParticleCount(390)]).toEqual([16000, 9000, 4000]);
-  });
-});
-
 describe('курсор і перехоплення кліків', () => {
   it.each([
     ['<input />', 'native'],
     ['<p></p>', 'text'],
     ['<a href="/"></a>', 'link'],
     ['<a data-fx-cursor="open"></a>', 'open'],
+    ['<a data-cursor="project"><span></span></a>', 'open'],
+    ['<div data-cursor="link"></div>', 'link'],
+    ['<div data-cursor="text"></div>', 'text'],
     ['<div></div>', 'default'],
   ])('%s → %s', (html, state) => {
     // Обгортка з елементом

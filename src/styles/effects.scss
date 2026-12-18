@@ -15,12 +15,6 @@
   &[data-ready] {
     opacity: 1;
   }
-
-  // Під час заставки пил видно поверх її фону
-  &.fx-canvas-intro[data-ready] {
-    z-index: 51;
-    opacity: 0.6;
-  }
 }
 
 [data-effects='on'] main,
@@ -145,103 +139,6 @@
   }
 }
 
-// Заставка
-.fx-intro {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0 20px;
-  text-align: center;
-  cursor: pointer;
-  background: var(--bg);
-  clip-path: inset(0 0 0 0);
-  animation: fx-wipe 0.6s cubic-bezier(0.7, 0, 0.2, 1) 1.3s forwards;
-  transition: opacity 0.2s;
-
-  &.fx-intro-skip {
-    animation: fx-wipe 0.3s cubic-bezier(0.7, 0, 0.2, 1) forwards;
-  }
-
-  &.fx-intro-leave {
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-.fx-intro-name {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: 0.24em;
-  font-size: 84px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.05em;
-
-  .fx-intro-word {
-    white-space: nowrap;
-  }
-
-  .fx-intro-word > span {
-    display: inline-block;
-    animation: fx-letter 0.5s $ease-out backwards;
-  }
-}
-
-.fx-intro-line {
-  width: 120px;
-  height: 2px;
-  margin-top: 22px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--accent2), var(--accent));
-  animation: fx-line 0.5s $ease-out 0.6s backwards;
-}
-
-// Подвійний клас перекриває розмір базового .lbl
-.fx-intro .fx-intro-role {
-  margin-top: 16px;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  animation: fx-fade 0.4s $ease-out 0.8s backwards;
-}
-
-.fx-intro .fx-intro-hint {
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  bottom: 22px;
-  line-height: 1.4;
-}
-
-@keyframes fx-letter {
-  from {
-    opacity: 0;
-    translate: 0 40%;
-  }
-}
-
-@keyframes fx-line {
-  from {
-    width: 0;
-  }
-}
-
-@keyframes fx-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes fx-wipe {
-  to {
-    clip-path: inset(0 0 100% 0);
-  }
-}
-
 // Кільце увімкнення
 .fx-transition {
   position: fixed;
@@ -278,12 +175,6 @@
 @keyframes fx-out {
   to {
     opacity: 0;
-  }
-}
-
-@include phone {
-  .fx-intro-name {
-    font-size: 44px;
   }
 }
 
@@ -478,17 +369,32 @@ $cover: cubic-bezier(0.7, 0, 0.2, 1);
   }
 }
 
-// ---------- Власний курсор ----------
+// ---------- Інтро: хедер і гід чекають своєї черги ----------
+// Поки на <html> стоїть data-wow-intro, елементи схованi; WowIntro проявляє їх інлайн-стилями за таймлайном і знімає атрибут
+html[data-wow-intro] {
+  [data-intro='nav'],
+  [data-intro='right'] > *,
+  [data-intro='bh'],
+  [data-intro='dot'],
+  [data-testid='avatar-toggle'] {
+    opacity: 0;
+  }
+}
+
+// ---------- Власний курсор (wow-motion §9): крапка + кільце, мітка «Відкрити ↗» над рядками робіт ----------
 html[data-fx-cursor],
 html[data-fx-cursor] *:not(input, textarea, select, [contenteditable]) {
   cursor: none !important;
 }
 
+// Пружинна крива макета для зміни розміру кільця
+$cursor-spring: cubic-bezier(0.25, 1.25, 0.35, 1);
+
 .fx-cursor {
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 70;
+  z-index: 300;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.2s;
@@ -501,100 +407,116 @@ html[data-fx-cursor] *:not(input, textarea, select, [contenteditable]) {
     opacity: 0;
   }
 
-  // Зовнішній елемент рухає JS, внутрішній центрується і змінює вигляд
-  > span {
+  // Кожна частина рухається власним transform (його пише JS), центр — у лівому верхньому куті
+  > * {
     position: fixed;
     left: 0;
     top: 0;
-  }
-
-  i {
     display: block;
-    translate: -50% -50%;
+    will-change: transform;
+  }
+
+  .fx-cursor-dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
     border-radius: 50%;
-    font-style: normal;
-  }
-
-  .fx-cursor-trail i {
-    background: var(--accent2);
-  }
-
-  .fx-cursor-dot i {
-    width: 8px;
-    height: 8px;
     background: var(--text);
     transition:
-      width 0.2s $ease-out,
-      height 0.2s $ease-out,
-      opacity 0.2s;
+      opacity 0.2s,
+      background-color 0.2s;
   }
 
-  .fx-cursor-ring i {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 1.5px solid color-mix(in srgb, var(--text) 70%, transparent);
-    font: 600 13px/1 $font-mono;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: transparent;
+  .fx-cursor-ring {
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--text) 38%, transparent);
     transition:
-      width 0.2s $ease-out,
-      height 0.2s $ease-out,
-      background 0.2s,
-      border-color 0.2s,
-      scale 0.12s;
+      width 0.35s $cursor-spring,
+      height 0.35s $cursor-spring,
+      margin 0.35s $cursor-spring,
+      border-color 0.25s,
+      background-color 0.25s,
+      opacity 0.25s;
+  }
+
+  // Мітка стоїть по центру кільця; чекає невидимою, поки курсор над роботою
+  .fx-cursor-label {
+    width: 0;
+    height: 0;
+    white-space: nowrap;
+    font: 600 12px/1 $font-mono;
+    letter-spacing: 0.02em;
+    color: var(--on-accent2);
+    opacity: 0;
+    transition: opacity 0.2s;
+
+    b {
+      position: absolute;
+      left: 0;
+      top: 0;
+      translate: -50% -50%;
+      font-weight: inherit;
+      scale: 0.6;
+      transition: scale 0.35s $cursor-spring;
+    }
   }
 
   &[data-state='link'] {
-    .fx-cursor-ring i {
-      width: 64px;
-      height: 64px;
-      background: var(--accent2-soft);
+    .fx-cursor-ring {
+      width: 56px;
+      height: 56px;
+      margin: -28px 0 0 -28px;
       border-color: var(--accent2);
+      background: color-mix(in srgb, var(--accent2) 8%, transparent);
     }
 
-    .fx-cursor-dot i {
+    .fx-cursor-dot {
       background: var(--accent2);
-    }
-  }
-
-  &[data-state='open'] {
-    .fx-cursor-ring i {
-      width: 96px;
-      height: 96px;
-      background: var(--accent2);
-      border-color: var(--accent2);
-      color: var(--on-accent2);
-    }
-
-    .fx-cursor-dot i,
-    .fx-cursor-trail i {
-      opacity: 0;
     }
   }
 
   &[data-state='text'] {
-    .fx-cursor-dot i {
-      width: 2px;
-      height: 22px;
-      border-radius: 1px;
+    .fx-cursor-ring {
+      opacity: 0.35;
+      width: 30px;
+      height: 30px;
+      margin: -15px 0 0 -15px;
     }
 
-    .fx-cursor-ring i {
+    .fx-cursor-dot {
+      opacity: 0.55;
+    }
+  }
+
+  &[data-state='open'] {
+    .fx-cursor-ring {
+      width: 92px;
+      height: 92px;
+      margin: -46px 0 0 -46px;
+      background: var(--accent2);
+      border-color: var(--accent2);
+    }
+
+    .fx-cursor-dot {
       opacity: 0;
     }
+
+    .fx-cursor-label {
+      opacity: 1;
+
+      b {
+        scale: 1;
+      }
+    }
   }
 
-  &[data-down] .fx-cursor-ring i {
-    scale: 0.85;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fx-cursor-trail {
-    display: none;
+  &[data-down] .fx-cursor-ring {
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
   }
 }
 

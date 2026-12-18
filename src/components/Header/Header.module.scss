@@ -31,12 +31,24 @@
   letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
+  position: relative;
+}
+
+.bh {
+  display: block;
+  position: relative;
+}
+
+// Крапка логотипа з шлейфом: лише в режимі ефектів (орбіта при наведенні)
+.bd {
+  display: none;
 }
 
 .nav {
   display: flex;
   gap: 4px;
   margin-left: 12px;
+  position: relative;
 
   a {
     position: relative;
@@ -73,6 +85,11 @@
   }
 }
 
+// Скляна «таблетка» навігації: лише з ефектами
+.glass {
+  display: none;
+}
+
 .topAct {
   margin-left: auto;
   display: flex;
@@ -85,10 +102,14 @@
   position: relative;
 }
 
-.settingsMenu:not([hidden]) {
+// Панель налаштувань: у спокійному режимі зʼявляється під кнопкою; з ефектами розкривається з неї (див. нижче)
+.settingsPanel:not([hidden]) {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
+}
+
+.settingsMenu {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -99,7 +120,16 @@
   box-shadow: var(--shadow);
 }
 
-// Сегментований перемикач EN / UA
+// Іконка-повзунки з «хрестиком» для відкритої панелі: хрестик показується лише з ефектами
+.slidersX {
+  opacity: 0;
+}
+
+// Сегментований перемикач EN / UA; скляний індикатор показується лише з ефектами
+.segI {
+  display: none;
+}
+
 .seg {
   display: flex;
   padding: 3px;
@@ -176,6 +206,39 @@
 
 .short {
   display: none;
+}
+
+// Кнопка CV: блік по краю й «Готово» (блік лише з ефектами)
+.cv {
+  position: relative;
+  overflow: hidden;
+}
+
+.cvEdge {
+  display: none;
+}
+
+.cvDone {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.cv[data-done] {
+  svg,
+  .full,
+  .short {
+    opacity: 0;
+  }
+
+  .cvDone {
+    opacity: 1;
+  }
 }
 
 // Кнопка-бургер: видно лише на ≤ 900 px
@@ -345,5 +408,578 @@
 
   .short {
     display: inline;
+  }
+}
+
+// ======================================================================
+// Режим ефектів (wow-motion §6): Liquid Glass-навігація, орбіта логотипа, панель налаштувань, CV, бургер, меню колом.
+// Усе нижче діє лише за `html[data-effects='on']`; без нього (вимкнено, reduced-motion, дотик) лишається спокійна версія вище.
+// ======================================================================
+$spring: cubic-bezier(0.25, 1.25, 0.35, 1);
+$wow-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+// Спільна «склянка» елементів хедера (мова, тема, ефекти, налаштування, бургер, навігація, панель)
+@mixin wow-glass {
+  border: 1px solid var(--wow-line);
+  background:
+    linear-gradient(170deg, var(--wow-fill), transparent 55%),
+    var(--wow-pane);
+  box-shadow:
+    inset 0 1px 0 #ffffff17,
+    0 5px 20px #0001;
+  backdrop-filter: blur(26px) saturate(1.3);
+  -webkit-backdrop-filter: blur(26px) saturate(1.3);
+}
+
+// Вау-головна: хедер парить над сценами без смуги й меж; сцени займають весь екран
+:global(html[data-wow-home]) .top {
+  position: fixed;
+  left: 0;
+  right: 0;
+  border-bottom-color: transparent;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+// Геометрія вау-головної: ряд хедера стоїть на тих самих відступах, що й сцени (--pad зверху й з боків), висота 48 px
+:global(html[data-wow-home]) .topIn {
+  max-width: none;
+  margin: clamp(16px, 3.5vh, 44px) 0 0;
+  padding: 0 max(6vw, (100vw - 1440px) / 2);
+  height: 48px;
+}
+
+// ---------- логотип ----------
+:global(html[data-effects='on']) {
+  .mark {
+    width: auto;
+    min-width: 44px;
+    height: 48px;
+    padding: 0 6px;
+    border-color: transparent;
+    border-radius: 0;
+    background: none;
+    font: 700 28px/1 $font-sans;
+    letter-spacing: -0.105em;
+    place-items: center start;
+    transition: color 0.25s;
+
+    &:hover {
+      color: var(--wow-metal);
+    }
+  }
+
+  .bd {
+    display: block;
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -4px;
+    pointer-events: none;
+
+    i {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--accent2);
+    }
+  }
+
+  .head {
+    box-shadow: 0 0 12px #ff84386b;
+    margin-top: 7px;
+    z-index: 2;
+  }
+
+  .trail {
+    opacity: 0;
+    margin-top: 7px;
+    filter: blur(0.4px);
+  }
+}
+
+// ---------- навігація: Liquid Glass ----------
+:global(html[data-effects='on']) {
+  .nav {
+    @include wow-glass;
+    isolation: isolate;
+    padding: 4px;
+    gap: 1px;
+    margin-left: 12px;
+    border-radius: 99px;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 clamp(14px, 1.45vw, 24px);
+      border-radius: 99px;
+      transition: color 0.25s;
+
+      &:hover {
+        background: none;
+        color: var(--text);
+      }
+
+      // Оранжева крапка активного пункту (замість підкреслення)
+      &::before {
+        content: '';
+        width: 0;
+        height: 5px;
+        margin-right: -8px;
+        border-radius: 50%;
+        background: var(--accent2);
+        box-shadow: 0 0 8px #ff792f77;
+        transform: scale(0);
+        transition:
+          transform 0.45s $spring,
+          width 0.3s $wow-out,
+          margin 0.3s;
+      }
+    }
+
+    a.on {
+      &::before {
+        width: 5px;
+        margin-right: 0;
+        transform: scale(1);
+      }
+
+      &::after {
+        content: none;
+      }
+    }
+  }
+
+  .glass {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: 0;
+    opacity: 0;
+    border-radius: 99px;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, #ffffff26, #ffffff0d 55%, #ffffff1c),
+      #ffffff10;
+    border: 1px solid #ffffff2e;
+    box-shadow:
+      inset 0 1px 0 #fff6,
+      inset 0 -1px 0 #ffffff14,
+      0 6px 18px #0003,
+      0 0 0 0.5px #ffffff10;
+    backdrop-filter: blur(10px) saturate(1.7) brightness(1.18);
+    -webkit-backdrop-filter: blur(10px) saturate(1.7) brightness(1.18);
+    will-change: transform, width;
+
+    // Блік, що їде за швидкістю таблетки
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(105deg, transparent calc(var(--sp, 50%) - 22%), #ffffff55 var(--sp, 50%), transparent calc(var(--sp, 50%) + 22%));
+      opacity: 0.55;
+      mix-blend-mode: screen;
+    }
+  }
+}
+
+:global(html[data-effects='on'][data-theme='light']) .glass {
+  background:
+    linear-gradient(180deg, #ffffffd9, #ffffff66 55%, #ffffffb3),
+    #ffffff66;
+  border-color: #ffffffcc;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 6px 18px #6b3a1a22,
+    0 0 0 0.5px #3b1a0a14;
+}
+
+// ---------- кнопки-іконки, мова, налаштування ----------
+:global(html[data-effects='on']) {
+  .ibtn {
+    @include wow-glass;
+    width: 48px;
+    height: 48px;
+    border-radius: 99px;
+    transition:
+      color 0.2s,
+      border-color 0.2s,
+      background-color 0.2s,
+      box-shadow 0.2s;
+
+    &:hover,
+    &[aria-expanded='true'] {
+      border-color: var(--wow-glint);
+      background-color: var(--wow-panel);
+    }
+  }
+
+  .ibtn.fxOn {
+    background:
+      linear-gradient(var(--accent2-soft), var(--accent2-soft)),
+      var(--wow-pane);
+  }
+
+  // Кнопка налаштувань лежить над панеллю, що розкривається з неї
+  .settingsWrap {
+    width: 48px;
+    height: 48px;
+
+    > .ibtn {
+      position: relative;
+      z-index: 3;
+    }
+  }
+
+  .sliders path {
+    transform-origin: 12px 12px;
+    transition:
+      opacity 0.25s,
+      transform 0.45s $spring;
+  }
+
+  .ibtn[aria-expanded='true'] .sliders path:not(.slidersX) {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.6);
+  }
+
+  .slidersX {
+    transform: rotate(-90deg) scale(0.6);
+  }
+
+  .ibtn[aria-expanded='true'] .slidersX {
+    opacity: 1;
+    transform: none;
+  }
+
+  .seg {
+    position: relative;
+    isolation: isolate;
+    padding: 2px;
+    gap: 0;
+    border-radius: 99px;
+    background: var(--wow-fill);
+    border-color: var(--wow-line);
+
+    button {
+      height: 34px;
+      padding: 0 15px;
+      border-radius: 99px;
+    }
+
+    button.on,
+    button:hover {
+      color: var(--text);
+    }
+
+    // Активна кнопка без власного тла: його дає пружинний індикатор
+    button.on {
+      background: none;
+      box-shadow: none;
+    }
+  }
+
+  .segI {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    top: 2px;
+    bottom: 2px;
+    left: 0;
+    width: var(--seg-w, 0);
+    transform: translateX(var(--seg-x, 0));
+    border-radius: 99px;
+    background:
+      linear-gradient(180deg, #ffffff2c, #ffffff0d),
+      var(--wow-fill);
+    border: 1px solid var(--wow-glint);
+    box-shadow:
+      inset 0 1px #ffffff40,
+      0 3px 10px #0003;
+    transition:
+      transform 0.5s $spring,
+      width 0.45s $spring;
+  }
+}
+
+:global(html[data-effects='on'][data-theme='light']) .segI {
+  background: #fff;
+  box-shadow: 0 2px 8px #6b3a1a22;
+}
+
+// ---------- панель налаштувань: розкривається clip-path від кнопки (350–500 мс) ----------
+:global(html[data-effects='on']) {
+  .settingsPanel {
+    // Закрита (атрибут hidden) і початкова форма — квадрат кнопки у правому верхньому куті
+    --panel-closed: inset(0 0 calc(100% - 52px) calc(100% - 52px) round 26px);
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    z-index: 2;
+    display: block;
+    padding: 2px 54px 2px 2px;
+    border: 1px solid var(--wow-line);
+    border-radius: 26px;
+    background: var(--wow-panel);
+    box-shadow:
+      0 25px 64px #0005,
+      inset 0 1px var(--wow-glint);
+    clip-path: inset(0 0 0 0 round 26px);
+    transition:
+      clip-path 0.46s $spring,
+      opacity 0.2s,
+      display 0.46s allow-discrete;
+
+    @starting-style {
+      clip-path: var(--panel-closed);
+      opacity: 0;
+    }
+
+    &[hidden] {
+      display: none;
+      clip-path: var(--panel-closed);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        clip-path 0.34s $wow-out,
+        opacity 0.26s 0.08s,
+        display 0.4s allow-discrete;
+    }
+  }
+
+  // Внутрішній рядок без власного скла: його дає сама панель; елементи зʼявляються каскадом
+  .settingsMenu {
+    padding: 0;
+    gap: 6px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+
+    > * {
+      opacity: 1;
+      transition:
+        opacity 0.25s,
+        transform 0.35s $wow-out;
+
+      @starting-style {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+    }
+
+    > :nth-child(1) {
+      transition-delay: 120ms;
+    }
+
+    > :nth-child(2) {
+      transition-delay: 175ms;
+    }
+
+    > :nth-child(3) {
+      transition-delay: 230ms;
+    }
+  }
+
+  .settingsPanel[hidden] .settingsMenu > * {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+
+  .settingsPanel .ibtn {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .settingsPanel .ibtn:hover {
+    background: var(--wow-fill);
+  }
+}
+
+// ---------- CV: блік по краю, «Готово» ----------
+@property --ang {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes cvEdge {
+  to {
+    --ang: 360deg;
+  }
+}
+
+:global(html[data-effects='on']) {
+  .cv {
+    --ang: 0deg;
+    height: 48px;
+    padding: 0 21px;
+    border-radius: 99px;
+    border-color: #ffb88399;
+    background: linear-gradient(174deg, #ffb078, var(--accent2) 68%, #ed6128);
+    box-shadow:
+      inset 0 1px 1px #ffe4bcad,
+      0 5px 24px #ff6f2526;
+    transition:
+      box-shadow 0.2s,
+      filter 0.2s,
+      transform 0.45s $spring;
+
+    &:hover {
+      transform: none;
+      filter: brightness(1.08);
+      box-shadow:
+        inset 0 2px 2px #ffe4bcad,
+        0 8px 34px #ff6f2555;
+    }
+
+    &:active {
+      transform: scale(0.94);
+      transition-duration: 0.09s;
+    }
+  }
+
+  .cvEdge {
+    display: block;
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.2px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    background: conic-gradient(from var(--ang), transparent 0 62%, #ffd9ae 80%, #fff3dc 86%, transparent 94%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  .cv:hover .cvEdge {
+    opacity: 1;
+    animation: cvEdge 2.4s linear infinite;
+  }
+
+  .cv svg {
+    transition:
+      transform 0.35s $spring,
+      opacity 0.2s;
+  }
+
+  .cv:hover svg {
+    transform: translateY(2px);
+  }
+
+  .cvDone {
+    transition:
+      opacity 0.25s,
+      transform 0.35s $wow-out;
+    transform: translateY(8px);
+  }
+
+  .cv[data-done] .cvDone {
+    transform: none;
+  }
+}
+
+// ---------- бургер → «X» і меню колом від точки дотику ----------
+@keyframes burgerIn {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
+:global(html[data-effects='on']) .burger svg {
+  animation: burgerIn 0.45s $spring;
+}
+
+@include narrow {
+  :global(html[data-effects='on']) {
+    // Панель розкривається колом `clip-path` від точки дотику (змінні --ox/--oy ставить Header); закриття — звуження до неї
+    .menu {
+      display: flex;
+      animation: none;
+      clip-path: circle(var(--mr, 1400px) at var(--ox, 100%) var(--oy, -20px));
+      transition:
+        clip-path 0.5s $wow-out,
+        opacity 0.3s,
+        display 0.5s allow-discrete;
+
+      @starting-style {
+        clip-path: circle(0 at var(--ox, 100%) var(--oy, -20px));
+        opacity: 0;
+      }
+
+      &[hidden] {
+        display: none;
+        clip-path: circle(0 at var(--ox, 100%) var(--oy, -20px));
+        opacity: 0;
+        transition:
+          clip-path 0.4s $wow-out,
+          opacity 0.3s,
+          display 0.42s allow-discrete;
+      }
+    }
+
+    // Пункти меню зʼявляються каскадом
+    .menuNav a,
+    .menuSettings {
+      transition:
+        opacity 0.25s,
+        transform 0.4s $wow-out,
+        color 0.2s,
+        background 0.2s;
+
+      @starting-style {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+    }
+
+    .menuNav a:nth-child(1) {
+      transition-delay: 120ms, 120ms, 0s, 0s;
+    }
+
+    .menuNav a:nth-child(2) {
+      transition-delay: 170ms, 170ms, 0s, 0s;
+    }
+
+    .menuNav a:nth-child(3) {
+      transition-delay: 220ms, 220ms, 0s, 0s;
+    }
+
+    .menuNav a:nth-child(4) {
+      transition-delay: 270ms, 270ms, 0s, 0s;
+    }
+
+    .menuNav a:nth-child(5) {
+      transition-delay: 320ms, 320ms, 0s, 0s;
+    }
+
+    .menuSettings {
+      transition-delay: 370ms, 370ms, 0s, 0s;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  // Користувач сам увімкнув ефекти поверх системного «менше руху»: тривалості зберігаються, нескінченних циклів немає
+  :global(html[data-effects='on']) .cv:hover .cvEdge {
+    animation: none;
   }
 }

@@ -4,20 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { useSettings } from '../store/settings';
 import { useFxStore } from './fxStore';
+import { createWowEngine } from '../components/WowHome/engine';
+import { introClock, resetIntroClock } from './introClock';
 import { createScene } from './scene';
 
 vi.mock('./scene', () => ({ createScene: vi.fn() }));
-// gsap у jsdom не запускаємо: запамʼятовуємо обробники прогресу сцен, щоб викликати їх вручну
-const scrubs = vi.hoisted(() => [] as { start: string; apply: (progress: number) => void }[]);
-vi.mock('./scrollScrub', () => ({
-  createScrub: (_trigger: Element, range: { start: string }, apply: (progress: number) => void) => {
-    // Запис про живий тригер
-    const entry = { start: range.start, apply };
-    scrubs.push(entry);
-    return () => scrubs.splice(scrubs.indexOf(entry), 1);
-  },
-  refreshScrubs: vi.fn(),
-}));
+// Рушій вау-головної у jsdom не запускаємо (немає Canvas 2D): підміняємо його керованою заглушкою
+const engine = vi.hoisted(() => ({ refresh: vi.fn(), setTheme: vi.fn(), goTo: vi.fn(), dispose: vi.fn() }));
+vi.mock('../components/WowHome/engine', () => ({ createWowEngine: vi.fn(() => engine) }));
 
 // Методи підробленої сцени
 const scene = { updateColors: vi.fn(), kick: vi.fn(), dispose: vi.fn() };
@@ -124,7 +118,7 @@ describe('режим ефектів', () => {
     renderApp();
     await advance(0);
     expect(document.documentElement).toHaveAttribute('data-effects', 'off');
-    for (const id of ['fx-canvas', 'fx-intro', 'fx-word', 'fx-transition']) expect(screen.queryByTestId(id)).toBeNull();
+    for (const id of ['fx-canvas', 'wow-intro', 'fx-word', 'fx-transition']) expect(screen.queryByTestId(id)).toBeNull();
     expect(createScene).not.toHaveBeenCalled();
     expect(screen.getByTestId('effects-toggle')).toHaveAttribute('aria-pressed', 'false');
   });
@@ -143,7 +137,7 @@ describe('режим ефектів', () => {
 
     fireEvent.click(screen.getByTestId('effects-toggle'));
     expect(screen.getByTestId('fx-transition')).toBeInTheDocument();
-    expect(screen.queryByTestId('fx-intro')).toBeNull();
+    expect(screen.queryByTestId('wow-intro')).toBeNull();
     await advance(1200);
     expect(screen.queryByTestId('fx-transition')).toBeNull();
     expect(useSettings.getState().effects).toBe(true);
@@ -200,46 +194,93 @@ describe('режим ефектів', () => {
   });
 });
 
-describe('заставка', () => {
-  it('на головній її немає: імʼя збирається з частинок', () => {
-    renderApp('/');
-    expect(screen.queryByTestId('fx-intro')).toBeNull();
+describe('інтро', () => {
+  beforeEach(async () => {
+    // Лінивий чанк вантажимо наперед: з фейковими таймерами справжній імпорт інакше не дочекатись
+    await import('../components/WowHome/WowHome');
+    vi.stubGlobal('CanvasRenderingContext2D', class {});
+    vi.stubGlobal('innerWidth', 1440);
+    vi.stubGlobal('innerHeight', 900);
+    // Рушій у тесті лише повідомляє, що готовий (як справжній після виміру кільця)
+    vi.mocked(createWowEngine).mockImplementation(() => {
+      if (introClock.active) introClock.ready = true;
+      return engine;
+    });
   });
 
-  it('показується раз на сесію і зникає сама', async () => {
-    // Перший рендер сесії
-    const first = renderApp('/work');
-    expect(screen.getByTestId('fx-intro')).toHaveTextContent('Click or press any key to skip');
-    await advance(1900);
-    expect(screen.queryByTestId('fx-intro')).toBeNull();
-    first.unmount();
+  afterEach(() => {
+    vi.mocked(createWowEngine).mockImplementation(() => engine);
+    resetIntroClock();
+  });
+
+  it('є лише на головній: на інших сторінках його немає', () => {
     renderApp('/work');
-    expect(screen.queryByTestId('fx-intro')).toBeNull();
+    expect(screen.queryByTestId('wow-intro')).toBeNull();
+    expect(document.documentElement).not.toHaveAttribute('data-wow-intro');
+  });
+
+  it('показується раз на сесію: чекає рушій, іде ≈2,2 с, потім знімає атрибут і зникає', async () => {
+    // Перший рендер сесії на головній
+    const first = renderApp('/');
+    expect(screen.getByTestId('wow-intro')).toBeInTheDocument();
+    expect(screen.getByTestId('wow-intro-skip')).toHaveTextContent('Click or press any key to skip');
+    expect(document.documentElement).toHaveAttribute('data-wow-intro', 'wait');
+    // Лінивий чанк головної монтується не миттєво: чекаємо старту відліку
+    for (let i = 0; i < 20 && !introClock.started; i++) await advance(50);
+    expect(document.documentElement).toHaveAttribute('data-wow-intro', 'run');
+    expect(introClock.started).toBe(true);
+    await advance(1500);
+    expect(screen.getByTestId('wow-intro')).toBeInTheDocument();
+    await advance(900);
+    expect(screen.queryByTestId('wow-intro')).toBeNull();
+    expect(document.documentElement).not.toHaveAttribute('data-wow-intro');
+    expect(introClock.active).toBe(false);
+    first.unmount();
+    renderApp('/');
+    await advance(100);
+    expect(screen.queryByTestId('wow-intro')).toBeNull();
   });
 
   it.each([
-    ['клавішею', () => fireEvent.keyDown(window, { key: 'Tab' })],
-    ['кліком', () => fireEvent.click(screen.getByTestId('fx-intro'))],
-  ])('пропускається %s за 300 мс', async (_name, skip) => {
-    renderApp('/work');
+    ['клавішею', () => fireEvent.keyDown(window, { key: 'Escape' })],
+    ['кліком', () => fireEvent.pointerDown(window)],
+    ['кнопкою пропуску', () => fireEvent.click(screen.getByTestId('wow-intro-skip'))],
+  ])('пропускається %s і закінчується швидше за 0,6 с', async (_name, skip) => {
+    renderApp('/');
+    for (let i = 0; i < 20 && !introClock.started; i++) await advance(50);
     skip();
-    await advance(300);
-    expect(screen.queryByTestId('fx-intro')).toBeNull();
+    await advance(600);
+    expect(screen.queryByTestId('wow-intro')).toBeNull();
   });
 
-  it('вимкнення ефектів під час заставки прибирає її', async () => {
-    renderApp('/work');
+  it('без рушія (головна не змонтувалась) інтро саме закривається за 1,5 с без анімації', async () => {
+    vi.mocked(createWowEngine).mockImplementation(() => engine);
+    renderApp('/');
+    expect(screen.getByTestId('wow-intro')).toBeInTheDocument();
+    await advance(1700);
+    expect(screen.queryByTestId('wow-intro')).toBeNull();
+    expect(document.documentElement).not.toHaveAttribute('data-wow-intro');
+  });
+
+  it('вимкнення ефектів під час інтро прибирає його', async () => {
+    renderApp('/');
+    for (let i = 0; i < 20 && !introClock.started; i++) await advance(50);
     fireEvent.click(screen.getByTestId('effects-toggle'));
-    expect(screen.getByTestId('fx-intro')).toHaveClass('fx-intro-leave');
-    await advance(300);
-    expect(screen.queryByTestId('fx-intro')).toBeNull();
+    expect(screen.queryByTestId('wow-intro')).toBeNull();
+    expect(document.documentElement).not.toHaveAttribute('data-wow-intro');
   });
 
-  it('не показується при увімкненні кнопкою', async () => {
+  it('не показується з prefers-reduced-motion', () => {
+    stubMedia('reduced-motion');
+    renderApp('/');
+    expect(screen.queryByTestId('wow-intro')).toBeNull();
+  });
+
+  it('не показується при увімкненні ефектів кнопкою', () => {
     useSettings.setState({ effects: false });
-    renderApp('/work');
+    renderApp('/');
     fireEvent.click(screen.getByTestId('effects-toggle'));
-    expect(screen.queryByTestId('fx-intro')).toBeNull();
+    expect(screen.queryByTestId('wow-intro')).toBeNull();
   });
 });
 
@@ -287,52 +328,71 @@ describe('DOM-ефекти', () => {
   });
 });
 
-describe('кіно-режим головної', () => {
-  beforeEach(() => {
-    scrubs.length = 0;
+describe('вау-головна', () => {
+  beforeEach(async () => {
+    // Лінивий чанк вантажимо наперед: з фейковими таймерами справжній імпорт інакше не дочекатись
+    await import('../components/WowHome/WowHome');
+    Object.values(engine).forEach((fn) => fn.mockClear());
+    vi.mocked(createWowEngine).mockClear();
+    vi.stubGlobal('CanvasRenderingContext2D', class {});
     vi.stubGlobal('innerWidth', 1440);
     vi.stubGlobal('innerHeight', 900);
   });
 
-  it('шість сцен з новими testid; вимкнення повертає bento без них', async () => {
+  it('шість сцен, шкала й полотно; вимкнення повертає bento і зупиняє рушій', async () => {
     renderApp();
-    for (const id of ['fx-hero', 'fx-works-track', 'fx-phone-3d', 'fx-sphere']) expect(screen.getByTestId(id)).toBeInTheDocument();
-    expect(screen.getAllByTestId('fx-scene')).toHaveLength(5);
+    await advance(100);
+    expect(screen.getByTestId('wow-home')).toBeInTheDocument();
+    for (const n of [1, 2, 3, 4, 5, 6]) expect(screen.getByTestId(`wow-scene-${n}`)).toBeInTheDocument();
+    for (const id of ['wow-rail', 'wow-canvas', 'wow-sphere', 'wow-peek', 'wow-final-email', 'home-email']) expect(screen.getByTestId(id)).toBeInTheDocument();
     expect(screen.queryByTestId('fx-word')).toBeNull();
+    expect(createWowEngine).toHaveBeenCalledWith(expect.any(HTMLElement), expect.objectContaining({ mode: 'wow', theme: 'dark' }));
     fireEvent.click(screen.getByTestId('effects-toggle'));
-    for (const id of ['fx-hero', 'fx-scene', 'fx-works-track', 'fx-phone-3d', 'fx-sphere']) expect(screen.queryByTestId(id)).toBeNull();
+    expect(screen.queryByTestId('wow-home')).toBeNull();
+    expect(engine.dispose).toHaveBeenCalled();
     expect(screen.getByTestId('home-intro')).toBeInTheDocument();
     expect(screen.getAllByTestId('home-stat')).toHaveLength(3);
   });
 
-  it('прокрутка на 0 гасить слова маніфесту і ставить першу картку фронтально', async () => {
-    stubMedia();
+  it('зберігає наявні testid героя й веде рядки робіт на сторінки', async () => {
     renderApp();
     await advance(100);
-    expect(screen.getByTestId('page-home')).toHaveAttribute('data-pinned');
-    act(() => scrubs.forEach(({ apply }) => apply(0)));
-    // Слова маніфесту
-    const words = screen.getByTestId('hero-pitch').querySelectorAll('[data-word]');
-    expect(words[0]).toHaveAttribute('data-unlit');
-    // Центральна картка фронтальна, наступна повернута
-    const [first, second] = screen.getAllByTestId('home-work-tile');
-    expect(first?.style.transform).toContain('rotateY(0deg)');
-    expect(second?.style.transform).toMatch(/rotateY\(-\d/);
+    for (const id of ['page-home', 'hero-status', 'hero-name', 'hero-headline', 'view-work', 'cv-hero', 'home-photo']) expect(screen.getByTestId(id)).toBeInTheDocument();
+    expect(screen.getByTestId('hero-name')).toHaveAttribute('aria-label', 'Bohdan Hnidenko');
+    expect(screen.getByTestId('wow-work-row-pos')).toHaveAttribute('href', '/work#work-sky');
+    expect(screen.getByTestId('wow-work-row-fieldquote')).toHaveAttribute('href', '/work#work-apps');
+    expect(screen.getByTestId('wow-work-row-agents')).toHaveAttribute('href', '/about#ai');
+    expect(screen.getByTestId('view-work')).toHaveAttribute('href', '/work');
+    expect(screen.getAllByTestId('home-stat')).toHaveLength(3);
   });
 
-  it('лічильники стартують після 70% і доходять до рядків словника', async () => {
-    stubMedia();
+  it('тема і мова доходять до рушія', async () => {
     renderApp();
     await advance(100);
-    // Перший показник
-    const stat = () => screen.getAllByTestId('home-stat')[1];
-    expect(stat()).not.toHaveTextContent('1,000+');
-    act(() => scrubs.forEach(({ apply }) => apply(1)));
-    expect(screen.getByTestId('hero-pitch').querySelectorAll('[data-unlit]')).toHaveLength(0);
-    await advance(2000);
-    expect(stat()).toHaveTextContent('1,000+');
-    fireEvent.click(screen.getByTestId('effects-toggle'));
-    expect(scrubs).toHaveLength(0);
+    act(() => useSettings.setState({ theme: 'light' }));
+    expect(engine.setTheme).toHaveBeenLastCalledWith('light');
+    act(() => useSettings.setState({ lang: 'ua' }));
+    expect(engine.refresh).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('hero-name')).toHaveAttribute('aria-label', 'Богдан Гніденко');
+  });
+
+  it('без Canvas 2D лишається bento', async () => {
+    vi.stubGlobal('CanvasRenderingContext2D', undefined);
+    renderApp();
+    await advance(100);
+    expect(screen.queryByTestId('wow-home')).toBeNull();
+    expect(screen.getByTestId('home-intro')).toBeInTheDocument();
+  });
+
+  it('prefers-reduced-motion усередині вау-режиму: статична композиція без полотна, рушій у режимі classic', async () => {
+    stubMedia('prefers-reduced-motion');
+    act(() => useSettings.setState({ effects: true }));
+    renderApp();
+    await advance(100);
+    expect(screen.getByTestId('page-home')).toHaveAttribute('data-mode', 'classic');
+    expect(screen.queryByTestId('wow-canvas')).toBeNull();
+    expect(screen.queryByTestId('wow-rail')).toBeNull();
+    expect(createWowEngine).toHaveBeenCalledWith(expect.any(HTMLElement), expect.objectContaining({ mode: 'classic' }));
   });
 });
 
@@ -475,10 +535,6 @@ function stubPointerDevice(initial: boolean): (touch: boolean) => void {
 }
 
 describe('сенсорний пристрій', () => {
-  beforeEach(() => {
-    scrubs.length = 0;
-  });
-
   it.each([null, true])('вибір %s: звичайний вигляд без кнопок, чанків і fx-*; вибір не змінюється', async (effects) => {
     stubMedia(TOUCH);
     useSettings.setState({ effects });
@@ -494,7 +550,6 @@ describe('сенсорний пристрій', () => {
     expect(screen.getByTestId('home-intro')).toBeInTheDocument();
     expect(container.querySelector('[data-testid^="fx-"]')).toBeNull();
     expect(createScene).not.toHaveBeenCalled();
-    expect(scrubs).toHaveLength(0);
     expect(useSettings.getState().effects).toBe(effects);
     expect(window.localStorage.getItem('portfolio-settings')).toBe(stored);
   });
