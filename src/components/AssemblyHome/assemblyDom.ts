@@ -3,6 +3,7 @@ import {
   ASSEMBLY_AGENTS,
   BEATS,
   stateAt,
+  TRAIL_MAX,
   type AssemblyLayout,
   type AssemblyState,
   type BeatLayout,
@@ -60,13 +61,13 @@ type ShotSpec = readonly [number, string | null, number, number];
 /** Кадри камери з таблиці дизайну (кожен: [час, ділянка, частка ділянки, позиція на екрані]). */
 const SHOT_SPECS: readonly ShotSpec[] = [
   [0, null, 0, 0],
-  [4.9, 'metrics', 1, 0.82],
-  [6.3, 'works', 0, 0.14],
-  [8.6, 'projects', 1, 0.9],
-  [11.2, 'agents', 0.5, 0.5],
-  [13.4, 'info', 0.5, 0.52],
-  [15.3, 'close', 0.5, 0.5],
-  [17.8, 'footer', 1, 1],
+  [6.9, 'metrics', 1, 0.82],
+  [8.3, 'works', 0, 0.14],
+  [10.6, 'projects', 1, 0.9],
+  [13.2, 'agents', 0.5, 0.5],
+  [15.4, 'info', 0.5, 0.52],
+  [17.3, 'close', 0.5, 0.5],
+  [19.8, 'footer', 1, 1],
 ];
 
 /** Відступ рамки від ділянки за агентом, px. */
@@ -217,7 +218,7 @@ export function measure(): Measured | null {
   });
   for (let i = 1; i < shots.length; i++) shots[i]![1] = Math.max(shots[i]![1], shots[i - 1]![1]);
   return {
-    layout: { beats, shots, viewportW: window.innerWidth },
+    layout: { beats, shots, viewportW: window.innerWidth, viewportH: window.innerHeight },
     elements,
     keepTransform: elements.map((beat) => beat.map((el) => KEEP_TRANSFORM.split(' ').some((n) => el.matches(a(n))))),
     keywords: elements.map((beat) => {
@@ -246,9 +247,21 @@ interface FrameView {
   beat: number;
 }
 
+/** Елементи спалаху одного агента. */
+interface SparkView {
+  el: HTMLElement;
+  core: HTMLElement;
+  halo: HTMLElement;
+  wave: HTMLElement;
+  trail: HTMLElement;
+}
+
 /** Елементи шару збірки, до яких застосовується стан. */
 export interface LayerView {
   asm: HTMLElement;
+  /** Чорна завіса над сторінкою, що гасне при появі креслення */
+  veil: HTMLElement | null;
+  sparks: SparkView[];
   frames: FrameView[];
   agents: HTMLElement[];
   legend: HTMLElement[];
@@ -274,6 +287,7 @@ export function readLayer(layer: HTMLElement): LayerView | null {
   // Рамки й курсори п'яти агентів
   const frames: FrameView[] = []; // рамки за порядком агентів
   const agents: HTMLElement[] = []; // курсори за порядком агентів
+  const sparks: SparkView[] = []; // спалахи за порядком агентів
   for (let i = 0; i < ASSEMBLY_AGENTS.length; i++) {
     const el = byId(`assembly-frame-${i + 1}`); // рамка агента
     const agent = byId(`assembly-agent-${ASSEMBLY_AGENTS[i]}`); // курсор агента
@@ -281,11 +295,20 @@ export function readLayer(layer: HTMLElement): LayerView | null {
     const part = (name: string): HTMLElement | null => el?.querySelector<HTMLElement>(`[data-part="${name}"]`) ?? null;
     const [hot, tagLabel, tagNum, tag, dim, caret, ripple, cols] = ['hot', 'tag-label', 'tag-num', 'tag', 'dim', 'caret', 'ripple', 'cols'].map(part); // частини рамки
     if (!el || !agent || !hot || !tagLabel || !tagNum || !tag || !dim || !caret || !ripple || !cols) return null;
+    // Спалах агента й його частини
+    const sparkEl = byId(`assembly-spark-${ASSEMBLY_AGENTS[i]}`);
+    // Частина спалаху за data-part
+    const sp = (name: string): HTMLElement | null => sparkEl?.querySelector<HTMLElement>(`[data-part="${name}"]`) ?? null;
+    const [core, halo, wave, trail] = ['core', 'halo', 'wave', 'trail'].map(sp); // частини спалаху
+    if (!sparkEl || !core || !halo || !wave || !trail) return null;
     frames.push({ el, hot, tagLabel, tagNum, tag, dim, caret, ripple, cols, beat: -1 });
     agents.push(agent);
+    sparks.push({ el: sparkEl, core, halo, wave, trail });
   }
   return {
     asm,
+    veil: byId('assembly-veil'),
+    sparks,
     frames,
     agents,
     legend: Array.from(layer.querySelectorAll<HTMLElement>('[data-testid="assembly-legend"] [data-agent]')),
@@ -365,9 +388,26 @@ export function applyState(view: LayerView, measured: Measured, state: AssemblyS
     const el = view.agents[i]!; // елемент курсора
     el.style.visibility = ag.visible ? 'visible' : 'hidden';
     el.style.opacity = ag.visible ? String(ag.opacity) : '0';
-    if (ag.visible) el.style.transform = `translate(${ag.x}px,${ag.y}px)`;
+    if (ag.visible) el.style.transform = `translate(${ag.x}px,${ag.y}px) scale(${ag.scale})`;
+    el.style.setProperty('--pill', String(ag.pill));
     el.dataset.flip = ag.flip ? 'true' : 'false';
     el.dataset.on = ag.on ? 'true' : 'false';
+  });
+
+  // Спалахи агентів: ядро, ореол, хвиля й слід (лише transform і opacity)
+  state.sparks.forEach((sp, i) => {
+    const v = view.sparks[i]!; // елементи спалаху
+    v.el.style.visibility = sp.visible ? 'visible' : 'hidden';
+    if (!sp.visible) return;
+    v.el.style.transform = `translate(${sp.x}px,${sp.y}px)`;
+    v.core.style.transform = `translate(-50%,-50%) scale(${sp.core.scale})`;
+    v.core.style.opacity = String(sp.core.opacity);
+    v.halo.style.transform = `translate(-50%,-50%) scale(${sp.halo.scale})`;
+    v.halo.style.opacity = String(sp.halo.opacity);
+    v.wave.style.transform = `translate(-50%,-50%) scale(${sp.wave.scale})`;
+    v.wave.style.opacity = String(sp.wave.opacity);
+    v.trail.style.transform = `rotate(${sp.trail.angle}deg) scaleX(${sp.trail.len / TRAIL_MAX})`;
+    v.trail.style.opacity = String(sp.trail.opacity);
   });
 
   // Легенда, годинник, прогрес, панель, креслення
@@ -379,6 +419,10 @@ export function applyState(view: LayerView, measured: Measured, state: AssemblyS
   view.bar.style.opacity = String(state.bar.opacity);
   view.bar.dataset.finished = state.bar.finished ? 'true' : 'false';
   view.bar.dataset.show = state.bar.show ? 'true' : 'false';
+  view.bar.style.transform = `translateY(${state.bar.shift}px)`;
+  // Панель недоступна для Tab, поки невидима (до появи)
+  view.bar.toggleAttribute('inert', state.bar.inert);
+  if (view.veil) view.veil.style.opacity = String(state.veil);
   if (view.grid) view.grid.style.opacity = String(state.blueprint);
   // 'instant' перекриває scroll-behavior: smooth на <html>, інакше камера смикається
   if (moveCamera) window.scrollTo({ top: state.camera, left: 0, behavior: 'instant' });

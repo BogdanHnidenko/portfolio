@@ -9,7 +9,7 @@ export type AssemblyAgent = 'shape' | 'text' | 'photo' | 'projects' | 'contacts'
 export const ASSEMBLY_AGENTS: readonly AssemblyAgent[] = ['shape', 'text', 'photo', 'projects', 'contacts'];
 
 /** Повна тривалість збірки, с (від першого кадру до зникнення панелі). */
-export const ASSEMBLY_LENGTH = 20;
+export const ASSEMBLY_LENGTH = 22;
 
 /** Скільки секунд тягнеться рамка від лівого верхнього кута до правого нижнього. */
 export const DRAW_SEC = 0.45;
@@ -51,16 +51,103 @@ const BOB_RATE = 2.4;
 export const CAMERA_TRAVEL_SEC = 1.15;
 
 /** Момент, коли панель замінюється на «Сторінку зібрано», с. */
-const FINISH_AT = 18.8;
+const FINISH_AT = 20.8;
 
 /** Момент, коли починає гаснути креслення, с, і скільки воно гасне. */
-const BLUEPRINT_FADE = { at: 18.6, dur: 1 } as const;
+const BLUEPRINT_FADE = { at: 20.6, dur: 1 } as const;
 
 /** Момент, коли починає гаснути панель, с, і скільки вона гасне. */
-const BAR_FADE = { at: 19.6, dur: 0.4 } as const;
+const BAR_FADE = { at: 21.6, dur: 0.4 } as const;
 
 /** Після цього моменту панель уже не приймає кліків, с. */
-const BAR_INERT_AT = 19.8;
+const BAR_INERT_AT = 21.8;
+
+/** Скільки секунд на початку стоїть суцільна темрява (без спалахів), с. */
+export const INTRO_HOLD = 1.0;
+
+/** Затримка між спалахами сусідніх агентів, с. */
+export const IGNITE_STEP = 0.16;
+
+/** Момент, коли перший агент зривається з місця, с. */
+export const DASH_AT = 1.85;
+
+/** Затримка між ривками сусідніх агентів, с. */
+export const DASH_STEP = 0.06;
+
+/** Тривалість ривка агента до свого першого такту, с. */
+export const DASH_SEC = 0.45;
+
+/** Найбільша довжина світлового сліду за агентом у ривку, px. */
+export const TRAIL_MAX = 240;
+
+/** Найбільша довжина сліду при переліті між тактами, px. */
+const TRAIL_FLY_MAX = 160;
+
+/** Найкоротший переліт між тактами, з яким агент ще лишає слід, px. */
+const TRAIL_FLY_MIN_DIST = 40;
+
+/** Скільки секунд слід стягується до нуля після прибуття, с. */
+export const TRAIL_RETRACT = 0.3;
+
+/** Прозорість сліду в ривку. */
+const TRAIL_OPACITY = 0.9;
+
+/** Прозорість сліду між тактами. */
+const TRAIL_FLY_OPACITY = 0.5;
+
+/** Амплітуда погойдування агента, що тліє у своїй точці, px. */
+export const HOVER_AMPLITUDE = 2;
+
+/** Скільки секунд погойдування наростає після ривка й гасне перед першим тактом, с. */
+const HOVER_EASE_SEC = 0.2;
+
+/** Частота погойдування тліючого агента, Гц. */
+const HOVER_HZ = 1.2;
+
+/** Пауза між ривком і першим тактом, довша за яку агент розчиняється в ривку, а не чекає на місці, с. */
+const DISSOLVE_GAP = FLY_GAP_SEC;
+
+/** Частка ривка, після якої розчиняється агент (Проєкти, Контакти), 0..1. */
+const DISSOLVE_FROM = 0.6;
+
+/** Крок дуги запалювання між сусідніми агентами за ширини вікна 1440, px. */
+const ARC_STEP = 104;
+
+/** Частка ширини вікна, що задає крок дуги у вузькому вікні. */
+const ARC_STEP_VW = 0.12;
+
+/** Центр дуги запалювання: частка висоти вікна. */
+const ARC_CENTER_Y = 0.478;
+
+/** Опускання країв дуги на одиницю квадрата відстані від центру, px. */
+const ARC_DROP = 10;
+
+/** Креслення й зерно проявляються: момент початку й тривалість, с. */
+export const BLUEPRINT_IN = { at: 2.0, dur: 0.6 } as const;
+
+/** Панель проявляється: момент початку й тривалість, с. */
+export const BAR_IN = { at: 2.0, dur: 0.4 } as const;
+
+/** Початковий зсув панелі вниз перед появою, px. */
+const BAR_RISE = 12;
+
+/** Ядро спалаху: час наростання до піку й спаду до спокою, с, і пік масштабу. */
+const CORE = { grow: 0.14, settle: 0.26, peak: 1.8 } as const;
+
+/** Ореол спалаху: час наростання, час спаду до тління, прозорість тління, час розгортання, початковий масштаб. */
+const HALO = { rise: 0.12, fall: 0.48, glow: 0.45, grow: 0.5, from: 0.3 } as const;
+
+/** Хвиля спалаху: тривалість і найбільший масштаб, початкова прозорість. */
+const WAVE = { dur: 0.55, max: 5.5, opacity: 0.9 } as const;
+
+/** Курсор проявляється з ядра: початок і кінець, с від спалаху, початковий масштаб. */
+const CURSOR_IN = { from: 0.1, to: 0.3, scale: 0.6 } as const;
+
+/** Плашка агента проявляється: початок і кінець, с від спалаху. */
+const PILL_IN = { from: 0.2, to: 0.4 } as const;
+
+/** Частка ривка, за яку ядро гасне. */
+const CORE_FADE_SHARE = 0.4;
 
 /** Скільки секунд світиться ключове слово після появи блоку. */
 const GLOW_SEC = 1.4;
@@ -72,30 +159,30 @@ export interface Beat {
   dur: number;
 }
 
-/** Таймлайн: 22 такти з таблиці дизайну. Підписи рамок лежать у словнику (`asm.labels`) під тим самим індексом. */
+/** Таймлайн: 22 такти з таблиці дизайну, зсунуті на 2 с інтро (docs/design/intro-agents-reveal.md). Підписи рамок лежать у словнику (`asm.labels`) під тим самим індексом. */
 export const BEATS: readonly Beat[] = [
-  { agent: 'shape', start: 0.3, dur: 1.5 },
-  { agent: 'text', start: 0.7, dur: 1.9 },
-  { agent: 'photo', start: 1.1, dur: 2.2 },
-  { agent: 'shape', start: 2.2, dur: 1.4 },
-  { agent: 'text', start: 2.7, dur: 1.6 },
-  { agent: 'contacts', start: 3.6, dur: 1.6 },
-  { agent: 'shape', start: 4.2, dur: 1.6 },
-  { agent: 'text', start: 6.1, dur: 1.5 },
-  { agent: 'projects', start: 6.4, dur: 1.6 },
-  { agent: 'photo', start: 7.0, dur: 1.6 },
-  { agent: 'projects', start: 8.1, dur: 1.8 },
-  { agent: 'text', start: 8.0, dur: 1.7 },
-  { agent: 'photo', start: 8.8, dur: 1.6 },
-  { agent: 'text', start: 9.8, dur: 1.7 },
-  { agent: 'projects', start: 10.6, dur: 2.0 },
-  { agent: 'text', start: 11.6, dur: 1.9 },
-  { agent: 'projects', start: 12.8, dur: 1.7 },
-  { agent: 'contacts', start: 13.2, dur: 1.7 },
-  { agent: 'shape', start: 14.9, dur: 1.6 },
-  { agent: 'text', start: 15.4, dur: 1.6 },
-  { agent: 'contacts', start: 16.1, dur: 1.6 },
-  { agent: 'shape', start: 17.1, dur: 1.5 },
+  { agent: 'shape', start: 2.3, dur: 1.5 },
+  { agent: 'text', start: 2.7, dur: 1.9 },
+  { agent: 'photo', start: 3.1, dur: 2.2 },
+  { agent: 'shape', start: 4.2, dur: 1.4 },
+  { agent: 'text', start: 4.7, dur: 1.6 },
+  { agent: 'contacts', start: 5.6, dur: 1.6 },
+  { agent: 'shape', start: 6.2, dur: 1.6 },
+  { agent: 'text', start: 8.1, dur: 1.5 },
+  { agent: 'projects', start: 8.4, dur: 1.6 },
+  { agent: 'photo', start: 9.0, dur: 1.6 },
+  { agent: 'projects', start: 10.1, dur: 1.8 },
+  { agent: 'text', start: 10.0, dur: 1.7 },
+  { agent: 'photo', start: 10.8, dur: 1.6 },
+  { agent: 'text', start: 11.8, dur: 1.7 },
+  { agent: 'projects', start: 12.6, dur: 2.0 },
+  { agent: 'text', start: 13.6, dur: 1.9 },
+  { agent: 'projects', start: 14.8, dur: 1.7 },
+  { agent: 'contacts', start: 15.2, dur: 1.7 },
+  { agent: 'shape', start: 16.9, dur: 1.6 },
+  { agent: 'text', start: 17.4, dur: 1.6 },
+  { agent: 'contacts', start: 18.1, dur: 1.6 },
+  { agent: 'shape', start: 19.1, dur: 1.5 },
 ];
 
 /** Номер такту, у якому ключове слово героя спалахує (опис, 05), і такту заклику з ключовим словом (20): індекси з 0. */
@@ -117,11 +204,13 @@ export interface BeatLayout {
   lines: number[];
 }
 
-/** Виміряна сторінка: ділянки тактів, кадри камери `[момент прибуття, scrollY]` і ширина вікна. */
+/** Виміряна сторінка: ділянки тактів, кадри камери `[момент прибуття, scrollY]` і розмір вікна. */
 export interface AssemblyLayout {
   beats: BeatLayout[];
   shots: [number, number][];
   viewportW: number;
+  /** Висота вікна: від неї рахується дуга запалювання агентів */
+  viewportH: number;
 }
 
 /** Стиль одного блоку сторінки; порожні рядки означають «скинути інлайн-стиль». */
@@ -159,8 +248,24 @@ export interface AgentState {
   opacity: number;
   /** Плашка з лівого боку стрілки (біля правого краю вікна) */
   flip: boolean;
-  /** Агент зараз працює: стрілка і крапка оранжеві */
+  /** Агент зараз працює: плашка має кант і сяйво, за кінчиком стрілки світиться ореол */
   on: boolean;
+  /** Масштаб курсора (росте з ядра спалаху від 0,6 до 1) */
+  scale: number;
+  /** Прозорість плашки з іконкою, 0..1 */
+  pill: number;
+}
+
+/** Спалах агента: ядро, ореол, хвиля й слід у кінчику курсора (координати документа). */
+export interface SparkState {
+  visible: boolean;
+  x: number;
+  y: number;
+  core: { scale: number; opacity: number };
+  halo: { scale: number; opacity: number };
+  wave: { scale: number; opacity: number };
+  /** Слід: кут у градусах (напрям руху), довжина в px (0…TRAIL_MAX) і прозорість */
+  trail: { angle: number; len: number; opacity: number };
 }
 
 /** Стан панелі керування. */
@@ -169,9 +274,13 @@ export interface BarState {
   finished: boolean;
   /** Панель приймає кліки */
   show: boolean;
+  /** Панель ще не з'явилась: недоступна для Tab (атрибут inert) */
+  inert: boolean;
+  /** Зсув панелі вниз, px (12 → 0 при появі) */
+  shift: number;
   /** Панель прибрано з розмітки */
   hidden: boolean;
-  /** Секунд до кінця, округлено вгору: 20…0 */
+  /** Секунд до кінця, округлено вгору: 22…0 */
   clock: number;
   /** Прогрес 0..1 */
   progress: number;
@@ -185,9 +294,13 @@ export interface AssemblyState {
   glow: number[];
   frames: FrameState[];
   agents: AgentState[];
+  /** Спалахи п'яти агентів за порядком агентів */
+  sparks: SparkState[];
   /** Стан значка агента в легенді: працює, закінчив чи чекає */
   legend: ('on' | 'done' | 'idle')[];
   blueprint: number;
+  /** Чорна завіса над сторінкою: 1 у темряві, 0 після появи креслення й зерна */
+  veil: number;
   bar: BarState;
   /** Позиція камери (scrollY) */
   camera: number;
@@ -322,7 +435,7 @@ export function cameraAt(t: number, shots: readonly (readonly [number, number])[
 /**
  * Секунди, що лишились до кінця збірки, округлені вгору для годинника 0:SS.
  * @param t - час збірки, с
- * @returns ціле число секунд, 20…0
+ * @returns ціле число секунд, 22…0
  */
 export function clockSeconds(t: number): number {
   return Math.ceil(Math.max(0, ASSEMBLY_LENGTH - t));
@@ -398,17 +511,168 @@ function frameStateAt(cur: Beat | undefined, curIndex: number, layout: BeatLayou
   };
 }
 
+/** Спалах, якого немає. */
+const NO_SPARK: SparkState = {
+  visible: false,
+  x: 0,
+  y: 0,
+  core: { scale: 0, opacity: 0 },
+  halo: { scale: 0, opacity: 0 },
+  wave: { scale: 1, opacity: 0 },
+  trail: { angle: 0, len: 0, opacity: 0 },
+};
+
+/** Курсор і спалах агента в одному кадрі; `intro` — агент ще в інтро і працює (тліє або летить до першого такту). */
+interface AgentFrame {
+  agent: Omit<AgentState, 'on'>;
+  spark: SparkState;
+  intro: boolean;
+}
+
+/** План інтро одного агента: коли спалахує, куди й коли летить. */
+interface IntroPlan {
+  ign: number;
+  dashStart: number;
+  dashEnd: number;
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  firstStart: number;
+  /** Агент розчиняється в ривку: його перший такт далеко */
+  dissolve: boolean;
+}
+
 /**
- * Стан курсора агента: кінчик стрілки веде кут рамки; між тактами агент перелітає або згасає й з'являється заново.
+ * Дуга запалювання: точка, де агент `index` спалахує. Рахується від вікна, бо камера на старті стоїть на 0.
+ * @param index - номер агента 0…4
+ * @param layout - виміряна сторінка (розмір вікна)
+ * @returns точка у координатах вікна
+ */
+export function ignitePoint(index: number, layout: AssemblyLayout): { x: number; y: number } {
+  // Крок дуги: у вузькому вікні стискається
+  const step = Math.min(ARC_STEP, layout.viewportW * ARC_STEP_VW);
+  // Відстань від центру дуги в агентах
+  const k = index - 2;
+  return { x: layout.viewportW / 2 + k * step, y: layout.viewportH * ARC_CENTER_Y + k * k * ARC_DROP };
+}
+
+/**
+ * План інтро агента.
+ * @param index - номер агента 0…4
+ * @param mine - такти цього агента (індекси в BEATS)
+ * @param layout - виміряна сторінка
+ * @returns план або null, якщо в агента немає тактів
+ */
+function introPlan(index: number, mine: readonly number[], layout: AssemblyLayout): IntroPlan | null {
+  // Перший такт агента: куди він летить
+  const first = mine[0];
+  if (first === undefined) return null;
+  const rect = layout.beats[first]?.rect ?? { x: 0, y: 0, w: 0, h: 0 }; // ділянка першого такту
+  const dashStart = DASH_AT + DASH_STEP * index; // початок ривка
+  const dashEnd = dashStart + DASH_SEC; // кінець ривка
+  const firstStart = BEATS[first]!.start; // старт першого такту
+  return {
+    ign: INTRO_HOLD + IGNITE_STEP * index,
+    dashStart,
+    dashEnd,
+    from: ignitePoint(index, layout),
+    to: { x: rect.x, y: rect.y },
+    firstStart,
+    dissolve: firstStart - dashEnd > DISSOLVE_GAP,
+  };
+}
+
+/**
+ * Погойдування агента, що тліє: синус по y.
+ * @param t - час збірки, с
+ * @param ign - момент спалаху агента, с
+ * @returns зсув по y, px
+ */
+function hoverBob(t: number, ign: number): number {
+  return HOVER_AMPLITUDE * Math.sin(2 * Math.PI * HOVER_HZ * (t - ign));
+}
+
+/**
+ * Кадр агента в інтро: спалах у точці дуги, тління, ривок до першого такту (зі слідом) і очікування на місці.
+ * @param plan - план інтро агента
+ * @param t - час збірки, с
+ * @param layout - виміряна сторінка
+ * @returns кадр агента або null, якщо інтро цього агента ще не почалось або вже скінчилось
+ */
+function introFrameAt(plan: IntroPlan, t: number, layout: AssemblyLayout): AgentFrame | null {
+  // Час від спалаху й прогрес ривка (до 0 — ще не летить, після 1 — прилетів)
+  const ti = t - plan.ign;
+  if (ti < 0) return null;
+  const dp = clamp((t - plan.dashStart) / DASH_SEC); // прогрес ривка 0..1
+  // Агент, що чекає на місці до першого такту, лишається в інтро; інакше інтро закінчується з ривком
+  const holding = !plan.dissolve && t < plan.firstStart;
+  if (t >= plan.dashEnd && !holding) return null;
+  // Згладжений прогрес ривка й відстань між точками
+  const k = easeInOutCubic(dp);
+  const dx = plan.to.x - plan.from.x; // зсув ривка по x, px
+  const dy = plan.to.y - plan.from.y; // зсув ривка по y, px
+  const dist = Math.hypot(dx, dy); // довжина ривка, px
+  // Погойдування: повне до ривка, гасне в ривку, на місці очікування гасне перед першим тактом (щоб не стрибнути)
+  const bob = hoverBob(t, plan.ign);
+  let sway = bob; // множник погойдування, px
+  if (t >= plan.dashEnd) sway = bob * clamp((t - plan.dashEnd) / HOVER_EASE_SEC) * clamp((plan.firstStart - t) / HOVER_EASE_SEC);
+  else if (t >= plan.dashStart) sway = bob * (1 - k);
+  const x = plan.from.x + dx * k; // позиція курсора, px
+  const y = plan.from.y + dy * k + sway; // позиція курсора з погойдуванням, px
+  // Розчинення Проєктів і Контактів на останній частині ривка
+  const fade = plan.dissolve ? 1 - clamp((dp - DISSOLVE_FROM) / (1 - DISSOLVE_FROM)) : 1;
+  const flip = x > layout.viewportW - 150; // плашка з лівого боку біля правого краю вікна
+  // Курсор проявляється з ядра
+  const inK = easeOutCubic((ti - CURSOR_IN.from) / (CURSOR_IN.to - CURSOR_IN.from));
+  // Прозорість плашки
+  const pillK = clamp((ti - PILL_IN.from) / (PILL_IN.to - PILL_IN.from));
+  // Слід: росте за агентом, після прибуття стягується
+  const travelled = Math.min(dist * k, TRAIL_MAX); // скільки він уже пролетів, обмежено довжиною сліду
+  // Частка сліду, що ще не стягнулась після прибуття
+  const retract = 1 - clamp((t - plan.dashEnd) / TRAIL_RETRACT);
+  // Довжина сліду, px
+  const trailLen = dist > 1 ? (t < plan.dashEnd ? travelled : Math.min(dist, TRAIL_MAX) * retract) : 0;
+  // Слід видно, поки він не стягнувся; розчинені агенти після прибуття слід уже не мають
+  const sparkVisible = dp < 1 || (!plan.dissolve && retract > 0) || ti < WAVE.dur;
+  const ease = easeOutCubic; // скорочення для кривої появи
+  const dashCore = 1 - clamp(dp / CORE_FADE_SHARE); // гасіння ядра в ривку
+  // Масштаб ядра: наростає до піку і спадає до спокою
+  const coreScale = ti < CORE.grow ? CORE.peak * ease(ti / CORE.grow) : CORE.peak - (CORE.peak - 1) * ease((ti - CORE.grow) / CORE.settle);
+  // Ореол: спалах до 1, спад до тління, у ривку гасне
+  const haloOpacity = (ti < HALO.rise ? ti / HALO.rise : 1 - (1 - HALO.glow) * clamp((ti - HALO.rise) / HALO.fall)) * (1 - dp);
+  return {
+    intro: true,
+    agent: {
+      visible: ti >= 0 && fade > 0,
+      x,
+      y,
+      opacity: inK * fade,
+      flip,
+      scale: CURSOR_IN.scale + (1 - CURSOR_IN.scale) * inK,
+      pill: pillK,
+    },
+    spark: {
+      visible: sparkVisible,
+      x,
+      y,
+      core: { scale: coreScale, opacity: dashCore },
+      halo: { scale: HALO.from + (1 - HALO.from) * ease(ti / HALO.grow), opacity: haloOpacity },
+      wave: { scale: 1 + (WAVE.max - 1) * ease(ti / WAVE.dur), opacity: ti < WAVE.dur ? WAVE.opacity * (1 - ease(ti / WAVE.dur)) : 0 },
+      trail: { angle: (Math.atan2(dy, dx) * 180) / Math.PI, len: trailLen, opacity: TRAIL_OPACITY * fade },
+    },
+  };
+}
+
+/**
+ * Стан курсора агента: кінчик стрілки веде кут рамки; між тактами агент перелітає (зі слідом) або згасає й з'являється заново.
  * @param mine - такти цього агента (індекси в BEATS)
  * @param cur - поточний такт агента або -1
  * @param layout - виміряна сторінка
  * @param t - час збірки, с
- * @returns стан курсора без поля `on`
+ * @returns курсор без поля `on` і спалах (слід між тактами)
  */
-function agentStateAt(mine: readonly number[], cur: number, layout: AssemblyLayout, t: number): Omit<AgentState, 'on'> {
+function agentStateAt(mine: readonly number[], cur: number, layout: AssemblyLayout, t: number): Omit<AgentFrame, 'intro'> {
   // Прихований агент
-  const none = { visible: false, x: 0, y: 0, opacity: 0, flip: false };
+  const none = { visible: false, x: 0, y: 0, opacity: 0, flip: false, scale: 1, pill: 1 };
   /**
    * Розташування ділянки такту.
    * @param i - індекс такту в BEATS
@@ -419,6 +683,8 @@ function agentStateAt(mine: readonly number[], cur: number, layout: AssemblyLayo
   let x: number | null = null;
   let y = 0; // позиція курсора по вертикалі, px
   let opacity = 0; // прозорість курсора
+  // Слід між тактами: лише при переліті
+  let spark: SparkState = NO_SPARK;
   if (cur >= 0) {
     // Такт і час від його початку
     const beat = BEATS[cur]!;
@@ -445,9 +711,26 @@ function agentStateAt(mine: readonly number[], cur: number, layout: AssemblyLayo
         const k = easeInOutCubic((t - prevEnd) / gap);
         const a = rectOf(prev); // ділянка, звідки агент відлітає
         const b = rectOf(next); // ділянка, куди він летить
-        x = a.x + a.w + (b.x - (a.x + a.w)) * k;
-        y = a.y + a.h + (b.y - (a.y + a.h)) * k;
+        const fromX = a.x + a.w; // початок перельоту
+        const fromY = a.y + a.h; // висота початку перельоту
+        x = fromX + (b.x - fromX) * k;
+        y = fromY + (b.y - fromY) * k;
         opacity = 1;
+        // Слід за агентом, що летить далі за TRAIL_FLY_MIN_DIST: коротший за слід ривка і стягується біля цілі
+        const dist = Math.hypot(b.x - fromX, b.y - fromY); // довжина перельоту, px
+        if (dist > TRAIL_FLY_MIN_DIST) {
+          spark = {
+            ...NO_SPARK,
+            visible: true,
+            x,
+            y,
+            trail: {
+              angle: (Math.atan2(b.y - fromY, b.x - fromX) * 180) / Math.PI,
+              len: Math.min(dist * k, TRAIL_FLY_MAX) * clamp((1 - k) / 0.2),
+              opacity: TRAIL_FLY_OPACITY,
+            },
+          };
+        }
       }
     }
     if (x === null && next !== undefined && BEATS[next]!.start - t < FADE_IN_SEC) {
@@ -459,8 +742,8 @@ function agentStateAt(mine: readonly number[], cur: number, layout: AssemblyLayo
       opacity = k;
     }
   }
-  if (x === null || opacity <= 0) return none;
-  return { visible: true, x, y, opacity, flip: x > layout.viewportW - 150 };
+  if (x === null || opacity <= 0) return { agent: none, spark };
+  return { agent: { visible: true, x, y, opacity, flip: x > layout.viewportW - 150, scale: 1, pill: 1 }, spark };
 }
 
 /**
@@ -486,14 +769,22 @@ export function stateAt(t: number, layout: AssemblyLayout): AssemblyState {
   const active = new Set<AssemblyAgent>();
   const frames: FrameState[] = []; // п'ять рамок за порядком агентів
   const agents: AgentState[] = []; // п'ять курсорів за порядком агентів
-  ASSEMBLY_AGENTS.forEach((id) => {
+  const sparks: SparkState[] = []; // п'ять спалахів за порядком агентів
+  ASSEMBLY_AGENTS.forEach((id, index) => {
     // Такти цього агента (індекси)
     const mine = BEATS.flatMap((b, i) => (b.agent === id ? [i] : []));
     // Поточний такт: що вже почався і ще не скінчився
     const cur = mine.find((i) => t >= BEATS[i]!.start && t < BEATS[i]!.start + BEATS[i]!.dur) ?? -1;
     frames.push(frameStateAt(cur >= 0 ? BEATS[cur] : undefined, cur, cur >= 0 ? layout.beats[cur] : undefined, t));
     if (cur >= 0 && t - BEATS[cur]!.start < BEATS[cur]!.dur - SETTLE_SEC) active.add(id);
-    agents.push({ ...agentStateAt(mine, cur, layout, t), on: active.has(id) });
+    // Інтро агента має пріоритет над звичайним такт-станом, поки він спалахує, тліє, летить або чекає на перший такт
+    const plan = introPlan(index, mine, layout);
+    // Кадр інтро або null, коли агент уже в звичайному такт-стані
+    const intro = plan ? introFrameAt(plan, t, layout) : null;
+    // Підсумковий кадр агента
+    const frame = intro ?? { ...agentStateAt(mine, cur, layout, t), intro: false };
+    agents.push({ ...frame.agent, on: active.has(id) || frame.intro });
+    sparks.push(frame.spark);
   });
 
   return {
@@ -501,15 +792,19 @@ export function stateAt(t: number, layout: AssemblyLayout): AssemblyState {
     glow,
     frames,
     agents,
+    sparks,
     legend: ASSEMBLY_AGENTS.map((id) => {
       if (active.has(id)) return 'on';
       return BEATS.some((b) => b.agent === id && b.start + b.dur > t) ? 'idle' : 'done';
     }),
-    blueprint: clamp(t / 0.6) * (1 - clamp((t - BLUEPRINT_FADE.at) / BLUEPRINT_FADE.dur)),
+    blueprint: clamp((t - BLUEPRINT_IN.at) / BLUEPRINT_IN.dur) * (1 - clamp((t - BLUEPRINT_FADE.at) / BLUEPRINT_FADE.dur)),
+    veil: 1 - clamp((t - BLUEPRINT_IN.at) / BLUEPRINT_IN.dur),
     bar: {
-      opacity: clamp((t - 0.2) / 0.4) * (1 - clamp((t - BAR_FADE.at) / BAR_FADE.dur)),
+      opacity: clamp((t - BAR_IN.at) / BAR_IN.dur) * (1 - clamp((t - BAR_FADE.at) / BAR_FADE.dur)),
       finished: t >= FINISH_AT,
-      show: t < BAR_INERT_AT,
+      show: t >= BAR_IN.at && t < BAR_INERT_AT,
+      inert: t < BAR_IN.at,
+      shift: BAR_RISE * (1 - easeOutCubic((t - BAR_IN.at) / BAR_IN.dur)),
       hidden: t >= ASSEMBLY_LENGTH,
       clock: clockSeconds(t),
       progress: clamp(t / ASSEMBLY_LENGTH),

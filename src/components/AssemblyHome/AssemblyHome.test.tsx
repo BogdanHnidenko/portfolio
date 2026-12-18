@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ASSEMBLY_SEEN_KEY } from '../../fx/assemblySession';
+import { ASSEMBLY_BOOT_ATTR, ASSEMBLY_SEEN_KEY } from '../../fx/assemblySession';
 import { useSettings } from '../../store/settings';
 import { AssemblyHome } from './AssemblyHome';
 
@@ -12,7 +12,7 @@ let errorSpy: ReturnType<typeof vi.spyOn>;
 let warnSpy: ReturnType<typeof vi.spyOn>;
 
 /** Усі testid шару збірки, що мають зникнути після пропуску (кнопка «Повторити» у футері лишається). */
-const LAYER_IDS = ['assembly-root', 'assembly-bar', 'assembly-grid', 'assembly-skip', 'assembly-pause', 'assembly-clock', 'assembly-progress', 'assembly-legend'];
+const LAYER_IDS = ['assembly-veil', 'assembly-root', 'assembly-bar', 'assembly-grid', 'assembly-skip', 'assembly-pause', 'assembly-clock', 'assembly-progress', 'assembly-legend'];
 
 /**
  * Рендерить головну в роутері.
@@ -79,16 +79,19 @@ afterEach(() => {
 });
 
 describe('збірка: старт', () => {
-  it('на першому візиті показує шар: панель, креслення, п’ять рамок і п’ять агентів з підписами', async () => {
+  it('на першому візиті показує шар: панель, креслення, п’ять рамок і п’ять агентів з іменами лише в aria-label', async () => {
     renderHome();
     expect(document.documentElement).toHaveAttribute('data-assembly', 'wait');
     await advance(100);
     expect(document.documentElement).toHaveAttribute('data-assembly', 'run');
     for (const id of LAYER_IDS) expect(screen.getByTestId(id)).toBeInTheDocument();
     for (const n of [1, 2, 3, 4, 5]) expect(screen.getByTestId(`assembly-frame-${n}`)).toBeInTheDocument();
-    for (const agent of ['shape', 'text', 'photo', 'projects', 'contacts']) expect(screen.getByTestId(`assembly-agent-${agent}`)).toBeInTheDocument();
-    expect(screen.getByTestId('assembly-agent-shape')).toHaveTextContent('Shape');
-    expect(screen.getByTestId('assembly-agent-contacts')).toHaveTextContent('Contacts');
+    for (const agent of ['shape', 'text', 'photo', 'projects', 'contacts']) {
+      expect(screen.getByTestId(`assembly-agent-${agent}`)).toBeInTheDocument();
+      expect(screen.getByTestId(`assembly-spark-${agent}`)).toBeInTheDocument();
+    }
+    expect(screen.getByTestId('assembly-agent-shape')).toHaveAttribute('aria-label', 'Shape');
+    expect(screen.getByTestId('assembly-agent-contacts')).toHaveAttribute('aria-label', 'Contacts');
     expect(screen.getByTestId('assembly-root')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByTestId('assembly-grid')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByTestId('assembly-bar')).toHaveAttribute('role', 'region');
@@ -96,14 +99,58 @@ describe('збірка: старт', () => {
     expect(window.sessionStorage.getItem(ASSEMBLY_SEEN_KEY)).toBe('1');
   });
 
-  it('блоки, що ще не з’явились, невидимі, але лишаються в розмітці; годинник іде від 0:20', async () => {
+  it('агенти без видимого підпису: плашки порожні, легенда без тексту й підказок title, імена лише в aria-label', async () => {
+    renderHome();
+    await advance(100);
+    // Імена агентів англійською за порядком
+    const names = ['Shape', 'Text', 'Photo', 'Projects', 'Contacts'];
+    ['shape', 'text', 'photo', 'projects', 'contacts'].forEach((agent, i) => {
+      expect(screen.getByTestId(`assembly-agent-${agent}`).textContent).toBe('');
+      expect(screen.getByTestId(`assembly-agent-${agent}`)).toHaveAttribute('aria-label', names[i]);
+    });
+    // Кружки легенди
+    const circles = screen.getByTestId('assembly-legend').querySelectorAll('[data-agent]');
+    expect(circles).toHaveLength(5);
+    circles.forEach((el, i) => {
+      expect(el.textContent).toBe('');
+      expect(el).not.toHaveAttribute('title');
+      expect(el).toHaveAttribute('role', 'img');
+      expect(el).toHaveAttribute('aria-label', names[i]);
+    });
+    for (const name of names) expect(screen.getByTestId('assembly-root')).not.toHaveTextContent(name);
+  });
+
+  it('перший кадр: темрява 1 с без спалахів, потім спалахи агентів, панель недоступна до 2 с', async () => {
+    renderHome();
+    await advance(100);
+    expect(screen.getByTestId('assembly-veil').style.opacity).toBe('1');
+    expect(screen.getByTestId('assembly-bar')).toHaveAttribute('inert');
+    expect(screen.getByTestId('assembly-bar').style.opacity).toBe('0');
+    expect(screen.getByTestId('assembly-spark-shape').style.visibility).toBe('hidden');
+    expect(screen.getByTestId('assembly-agent-shape').style.visibility).toBe('hidden');
+    await advance(1000);
+    expect(screen.getByTestId('assembly-spark-shape').style.visibility).toBe('visible');
+    expect(screen.getByTestId('assembly-agent-shape').style.visibility).toBe('visible');
+    await advance(1100);
+    expect(screen.getByTestId('assembly-bar')).not.toHaveAttribute('inert');
+    expect(screen.getByTestId('assembly-veil').style.opacity).not.toBe('1');
+  });
+
+  it('стартовий чорний екран з index.html знімається, коли збірка бере екран на себе', async () => {
+    document.documentElement.setAttribute(ASSEMBLY_BOOT_ATTR, '');
+    renderHome();
+    expect(document.documentElement).not.toHaveAttribute(ASSEMBLY_BOOT_ATTR);
+    expect(document.documentElement).toHaveAttribute('data-assembly', 'wait');
+  });
+
+  it('блоки, що ще не з’явились, невидимі, але лишаються в розмітці; годинник іде від 0:22', async () => {
     renderHome();
     await advance(100);
     expect(screen.getByTestId('home-intro').style.opacity).toBe('0');
     expect(screen.getByTestId('home-intro')).toBeInTheDocument();
-    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:20');
+    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:22');
     await advance(5000);
-    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:15');
+    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:17');
     // Ключові елементи сторінки лишаються в DOM у фінальному порядку (скринрідер читає сторінку повністю)
     expect(screen.getByTestId('hero-name')).toHaveAttribute('aria-label', 'Bohdan Hnidenko');
   });
@@ -132,10 +179,10 @@ describe('збірка: завершення', () => {
     calls.forEach(([options]) => expect(options).toMatchObject({ left: 0, behavior: 'instant' }));
   });
 
-  it('після 20 с шар зникає, стилі блоків скинуті, таймерів не лишається', async () => {
+  it('після 22 с шар зникає, стилі блоків скинуті, таймерів не лишається', async () => {
     renderHome();
     await advance(100);
-    await advance(20_000);
+    await advance(22_000);
     expectLayerGone();
     expect(screen.getByTestId('home-intro').style.opacity).toBe('');
     expect(vi.getTimerCount()).toBe(0);
@@ -201,22 +248,22 @@ describe('збірка: пауза', () => {
   it('на паузі годинник стоїть, підпис кнопки змінюється, знову натиснули — іде далі', async () => {
     renderHome();
     await advance(3100);
-    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:17');
+    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:19');
     expect(screen.getByTestId('assembly-pause')).toHaveAttribute('aria-label', 'Pause');
     fireEvent.click(screen.getByTestId('assembly-pause'));
     expect(screen.getByTestId('assembly-pause')).toHaveAttribute('aria-label', 'Resume');
     expect(screen.getByTestId('assembly-bar')).toHaveAttribute('data-paused', 'true');
     await advance(4000);
-    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:17');
+    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:19');
     fireEvent.click(screen.getByTestId('assembly-pause'));
     expect(screen.getByTestId('assembly-pause')).toHaveAttribute('aria-label', 'Pause');
     await advance(2100);
-    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:15');
+    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:17');
   });
 
   it('на панелі в кінці з’являється «Page assembled»', async () => {
     renderHome();
-    await advance(19_000);
+    await advance(21_500);
     expect(screen.getByTestId('assembly-bar')).toHaveAttribute('data-finished', 'true');
     expect(screen.getByTestId('assembly-bar')).toHaveTextContent('Page assembled');
   });
@@ -225,7 +272,9 @@ describe('збірка: пауза', () => {
 describe('збірка: коли її немає', () => {
   it('повторний візит у сесії', async () => {
     window.sessionStorage.setItem(ASSEMBLY_SEEN_KEY, '1');
+    document.documentElement.setAttribute(ASSEMBLY_BOOT_ATTR, '');
     renderHome();
+    expect(document.documentElement).not.toHaveAttribute(ASSEMBLY_BOOT_ATTR);
     await advance(100);
     expectLayerGone();
     expect(screen.getByTestId('home-intro').style.opacity).toBe('');
@@ -266,12 +315,12 @@ describe('повторити збірку', () => {
     await advance(100);
     expect(screen.getByTestId('assembly-root')).toBeInTheDocument();
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
-    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:20');
+    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:22');
     await advance(3000);
     fireEvent.click(screen.getByTestId('assembly-replay'));
     await advance(100);
     expect(screen.getAllByTestId('assembly-root')).toHaveLength(1);
-    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:20');
+    expect(screen.getByTestId('assembly-clock')).toHaveTextContent('0:22');
   });
 });
 
@@ -290,12 +339,13 @@ describe('готова сторінка', () => {
     expect(screen.getByTestId('home-link-github')).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
-  it('українська мова змінює тексти й підписи агентів', async () => {
+  it('українська мова змінює тексти й імена агентів в aria-label', async () => {
     useSettings.setState({ lang: 'ua' });
     renderHome();
     await advance(100);
     expect(screen.getByTestId('hero-name')).toHaveAttribute('aria-label', 'Богдан Гніденко');
-    expect(screen.getByTestId('assembly-agent-photo')).toHaveTextContent('Фото');
+    expect(screen.getByTestId('assembly-agent-photo')).toHaveAttribute('aria-label', 'Фото');
+    expect(screen.getByTestId('assembly-agent-photo').textContent).toBe('');
     expect(screen.getByTestId('assembly-bar')).toHaveAttribute('aria-label', 'Збірка сторінки');
   });
 });

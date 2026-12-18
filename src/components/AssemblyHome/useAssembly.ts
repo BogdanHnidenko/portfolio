@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
-import { markAssemblySeen, shouldPlayAssembly } from '../../fx/assemblySession';
+import { clearAssemblyBoot, markAssemblySeen, shouldPlayAssembly } from '../../fx/assemblySession';
 import { ASSEMBLY_LENGTH } from '../../fx/motion/assembly';
 import { clamp } from '../../fx/motion/ease';
 import type { AsmText } from '../../i18n/types';
@@ -60,8 +60,14 @@ export function useAssembly(text: AsmText): AssemblyControls {
 
   // Атрибут на <html> ставимо до першого малювання: блоки сторінки лишаються схованими, а гід недоступним
   useLayoutEffect(() => {
-    if (!playing) return;
+    if (!playing) {
+      // Збірки не буде: знімаємо чорний стартовий екран з index.html
+      clearAssemblyBoot();
+      return;
+    }
     document.documentElement.setAttribute(ASSEMBLY_ATTR, 'wait');
+    // Тепер екран тримає сама збірка (атрибут wait і завіса в шарі), стартовий чорний екран більше не потрібен
+    clearAssemblyBoot();
     return () => document.documentElement.removeAttribute(ASSEMBLY_ATTR);
   }, [playing]);
 

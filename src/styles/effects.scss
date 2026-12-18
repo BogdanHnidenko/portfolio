@@ -381,6 +381,12 @@ html[data-assembly='wait'] {
   }
 }
 
+// Фон документа під час збірки: чорний, навіть якщо збережена світла тема (специфічність вища за правила теми в global.scss)
+html[data-assembly][data-theme],
+html[data-assembly][data-theme] body {
+  background: #0c0c0c;
+}
+
 html[data-assembly] {
   [data-page='home'],
   [data-testid='site-header'] {

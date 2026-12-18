@@ -4,6 +4,9 @@ import { matchesMedia, REDUCED_MOTION_QUERY } from './media';
 /** Ключ sessionStorage: збірку в цій сесії вже показано (окремий від `fx-intro-seen`). */
 export const ASSEMBLY_SEEN_KEY = 'fx-assembly-seen';
 
+/** Атрибут на `<html>`, який index.html ставить до першого кадру, якщо збірка гратиме: чорний екран і схований застосунок. */
+export const ASSEMBLY_BOOT_ATTR = 'data-asm-boot';
+
 /** Найменша ширина вікна, на якій збірка йде: нижче агенти закривали б пів екрана, px. */
 export const ASSEMBLY_MIN_WIDTH = 560;
 
@@ -33,4 +36,11 @@ export function markAssemblySeen(): void {
   } catch {
     // Сховище заборонене: shouldPlayAssembly у такому разі і так не запускає збірку
   }
+}
+
+/**
+ * Знімає з `<html>` стартовий атрибут чорного екрана: збірка вже взяла екран на себе або її не буде.
+ */
+export function clearAssemblyBoot(): void {
+  document.documentElement.removeAttribute(ASSEMBLY_BOOT_ATTR);
 }

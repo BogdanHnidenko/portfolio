@@ -1,10 +1,11 @@
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Footer } from './components/Footer/Footer';
 import { Guide } from './components/Guide/Guide';
 import { Header } from './components/Header/Header';
 import { PATHS } from './data/routes';
 import { FxLayer } from './fx/FxLayer';
+import { clearAssemblyBoot } from './fx/assemblySession';
 import { useFxDocument } from './fx/useFxDocument';
 import { useFxInteractions } from './fx/useFxInteractions';
 import { useFxPhase } from './fx/useFxPhase';
@@ -44,6 +45,10 @@ export function App() {
   const assemblyOn = useAssemblyHomeOn();
   // Чи зараз показана саме така головна
   const darkHome = assemblyOn && pathname === PATHS.home;
+  // Збірка головної не гратиме (інша сторінка, bento-режим): знімаємо чорний стартовий екран з index.html
+  useLayoutEffect(() => {
+    if (!darkHome) clearAssemblyBoot();
+  }, [darkHome]);
   useDocumentSettings();
   usePageTransition(mainRef);
   useFxDocument(phase);

@@ -56,7 +56,11 @@ export function AssemblyLayer({ text, paused, onPause, onSkip, layerRef }: Assem
 
   return createPortal(
     <>
+      <div className={s.veil} data-testid="assembly-veil" aria-hidden="true" />
       <div className={s.asm} data-testid="assembly-root" aria-hidden="true">
+        {ASSEMBLY_AGENTS.map((id) => (
+          <Spark key={id} id={id} />
+        ))}
         {ASSEMBLY_AGENTS.map((id, i) => (
           <FrameAndAgent key={id} id={id} index={i} name={text.agents[i] ?? ''} />
         ))}
@@ -72,7 +76,7 @@ export function AssemblyLayer({ text, paused, onPause, onSkip, layerRef }: Assem
             // Іконка агента в легенді
             const Icon = AGENT_ICONS[id];
             return (
-              <span key={id} data-agent={id} data-state="idle" title={text.agents[i]}>
+              <span key={id} data-agent={id} data-state="idle" role="img" aria-label={text.agents[i]}>
                 <Icon size={14} />
               </span>
             );
@@ -80,7 +84,7 @@ export function AssemblyLayer({ text, paused, onPause, onSkip, layerRef }: Assem
         </span>
         <span className={s.sep} />
         <span className={s.clock} data-testid="assembly-clock">
-          0:20
+          0:22
         </span>
         <button type="button" className={`${s.ctl} ${s.iconOnly}`} onClick={onPause} aria-label={paused ? text.resume : text.pause} data-testid="assembly-pause">
           {paused ? <PlayIcon size={16} /> : <PauseIcon size={16} />}
@@ -104,6 +108,28 @@ export function AssemblyLayer({ text, paused, onPause, onSkip, layerRef }: Assem
   );
 }
 
+/** Пропси спалаху агента. */
+interface SparkProps {
+  id: AssemblyAgent;
+}
+
+/**
+ * Спалах агента: ядро, ореол, хвиля й слід. Положення й прозорість пише контролер (assemblyDom), колір дає `--agent` за `data-agent`.
+ * Лежить у шарі збірки до курсорів, тож курсор завжди над ним.
+ * @param props - ідентифікатор агента
+ * @returns контейнер спалаху
+ */
+function Spark({ id }: SparkProps) {
+  return (
+    <div className={s.spark} data-testid={`assembly-spark-${id}`} data-agent={id}>
+      <i className={s.sparkTrail} data-part="trail" />
+      <i className={s.sparkHalo} data-part="halo" />
+      <i className={s.sparkWave} data-part="wave" />
+      <i className={s.sparkCore} data-part="core" />
+    </div>
+  );
+}
+
 /** Пропси пари «рамка + курсор» одного агента. */
 interface FrameAndAgentProps {
   id: AssemblyAgent;
@@ -113,7 +139,7 @@ interface FrameAndAgentProps {
 
 /**
  * Рамка агента (за варіантом: контур з ручками, поле тексту, видошукач, модульна сітка, пунктирна капсула) і його курсор з плашкою.
- * @param props - ідентифікатор і номер агента та його імʼя
+ * @param props - ідентифікатор і номер агента та його імʼя (лише для aria-label, без видимого підпису)
  * @returns два сусідні елементи шару
  */
 function FrameAndAgent({ id, index, name }: FrameAndAgentProps) {
@@ -121,7 +147,7 @@ function FrameAndAgent({ id, index, name }: FrameAndAgentProps) {
   const Icon = AGENT_ICONS[id];
   return (
     <>
-      <div className={s.frame} data-testid={`assembly-frame-${index + 1}`} data-variant={id}>
+      <div className={s.frame} data-testid={`assembly-frame-${index + 1}`} data-variant={id} data-agent={id}>
         <i className={s.hot} data-part="hot" />
         <i className={s.ln} data-part="ln" />
         {['tl', 'tr', 'bl', 'br', 'ml', 'mr'].map((pos) => (
@@ -144,14 +170,13 @@ function FrameAndAgent({ id, index, name }: FrameAndAgentProps) {
         </span>
         <span className={s.dim} data-part="dim" />
       </div>
-      <div className={s.agent} data-testid={`assembly-agent-${id}`} data-on="false">
+      <div className={s.agent} data-testid={`assembly-agent-${id}`} data-agent={id} data-on="false" role="img" aria-label={name}>
+        <i className={s.tipGlow} />
         <svg className={s.arrow} viewBox="0 0 20 22" aria-hidden="true">
           <path d="M2 2l15 7.2-6.4 1.9L7.8 18Z" />
         </svg>
         <span className={`${s.pill} ${s.glass}`}>
           <Icon size={15} />
-          {name}
-          <span className={s.dot} />
         </span>
       </div>
     </>
