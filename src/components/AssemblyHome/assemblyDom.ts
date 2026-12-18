@@ -39,11 +39,11 @@ const BEAT_SPECS: readonly BeatSpec[] = [
   { pieces: [a('actions-btn')], box: a('actions') },
   { pieces: [a('metrics')] },
   { pieces: [a('works-h2'), a('works-link')], box: a('works-head') },
-  { pieces: [a('pos-art')] },
-  { pieces: [a('pos-device')] },
-  { pieces: [a('fq-art')] },
+  { pieces: [a('pos-card')] },
+  { pieces: [a('pos-rows'), a('pos-metric')] },
+  { pieces: [a('fq-stage')] },
   { pieces: [a('pos-meta'), a('pos-h3'), a('pos-p')], box: a('pos-caption') },
-  { pieces: [a('fq-sheet'), a('fq-phone')], box: a('fq-phone') },
+  { pieces: [a('fq-phone')], box: a('fq-phone') },
   { pieces: [a('fq-meta'), a('fq-h3'), a('fq-p')], box: a('fq-caption') },
   { pieces: [a('agents')] },
   { pieces: [a('agents-meta'), a('agents-h3'), a('agents-p'), a('agents-link')], box: a('agents-text') },
@@ -82,8 +82,8 @@ const RADIUS: Record<string, number> = { contacts: 40, projects: 30 };
 /** Радіус рамки за замовчуванням, px. */
 const DEFAULT_RADIUS = 14;
 
-/** Блоки з власним 3D-transform (планшет, телефон, аркуш): scale на них не ставимо. */
-const KEEP_TRANSFORM = 'pos-device fq-phone fq-sheet';
+/** Блоки з власним transform (шар телефона): стиль transform збірки на них не ставимо. */
+const KEEP_TRANSFORM = 'fq-phone';
 
 /** Виміряна сторінка разом з елементами, до яких застосовується стан. */
 export interface Measured {

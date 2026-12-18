@@ -349,3 +349,36 @@ describe('готова сторінка', () => {
     expect(screen.getByTestId('assembly-bar')).toHaveAttribute('aria-label', 'Збірка сторінки');
   });
 });
+
+describe('вибрані роботи', () => {
+  it('POS — суто текстова картка: три рядки, метрика й жодного зображення чи canvas', () => {
+    window.sessionStorage.setItem(ASSEMBLY_SEEN_KEY, '1');
+    renderHome();
+    // Посилання картки POS
+    const pos = screen.getByTestId('wow-work-row-pos');
+    expect(pos).toHaveAttribute('href', '/work#work-sky');
+    expect(pos.querySelector('img, canvas, picture')).toBeNull();
+    expect(pos.querySelectorAll('li')).toHaveLength(3);
+    expect(pos).toHaveTextContent('10–20');
+    expect(pos).toHaveTextContent('<1');
+  });
+
+  it('FieldQuote показує статичний фолбек зі скриншотом і підписом; без WebGL canvas немає', () => {
+    window.sessionStorage.setItem(ASSEMBLY_SEEN_KEY, '1');
+    renderHome();
+    expect(screen.getByTestId('wow-work-row-fieldquote')).toHaveAttribute('href', '/work#work-apps');
+    expect(screen.getByTestId('works-phone-3d')).toHaveAttribute('aria-label', 'FieldQuote — home screen');
+    // Фолбек із центральним скриншотом
+    const fallback = screen.getByTestId('works-phone-3d-fallback');
+    expect(fallback.querySelector('img')).toHaveAttribute('src', '/app/screen-center.webp');
+    expect(screen.queryByTestId('works-phone-3d-canvas')).toBeNull();
+  });
+
+  it('скриншот, що не завантажився, замінюється розмитою заглушкою', () => {
+    window.sessionStorage.setItem(ASSEMBLY_SEEN_KEY, '1');
+    renderHome();
+    fireEvent.error(screen.getByTestId('works-phone-3d-fallback').querySelector('img')!);
+    expect(screen.getByTestId('works-phone-3d-screen-fallback')).toBeInTheDocument();
+    expect(screen.getByTestId('works-phone-3d-fallback').querySelector('img')).toBeNull();
+  });
+});

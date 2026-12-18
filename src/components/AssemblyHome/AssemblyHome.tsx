@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { ArrowDownIcon, ArrowUpIcon, ArrowUpRightIcon, BrandMark, CheckIcon, DownloadIcon, EnvelopeIcon, GridIcon, LayersIcon, ReplayIcon } from '../icons/Icons';
+import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, ArrowUpRightIcon, BrandMark, CheckIcon, DownloadIcon, EnvelopeIcon, LayersIcon, ReplayIcon } from '../icons/Icons';
 import { RouteLink } from '../RouteLink/RouteLink';
 import { CV_FILENAME, CV_HREF, EMAIL_HREF } from '../../data/contacts';
 import { EXTERNAL_ROWS, WORK_TILE_HREFS } from '../../data/homeLinks';
@@ -11,6 +11,7 @@ import { externalLinkProps } from '../../utils/links';
 import { AssemblyLayer } from './AssemblyLayer';
 import s from './AssemblyHome.module.scss';
 import { useAssembly } from './useAssembly';
+import { WorksPhone } from './WorksPhone';
 
 /** Скільки колонок креслення під сторінкою (сітка сторінки з дизайну). */
 const GRID_COLUMNS = 12;
@@ -142,92 +143,48 @@ export function AssemblyHome() {
               </RouteLink>
             </div>
             <div className={s.projects} data-asm="projects">
-              <article className={s.pos}>
+              <article>
                 <RouteLink className={s.cardLink} to={WORK_TILE_HREFS[0]} data-testid="wow-work-row-pos">
-                  <div className={s.art} data-asm="pos-art">
-                    <div className={cx(s.device, s.tablet)} data-asm="pos-device" aria-hidden="true">
-                      <div className={s.display}>
-                        <div className={s.side}>
-                          <b>S</b>
-                          <GridIcon size={20} />
-                          <EnvelopeIcon size={20} />
-                        </div>
-                        <div className={s.menu}>
-                          <div className={s.hbox}>{a.posMenu}</div>
-                          <div className={s.categories}>
-                            {a.posCats.map((cat) => (
-                              <span key={cat}>{cat}</span>
-                            ))}
-                          </div>
-                          <div className={s.beverages}>
-                            {a.posDrinks.map((drink) => (
-                              <div key={drink.n}>
-                                <div className={s.cup} />
-                                {drink.n}
-                                <small>{drink.p}</small>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                        <div className={s.receipt}>
-                          <strong>{a.posTable}</strong>
-                          <div className={s.subtle}>{a.posOrder}</div>
-                          {a.posLines.map((line) => (
-                            <div key={line.n}>
-                              {line.n} <span>{line.p}</span>
-                            </div>
-                          ))}
-                          <div className={s.sum}>
-                            {a.posTotal.n} <span>{a.posTotal.p}</span>
-                          </div>
-                          <span className={s.pay}>{a.posPay}</span>
-                        </div>
+                  <div className={s.posCard} data-asm="pos-card">
+                    <div data-asm="pos-caption">
+                      <div className={s.meta} data-asm="pos-meta">
+                        <i>01</i> Vue.js · React · Next.js
+                      </div>
+                      <h3 data-asm="pos-h3">SkyService POS</h3>
+                      <p data-asm="pos-p">{a.posP}</p>
+                    </div>
+                    <ul className={s.rows} data-asm="pos-rows">
+                      {a.posRows.map((row) => (
+                        <li key={row}>{row}</li>
+                      ))}
+                    </ul>
+                    <div className={s.metric} data-asm="pos-metric">
+                      <small>{a.posMetricLbl}</small>
+                      <div className={s.val}>
+                        <span className={s.was}>
+                          {a.posMetricWas}
+                          <span className={s.unit}>{a.posMetricUnit}</span>
+                        </span>
+                        <ArrowRightIcon className={s.arr} size={26} />
+                        <span className={s.now}>
+                          {a.posMetricNow}
+                          <span className={s.unit}>{a.posMetricUnit}</span>
+                        </span>
                       </div>
                     </div>
-                    <span className={cx(s.round, s.glass)}>
+                    <span className={cx(s.round, s.glass)} aria-hidden="true">
                       <ArrowUpRightIcon size={22} />
                     </span>
-                  </div>
-                  <div className={s.caption} data-asm="pos-caption">
-                    <div className={s.meta} data-asm="pos-meta">
-                      <i>01</i> Vue.js · React · Next.js
-                    </div>
-                    <h3 data-asm="pos-h3">SkyService POS</h3>
-                    <p data-asm="pos-p">{a.posP}</p>
                   </div>
                 </RouteLink>
               </article>
-              <article className={s.fq}>
+              <article>
                 <RouteLink className={s.cardLink} to={WORK_TILE_HREFS[1]} data-testid="wow-work-row-fieldquote">
-                  <div className={s.art} data-asm="fq-art">
-                    <div className={s.sheet} data-asm="fq-sheet" aria-hidden="true">
-                      <b>{a.fqSheet}</b>
-                      <span />
-                    </div>
-                    <div className={cx(s.device, s.phone)} data-asm="fq-phone" aria-hidden="true">
-                      <div className={s.display}>
-                        <h4>FieldQuote</h4>
-                        <div className={s.quote}>
-                          <div className={s.subtle}>{a.fqMonth}</div>
-                          <strong>$ 8,450</strong>
-                        </div>
-                        <div>
-                          {a.fqEntries.map((entry) => (
-                            <div key={entry.n} className={s.entry}>
-                              <div>
-                                {entry.n}
-                                <small>{entry.meta}</small>
-                              </div>
-                              <span>{entry.price}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                    <span className={cx(s.round, s.glass)}>
+                  <WorksPhone>
+                    <span className={cx(s.round, s.glass)} aria-hidden="true">
                       <ArrowUpRightIcon size={22} />
                     </span>
-                  </div>
+                  </WorksPhone>
                   <div className={s.caption} data-asm="fq-caption">
                     <div className={s.meta} data-asm="fq-meta">
                       <i>02</i> React Native · Expo

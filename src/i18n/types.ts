@@ -58,19 +58,6 @@ export interface WowText {
 /** Агент збірки: імʼя на плашці й у легенді. */
 export type AsmAgentNames = [string, string, string, string, string];
 
-/** Позиція напою в меню планшета на обкладинці SkyService POS. */
-export interface AsmDrink {
-  n: string;
-  p: string;
-}
-
-/** Рядок кошторису в телефоні FieldQuote. */
-export interface AsmEntry {
-  n: string;
-  meta: string;
-  price: string;
-}
-
 /** Тексти головної «збирають п'ять агентів» (docs/design/agents-assemble.md). */
 export interface AsmText {
   role: string;
@@ -90,6 +77,14 @@ export interface AsmText {
   worksEm: string;
   allWork: string;
   posP: string;
+  /** Три рядки під описом POS: каса, екран кухні, QR-меню */
+  posRows: [string, string, string];
+  /** Підпис метрики POS */
+  posMetricLbl: string;
+  /** Метрика POS: було, стало, одиниця (разом: «10–20 с → <1 с») */
+  posMetricWas: string;
+  posMetricNow: string;
+  posMetricUnit: string;
   fqP: string;
   ownLbl: string;
   agentsA: string;
@@ -110,20 +105,6 @@ export interface AsmText {
   copy: string;
   replay: string;
   up: string;
-  /** Вміст планшета POS */
-  posMenu: string;
-  posCats: [string, string, string, string];
-  posDrinks: [AsmDrink, AsmDrink, AsmDrink, AsmDrink, AsmDrink, AsmDrink];
-  posTable: string;
-  posOrder: string;
-  /** Рядки чека й підсумок: назва і сума */
-  posLines: [AsmDrink, AsmDrink];
-  posTotal: AsmDrink;
-  posPay: string;
-  /** Вміст телефона FieldQuote */
-  fqSheet: string;
-  fqMonth: string;
-  fqEntries: [AsmEntry, AsmEntry, AsmEntry];
   /** Службова панель збірки */
   barRegion: string;
   barLive: string;
