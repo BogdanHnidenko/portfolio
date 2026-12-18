@@ -79,7 +79,6 @@ export function WorkCarousel() {
             key={panel.title}
             className={s.panel}
             tabIndex={-1}
-            data-fx-cursor="open"
             onClick={() =>
               document.querySelectorAll(panel.target)[panel.at]?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
             }

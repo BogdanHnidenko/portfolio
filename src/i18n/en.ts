@@ -36,7 +36,6 @@ export const en = {
   effectsOff: 'Effects off',
   fxSkip: 'Click or press any key to skip',
   fxScroll: 'Scroll to explore',
-  fxCursorOpen: 'Open',
   fxPhoneWords: ['Quote.', 'Invoice.', 'Sign.'],
   fxWords: { home: 'Build & ship', work: 'Selected work', about: 'About me', courses: 'Learning', contact: 'Let\'s talk' },
   wow: {

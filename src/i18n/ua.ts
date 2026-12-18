@@ -36,7 +36,6 @@ export const ua = {
   effectsOff: 'Ефекти вимкнено',
   fxSkip: 'Натисніть або будь-яку клавішу, щоб пропустити',
   fxScroll: 'Гортайте далі',
-  fxCursorOpen: 'Відкрити',
   fxPhoneWords: ['Кошторис.', 'Рахунок.', 'Підпис.'],
   fxWords: { home: 'Створюю', work: 'Роботи', about: 'Про мене', courses: 'Навчання', contact: 'Поговорімо' },
   wow: {

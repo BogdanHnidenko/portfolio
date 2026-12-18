@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { en } from '../i18n/en';
 import { ua } from '../i18n/ua';
-import { cursorState } from './cursor';
 import { formatCount, parseCounter } from './math';
 import { pageTarget } from './transition';
 
@@ -24,23 +23,7 @@ describe('лічильники', () => {
   });
 });
 
-describe('курсор і перехоплення кліків', () => {
-  it.each([
-    ['<input />', 'native'],
-    ['<p></p>', 'text'],
-    ['<a href="/"></a>', 'link'],
-    ['<a data-fx-cursor="open"></a>', 'open'],
-    ['<a data-cursor="project"><span></span></a>', 'open'],
-    ['<div data-cursor="link"></div>', 'link'],
-    ['<div data-cursor="text"></div>', 'text'],
-    ['<div></div>', 'default'],
-  ])('%s → %s', (html, state) => {
-    // Обгортка з елементом
-    const box = document.createElement('div');
-    box.innerHTML = html;
-    expect(cursorState(box.firstElementChild)).toBe(state);
-  });
-
+describe('перехоплення кліків', () => {
   it.each([
     ['<a href="/work#work-sky"></a>', '/work#work-sky'],
     ['<a href="/cv.pdf" download></a>', undefined],

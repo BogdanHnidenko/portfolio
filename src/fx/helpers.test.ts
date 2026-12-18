@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSettingsStore, SETTINGS_STORAGE_KEY } from '../store/settings';
 import { parseCssColor } from './color';
 import { TOUCH_DEVICE_QUERY } from './media';
-import { magnetOffset } from './pointer';
 import { createScene } from './scene';
 import { particleCount, renderPixelRatio } from './sceneConfig';
 
@@ -110,16 +109,5 @@ describe('допоміжні функції фону', () => {
     canvas.getContext = vi.fn(() => null);
     expect(createScene(canvas)).toBeNull();
     expect(error).not.toHaveBeenCalled();
-  });
-
-  it('магнітна кнопка тягнеться лише в радіусі і не далі 6×4 px', () => {
-    // Кнопка 100×48 у точці (100, 100)
-    const rect = { left: 100, top: 100, right: 200, bottom: 148, width: 100, height: 48 } as DOMRect;
-    expect(magnetOffset(rect, 400, 124)).toBeNull();
-    expect(magnetOffset(rect, 150, 124)).toEqual({ x: 0, y: 0 });
-    // Курсор біля краю радіуса
-    const far = magnetOffset(rect, 279, 124);
-    expect(far?.x).toBeGreaterThan(5);
-    expect(far?.x).toBeLessThanOrEqual(6);
   });
 });

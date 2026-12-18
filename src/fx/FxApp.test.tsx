@@ -205,21 +205,6 @@ describe('DOM-ефекти', () => {
     expect(first).not.toHaveAttribute('data-fx-in');
   });
 
-  it('нахил картки за точним вказівником і повернення', async () => {
-    stubMedia('hover: hover');
-    renderApp('/contact');
-    // Картка-посилання
-    const tile = screen.getByTestId('contact-linkedin');
-    vi.spyOn(tile, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 100 } as DOMRect);
-    fireEvent(tile, new MouseEvent('pointermove', { bubbles: true, clientX: 200, clientY: 0 }));
-    await advance(1000);
-    expect(tile).toHaveAttribute('data-fx-tilt');
-    expect(parseFloat(tile.style.getPropertyValue('--fx-ry'))).toBeGreaterThan(5);
-    expect(parseFloat(tile.style.getPropertyValue('--fx-ry'))).toBeLessThanOrEqual(6);
-    fireEvent(screen.getByTestId('site-footer'), new MouseEvent('pointermove', { bubbles: true }));
-    expect(tile).not.toHaveAttribute('data-fx-tilt');
-  });
-
   it('паралакс пише --fx-y за прокруткою і прибирає після вимкнення', async () => {
     renderApp();
     vi.stubGlobal('scrollY', 400);
@@ -353,50 +338,7 @@ describe('переходи між сторінками', () => {
   });
 });
 
-describe('курсор і карусель', () => {
-  it('курсор є лише з точним вказівником, міняє стани і зникає з ефектами', async () => {
-    stubMedia('hover: hover');
-    renderApp('/work');
-    // Курсор
-    const cursor = screen.getByTestId('fx-cursor');
-    fireEvent(screen.getByTestId('nav-link-home'), new MouseEvent('pointermove', { bubbles: true }));
-    expect(cursor).toHaveAttribute('data-state', 'link');
-    expect(document.documentElement).toHaveAttribute('data-fx-cursor');
-    fireEvent(screen.getAllByTestId('case-title')[0]!, new MouseEvent('pointermove', { bubbles: true }));
-    expect(cursor).toHaveAttribute('data-state', 'open');
-    fireEvent.click(screen.getByTestId('effects-toggle'));
-    await advance(300);
-    expect(screen.queryByTestId('fx-cursor')).toBeNull();
-    expect(document.documentElement).not.toHaveAttribute('data-fx-cursor');
-  });
-
-  it('цикл кадрів курсора спить без руху й прокидається від миші', async () => {
-    stubMedia('hover: hover');
-    renderApp('/contact');
-    // Шпигун запланованих кадрів
-    const frames = vi.spyOn(window, 'requestAnimationFrame');
-    /**
-     * Рух миші над документом.
-     * @param clientX - положення по горизонталі
-     */
-    const move = (clientX: number) => fireEvent(document.body, new MouseEvent('pointermove', { bubbles: true, clientX }));
-    move(10);
-    move(400);
-    await advance(3000);
-    // Скільки кадрів заплановано до спокою
-    const settled = frames.mock.calls.length;
-    await advance(1000);
-    expect(frames.mock.calls.length).toBe(settled);
-    move(20);
-    expect(frames.mock.calls.length).toBeGreaterThan(settled);
-    await advance(3000);
-  });
-
-  it('без точного вказівника курсора немає', () => {
-    renderApp('/work');
-    expect(screen.queryByTestId('fx-cursor')).toBeNull();
-  });
-
+describe('карусель', () => {
   it('карусель на /work: пʼять панелей, декоративна, без ефектів відсутня', async () => {
     renderApp('/work');
     await advance(100);

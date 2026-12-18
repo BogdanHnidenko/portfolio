@@ -269,8 +269,6 @@ export interface Dictionary {
   fxSkip: string;
   /** Підказка прокрутки на першому екрані кіно-режиму */
   fxScroll: string;
-  /** Напис у власному курсорі над карткою роботи */
-  fxCursorOpen: string;
   /** Три слова сцени з телефоном, по одному на скриншот */
   fxPhoneWords: [string, string, string];
   /** Контурні слова фону за сторінками */

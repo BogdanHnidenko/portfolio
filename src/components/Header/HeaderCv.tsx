@@ -25,7 +25,6 @@ export function HeaderCv() {
       download={CV_FILENAME}
       onClick={onClick}
       data-done={done ? '' : undefined}
-      data-cursor="link"
       data-testid="cv-header"
     >
       <i className={s.cvEdge} aria-hidden="true" />
