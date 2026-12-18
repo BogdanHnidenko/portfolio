@@ -19,6 +19,17 @@
     @include theme-light;
   }
 
+  // Головна «збирають агентів» завжди темна, з оранжевим акцентом з макета (рішення PM); перекриває й світлу тему.
+  // Стоїть після світлої теми з тією самою специфічністю, тож виграє за порядком
+  &[data-home-dark] {
+    @include theme-dark;
+    --bg: #0c0c0c;
+    --text: #ffffff;
+    --muted: #ffffffbb;
+    --accent2: #ff6f32;
+    --on-accent2: #190d08;
+  }
+
   * {
     box-sizing: border-box;
   }

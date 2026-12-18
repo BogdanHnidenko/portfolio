@@ -8,7 +8,7 @@ import { FxLayer } from './fx/FxLayer';
 import { useFxDocument } from './fx/useFxDocument';
 import { useFxInteractions } from './fx/useFxInteractions';
 import { useFxPhase } from './fx/useFxPhase';
-import { useWowIntro } from './fx/useWowIntro';
+import { useAssemblyHomeOn } from './fx/useAssemblyHome';
 import { useDocumentSettings } from './hooks/useDocumentSettings';
 import { usePageTransition } from './hooks/usePageTransition';
 import { useT } from './i18n';
@@ -40,8 +40,10 @@ export function App() {
   const { pathname } = useLocation();
   // Фаза ефектів: увімкнені, згасають чи вимкнені
   const phase = useFxPhase();
-  // Інтро першого візиту сесії (лише на головній)
-  const { intro, endIntro } = useWowIntro(phase, pathname);
+  // Головна в режимі «збирають агенти»: темна, зі своїм футером
+  const assemblyOn = useAssemblyHomeOn();
+  // Чи зараз показана саме така головна
+  const darkHome = assemblyOn && pathname === PATHS.home;
   useDocumentSettings();
   usePageTransition(mainRef);
   useFxDocument(phase);
@@ -54,12 +56,13 @@ export function App() {
       data-theme={theme}
       data-effects={phase === 'off' ? 'off' : 'on'}
       data-fx-leaving={phase === 'leaving' ? '' : undefined}
+      data-home-dark={darkHome ? '' : undefined}
       data-testid="app-root"
     >
       <a className={s.skip} href="#main" data-testid="skip-link">
         {t.skip}
       </a>
-      {phase !== 'off' && <FxLayer phase={phase} intro={intro} onIntroDone={endIntro} />}
+      {phase !== 'off' && <FxLayer phase={phase} />}
       <Header />
       <main id="main" ref={mainRef} tabIndex={-1} className={s.main} data-testid="main">
         <Routes>
@@ -71,7 +74,7 @@ export function App() {
           <Route path="*" element={<Navigate to={PATHS.home} replace />} />
         </Routes>
       </main>
-      <Footer />
+      {!darkHome && <Footer />}
       <Guide rootRef={rootRef} mainRef={mainRef} />
     </div>
   );

@@ -1,0 +1,3 @@
+Onest (onest-var.woff2): Copyright The Onest Project Authors. SIL Open Font License 1.1, https://openfontlicense.org
+Cormorant Garamond Italic (cormorant-garamond-italic-var.woff2): Copyright The Cormorant Project Authors. SIL Open Font License 1.1, https://openfontlicense.org
+Файли — підмножини latin + cyrillic (+ ₴, →) з вихідних шрифтів без зміни контурів; ліцензія дозволяє вбудовування й розповсюдження.

@@ -6,7 +6,7 @@ import { CV_FILENAME, CV_HREF, EMAIL_HREF } from '../data/contacts';
 import { EXTERNAL_ROWS, WORK_TILE_HREFS } from '../data/homeLinks';
 import { ABOUT_ANCHORS, PATHS, withAnchor } from '../data/routes';
 import { FxWord } from '../fx/FxWord';
-import { useEffectsOn } from '../fx/useEffectsOn';
+import { useAssemblyHomeOn } from '../fx/useAssemblyHome';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import ui from '../styles/ui.module.scss';
@@ -182,29 +182,21 @@ function BentoHome() {
   );
 }
 
-/** Вау-головна (шість сцен із дугою): окремий чанк, щоб рушій руху не потрапляв в основний бандл. */
-const WowHome = lazy(() => import('../components/WowHome/WowHome'));
+/** Головна «збирають п'ять агентів»: окремий чанк, щоб шрифти, розкладка й рушій збірки не потрапляли в основний бандл. */
+const AssemblyHome = lazy(() => import('../components/AssemblyHome/AssemblyHome'));
 
 /**
- * Чи вміє браузер малювати на Canvas 2D (без цього вау-головна неможлива, лишається bento).
- * @returns true, якщо контекст полотна доступний
- */
-function canvasSupported(): boolean {
-  return typeof window.CanvasRenderingContext2D !== 'undefined';
-}
-
-/**
- * Головна: з увімкненими ефектами — вау-режим із шістьма сценами, без них (вимкнено, reduced-motion, сенсорний пристрій)
- * або без Canvas 2D — спокійна bento-сітка. Контент і data-testid основних елементів в обох варіантах збігаються.
+ * Головна: з увімкненими ефектами — темна сторінка, яку на першому візиті збирають п'ять агентів; без них (вимкнено, reduced-motion,
+ * сенсорний пристрій) або без Canvas 2D — спокійна bento-сітка. Контент і data-testid основних елементів в обох варіантах збігаються.
  * @returns розмітка головної
  */
 export function HomePage() {
-  // Чи увімкнені ефекти: перемикаємо одразу, не чекаючи згасання шарів
-  const wow = useEffectsOn() && canvasSupported();
-  if (!wow) return <BentoHome />;
+  // Чи увімкнений режим збірки: перемикаємо одразу, не чекаючи згасання шарів
+  const assembly = useAssemblyHomeOn();
+  if (!assembly) return <BentoHome />;
   return (
     <Suspense fallback={<div className={cx(ui.pg, s.home)} data-testid="page-home" />}>
-      <WowHome />
+      <AssemblyHome />
     </Suspense>
   );
 }

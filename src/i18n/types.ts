@@ -55,6 +55,92 @@ export interface WowText {
   cvDone: string;
 }
 
+/** Агент збірки: імʼя на плашці й у легенді. */
+export type AsmAgentNames = [string, string, string, string, string];
+
+/** Позиція напою в меню планшета на обкладинці SkyService POS. */
+export interface AsmDrink {
+  n: string;
+  p: string;
+}
+
+/** Рядок кошторису в телефоні FieldQuote. */
+export interface AsmEntry {
+  n: string;
+  meta: string;
+  price: string;
+}
+
+/** Тексти головної «збирають п'ять агентів» (docs/design/agents-assemble.md). */
+export interface AsmText {
+  role: string;
+  first: string;
+  last: string;
+  /** Опис героя: текст до ключового слова, ключове слово (оранжеве), текст після нього */
+  leadA: string;
+  leadKw: string;
+  leadB: string;
+  cv: string;
+  cvFmt: string;
+  work: string;
+  langs: [string, string];
+  /** Три показники: значення й підпис */
+  metrics: [StatItem, StatItem, StatItem];
+  worksA: string;
+  worksEm: string;
+  allWork: string;
+  posP: string;
+  fqP: string;
+  ownLbl: string;
+  agentsA: string;
+  agentsEm: string;
+  agentsP: string;
+  how: string;
+  stackH: string;
+  /** Рядки стеку: назва групи */
+  stackRows: [string, string, string, string];
+  /** Рядки стеку: технології (4-й рядок мовозалежний) */
+  stackVals: [string, string, string, string];
+  contactH: string;
+  allContacts: string;
+  closeA: string;
+  closeKw: string;
+  email: string;
+  cvClose: string;
+  copy: string;
+  replay: string;
+  up: string;
+  /** Вміст планшета POS */
+  posMenu: string;
+  posCats: [string, string, string, string];
+  posDrinks: [AsmDrink, AsmDrink, AsmDrink, AsmDrink, AsmDrink, AsmDrink];
+  posTable: string;
+  posOrder: string;
+  /** Рядки чека й підсумок: назва і сума */
+  posLines: [AsmDrink, AsmDrink];
+  posTotal: AsmDrink;
+  posPay: string;
+  /** Вміст телефона FieldQuote */
+  fqSheet: string;
+  fqMonth: string;
+  fqEntries: [AsmEntry, AsmEntry, AsmEntry];
+  /** Службова панель збірки */
+  barRegion: string;
+  barLive: string;
+  barLiveShort: string;
+  barPaused: string;
+  barSkip: string;
+  barDone: string;
+  pause: string;
+  resume: string;
+  /** Імена п'яти агентів: Форма, Текст, Фото, Проєкти, Контакти */
+  agents: AsmAgentNames;
+  /** Підписи рамок за тактами (22 такти таймлайна) */
+  labels: string[];
+  /** Підпис SVG-портрета */
+  photoAlt: string;
+}
+
 /** Посилання в картці кейсу; порожній `href` означає «ще немає URL» — таке посилання не рендериться. */
 export interface CaseLink {
   label: string;
@@ -191,6 +277,8 @@ export interface Dictionary {
   fxWords: { home: string; work: string; about: string; courses: string; contact: string };
   /** Тексти сцен вау-головної */
   wow: WowText;
+  /** Тексти головної зі збіркою агентами */
+  asm: AsmText;
   skip: string;
   status: string;
   name: string;

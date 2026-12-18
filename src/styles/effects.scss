@@ -369,15 +369,27 @@ $cover: cubic-bezier(0.7, 0, 0.2, 1);
   }
 }
 
-// ---------- Інтро: хедер і гід чекають своєї черги ----------
-// Поки на <html> стоїть data-wow-intro, елементи схованi; WowIntro проявляє їх інлайн-стилями за таймлайном і знімає атрибут
-html[data-wow-intro] {
-  [data-intro='nav'],
-  [data-intro='right'] > *,
-  [data-intro='bh'],
-  [data-intro='dot'],
+// ---------- Збірка головної (AssemblyHome): сторінка, хедер і гід під час збірки ----------
+// Атрибут data-assembly на <html>: wait — чекаємо шрифти (блоки сторінки й хедер схованi), run/leaving — збірка йде або гасне.
+// Поки він стоїть, сторінка й хедер не приймають кліків, а кнопка гіда схована: будь-який клік лише пропускає збірку.
+html[data-assembly='wait'] {
+  [data-asm],
+  [data-testid='logo-link'],
+  [data-testid='nav-desktop'],
+  [data-intro='right'] {
+    opacity: 0;
+  }
+}
+
+html[data-assembly] {
+  [data-page='home'],
+  [data-testid='site-header'] {
+    pointer-events: none;
+  }
+
   [data-testid='avatar-toggle'] {
     opacity: 0;
+    pointer-events: none;
   }
 }
 

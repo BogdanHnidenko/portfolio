@@ -18,3 +18,8 @@ e2e/blob-report
 
 # Cloudflare Wrangler (локальний кеш wrangler dev)
 .wrangler
+
+# Великі файли макета glass-assembly (лише локально)
+docs/design/glass-assembly/mockup.html
+docs/design/glass-assembly/desktop.png
+docs/design/glass-assembly/mobile.png

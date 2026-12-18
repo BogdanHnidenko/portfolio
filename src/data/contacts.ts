@@ -31,10 +31,3 @@ export const TELEGRAM_HREF = 'https://t.me/Bohdan_Hnidenko';
  * з `object-position: center 20%`, тож обличчя має бути у верхній третині.
  */
 export const PHOTO_SRC = '/photo.webp';
-
-/**
- * Маска вирізу людини з `photo.webp` (силует в alpha): прибирає студійне тло на головній у вау-режимі.
- * Привʼязана до кадру фото: після заміни фото маску треба зробити заново.
- * Той самий шлях записаний у `WowHome.module.scss`.
- */
-export const PHOTO_MASK_SRC = '/photo-cutout-mask.webp';

@@ -1,4 +1,5 @@
 // Декоративні SVG-іконки з макета. Усі мають aria-hidden: зміст передає текст поруч або aria-label батька.
+import type { ReactNode } from 'react';
 
 /** Спільні пропси іконок: розмір у px, товщина лінії і додатковий клас. */
 interface IconProps {
@@ -206,6 +207,151 @@ export function ArrowLeftIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M19 12H5M11 6l-6 6 6 6" />
+    </svg>
+  );
+}
+
+/**
+ * Спільна оболонка іконок збірки: 24×24, лінія 1.65 (у плашках і панелі товщину задає CSS).
+ * @param props - вміст SVG, розмір і клас
+ */
+function AsmGlyph({ children, size = 24, className }: { children: ReactNode; size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.65} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+      {children}
+    </svg>
+  );
+}
+
+/**
+ * Шари — агент «Форма».
+ * @param props - розмір і клас
+ */
+export function LayersIcon(props: IconProps) {
+  return (
+    <AsmGlyph {...props}>
+      <path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5" />
+    </AsmGlyph>
+  );
+}
+
+/**
+ * Літера T — агент «Текст».
+ * @param props - розмір і клас
+ */
+export function TypeIcon(props: IconProps) {
+  return (
+    <AsmGlyph {...props}>
+      <path d="M4 7V4h16v3M12 4v16M8.5 20h7" />
+    </AsmGlyph>
+  );
+}
+
+/**
+ * Кадр із горами — агент «Фото».
+ * @param props - розмір і клас
+ */
+export function ImageIcon(props: IconProps) {
+  return (
+    <AsmGlyph {...props}>
+      <path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM3 16l5-5 4 4 3-3 6 6M16 9.5h.01" />
+    </AsmGlyph>
+  );
+}
+
+/**
+ * Сітка 2×2 — агент «Проєкти».
+ * @param props - розмір і клас
+ */
+export function GridIcon(props: IconProps) {
+  return (
+    <AsmGlyph {...props}>
+      <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+    </AsmGlyph>
+  );
+}
+
+/**
+ * Конверт для агента «Контакти» (контур із макета збірки).
+ * @param props - розмір і клас
+ */
+export function EnvelopeIcon(props: IconProps) {
+  return (
+    <AsmGlyph {...props}>
+      <path d="M3 6l9 7 9-7M5 4h14q3 0 3 3v10q0 3-3 3H5q-3 0-3-3V7q0-3 3-3Z" />
+    </AsmGlyph>
+  );
+}
+
+/**
+ * Стрілка вниз («Мої роботи»).
+ * @param props - розмір і клас
+ */
+export function ArrowDownIcon(props: IconProps) {
+  return (
+    <AsmGlyph {...props}>
+      <path d="M12 3v18m-7-7 7 7 7-7" />
+    </AsmGlyph>
+  );
+}
+
+/**
+ * Стрілка вгору («Нагору»).
+ * @param props - розмір і клас
+ */
+export function ArrowUpIcon(props: IconProps) {
+  return (
+    <AsmGlyph {...props}>
+      <path d="M12 21V3M5 10l7-7 7 7" />
+    </AsmGlyph>
+  );
+}
+
+/**
+ * Кругла стрілка «повторити збірку».
+ * @param props - розмір і клас
+ */
+export function ReplayIcon(props: IconProps) {
+  return (
+    <AsmGlyph {...props}>
+      <path d="M3 3v6h6M3 9a9 9 0 1 1 .7 8" />
+    </AsmGlyph>
+  );
+}
+
+/**
+ * Пауза на панелі збірки.
+ * @param props - розмір і клас
+ */
+export function PauseIcon(props: IconProps) {
+  return (
+    <AsmGlyph {...props}>
+      <path d="M9 5v14m6-14v14" />
+    </AsmGlyph>
+  );
+}
+
+/**
+ * Відтворення (продовжити збірку).
+ * @param props - розмір і клас
+ */
+export function PlayIcon(props: IconProps) {
+  return (
+    <AsmGlyph {...props}>
+      <path d="M7 5l12 7-12 7Z" />
+    </AsmGlyph>
+  );
+}
+
+/**
+ * Монограма BH: логотип у картці агентів, у ядрі орбіти й у футері.
+ * @param props - клас
+ */
+export function BrandMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 78 44" fill="currentColor" aria-hidden="true" className={className}>
+      <path fillRule="evenodd" d="M10 3h18c13 0 15 12 6 18 9 5 4 20-10 20H0zm6 8-2 7h10c6 0 9-7 2-7zm-4 14-2 8h13c6 0 9-8 2-8z" />
+      <path d="M46 3h9l-4 15h13l4-15h9L67 41h-9l4-15H49l-4 15h-9z" />
     </svg>
   );
 }
