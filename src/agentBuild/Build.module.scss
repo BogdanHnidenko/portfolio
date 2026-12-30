@@ -1,0 +1,241 @@
+// Шар «агенти збирають сторінку» (docs/design/agent-build.md). Позиції й прозорість задає layer.ts щокадру.
+@use '../styles/breakpoints' as *;
+
+// Absolute, а не fixed: корінь застосунку є контейнером, і fixed у частині браузерів рахується від нього
+.layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 1px solid var(--text);
+  background: rgba(255, 255, 255, 0.025);
+  opacity: 0;
+
+  i {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    background: var(--bg);
+    border: 1px solid var(--text);
+
+    &:nth-child(1) {
+      left: -4px;
+      top: -4px;
+    }
+    &:nth-child(2) {
+      right: -4px;
+      top: -4px;
+    }
+    &:nth-child(3) {
+      left: -4px;
+      bottom: -4px;
+    }
+    &:nth-child(4) {
+      right: -4px;
+      bottom: -4px;
+    }
+  }
+
+  // Момент постановки блоку
+  &[data-hot] {
+    border-color: var(--accent2-text);
+    background: rgba(255, 122, 69, 0.05);
+
+    i {
+      border-color: var(--accent2-text);
+    }
+  }
+}
+
+.size {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font: 500 12px/1 $font-mono;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.check {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.ring {
+  position: absolute;
+  border: 1.5px solid var(--accent2-text);
+  border-radius: 22px;
+  opacity: 0;
+}
+
+.cursor {
+  --c: var(--text);
+  --on: var(--bg);
+  --ln: transparent;
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transform-origin: 0 0;
+
+  &[data-agent='frontend'] {
+    --c: var(--accent2);
+    --on: var(--on-accent2);
+  }
+
+  &[data-agent='qa'] {
+    --c: var(--agent-qa);
+    --on: var(--on-agent-qa);
+    --ln: rgba(255, 255, 255, 0.55);
+  }
+
+  svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    overflow: visible;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  }
+}
+
+.tag {
+  position: absolute;
+  left: 14px;
+  top: 20px;
+  display: flex;
+  gap: 7px;
+  height: 28px;
+  align-items: center;
+  padding: 0 11px;
+  border-radius: 14px;
+  background: var(--c);
+  color: var(--on);
+  box-shadow:
+    0 0 0 1px var(--ln),
+    0 6px 16px -6px rgba(0, 0, 0, 0.7);
+  font: 600 13px/1 $font-sans;
+  white-space: nowrap;
+
+  b {
+    font-weight: 600;
+  }
+
+  span {
+    font-weight: 500;
+  }
+}
+
+.veil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  background: linear-gradient(transparent, var(--bg) 60%);
+}
+
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  padding: 0 8px 0 22px;
+  border-radius: 28px;
+  background: var(--glass-sheen), var(--glass-solid);
+  border: 1px solid var(--glass-ctl-line);
+  box-shadow: var(--glass-shadow);
+  white-space: nowrap;
+  pointer-events: auto;
+  font: 500 14.5px/1 $font-sans;
+  color: var(--text);
+}
+
+.count {
+  font: 500 12px/1 $font-mono;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.skip {
+  appearance: none;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 20px;
+  border: 1px solid var(--glass-ctl-line);
+  background: var(--glass-ctl);
+  color: var(--text);
+  font: 500 14px/1 $font-sans;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: var(--glass-ctl-hover);
+  }
+
+  &:active {
+    background: var(--glass-ctl-press);
+  }
+}
+
+// Телефон: атрибут ставить layer.ts за шириною вікна
+.layer[data-phone] {
+  .dock {
+    left: 20px;
+    right: 20px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    translate: none;
+    height: 60px;
+    padding: 0 8px 0 18px;
+    gap: 10px;
+    border-radius: 30px;
+    font-size: 14px;
+  }
+
+  .skip {
+    height: 44px;
+    border-radius: 22px;
+    margin-left: auto;
+  }
+
+  .cursor svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .tag {
+    font-size: 12.5px;
+    height: 26px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .size {
+    display: none;
+  }
+}

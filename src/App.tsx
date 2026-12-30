@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { BuildLayer } from './agentBuild/BuildLayer';
 import { Aurora } from './components/Aurora/Aurora';
 import { Footer } from './components/Footer/Footer';
 import { Header } from './components/Header/Header';
@@ -56,6 +57,7 @@ export function App() {
         </Routes>
       </main>
       <Footer />
+      <BuildLayer rootRef={rootRef} pathname={shown.location.pathname} />
     </div>
   );
 }

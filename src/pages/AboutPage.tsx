@@ -141,7 +141,7 @@ function AiToolbox() {
   const certs = COURSES.filter((course) => isRenderableHref(course.certificateUrl)).slice(0, AI_CERTS_LIMIT);
 
   return (
-    <div className={cx(s.toolbox, ui.reveal)} data-glass data-tilt>
+    <div className={cx(s.toolbox, ui.reveal)} data-build="toolbox" data-glass data-tilt>
       <div className={s.tbCol} data-testid="ai-tools">
         <span className={ui.lbl}>{t.tools}</span>
         <div className={cx(ui.tags, s.toolTags)}>
@@ -200,7 +200,7 @@ export function AboutPage() {
         <div className={cx(ui.wrap, ui.relative)}>
           <div className={s.aboutHead} data-testid="about-head">
             <div>
-              <div className={cx(s.chiprow, ui.rise, ui.d1)}>
+              <div className={cx(s.chiprow, ui.rise, ui.d1)} data-build="chiprow">
                 <div className={s.avaM} data-testid="about-avatar">
                   <Photo variant="avatar" />
                 </div>
@@ -209,8 +209,10 @@ export function AboutPage() {
               <h1 className={cx(ui.h1, ui.rise, ui.d2)} data-testid="about-title">
                 {t.aboutTitleA} <span className={ui.em}>{t.aboutTitleB}</span>
               </h1>
-              <p className={cx(ui.lead, ui.rise, ui.d3)}>{t.pitch}</p>
-              <dl className={cx(s.profDl, ui.rise, ui.d4)}>
+              <p className={cx(ui.lead, ui.rise, ui.d3)} data-build="lead">
+                {t.pitch}
+              </p>
+              <dl className={cx(s.profDl, ui.rise, ui.d4)} data-build="profile">
                 {t.prof.map((row) => (
                   <div key={row.k} className={s.profRow} data-testid="profile-row">
                     <dt className={ui.lbl}>{row.k}</dt>
@@ -229,7 +231,9 @@ export function AboutPage() {
       <section className={cx(ui.sec, s.secSummary)} data-testid="section-summary">
         <div className={ui.wrap}>
           <SectionEyebrow index="01" title={t.summaryTitle} />
-          <p className={cx(s.summary, ui.reveal)}>{t.summary}</p>
+          <p className={cx(s.summary, ui.reveal)} data-build="summary">
+            {t.summary}
+          </p>
         </div>
       </section>
 
@@ -272,10 +276,12 @@ export function AboutPage() {
       <section className={cx(ui.sec, ui.anchor)} id={ABOUT_ANCHORS.ai} data-testid="section-ai">
         <div className={ui.wrap}>
           <SectionEyebrow index="04" title={t.aiEyebrow} />
-          <h2 className={cx(ui.h2, ui.reveal)}>
+          <h2 className={cx(ui.h2, ui.reveal)} data-build="heading">
             {t.aiTitleA} <span className={ui.em}>{t.aiTitleB}</span>
           </h2>
-          <p className={cx(ui.lead, ui.reveal)}>{t.aiLead}</p>
+          <p className={cx(ui.lead, ui.reveal)} data-build="ai-lead">
+            {t.aiLead}
+          </p>
           <AiFlow />
           <div className={s.aiCards}>
             {t.aiCards.map((card, i) => (

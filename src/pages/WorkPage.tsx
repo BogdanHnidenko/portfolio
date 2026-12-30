@@ -35,7 +35,7 @@ interface GroupHeadProps {
  */
 function GroupHead({ title, count, meta }: GroupHeadProps) {
   return (
-    <div className={cx(s.grpH, ui.reveal)}>
+    <div className={cx(s.grpH, ui.reveal)} data-build="group-head">
       <span className={ui.grpDot} aria-hidden="true" />
       <h2 className={s.grpT} data-testid="work-group-title">
         {title}
@@ -85,7 +85,9 @@ export function WorkPage() {
     <div className={ui.pg} data-testid="page-work">
       <section className={ui.pageHead}>
         <div className={cx(ui.wrap, ui.relative)}>
-          <div className={cx(ui.eyebrow, ui.rise, ui.d1)}>{t.navWork}</div>
+          <div className={cx(ui.eyebrow, ui.rise, ui.d1)} data-build="kicker">
+            {t.navWork}
+          </div>
           <h1 className={cx(ui.h1, ui.rise, ui.d2)} data-testid="work-title">
             {t.workTitleA} <span className={ui.em}>{t.workTitleB}</span>
           </h1>

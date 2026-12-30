@@ -30,7 +30,7 @@ export function AgentPartHead({ kind, title, text, repoHref, repoTestId }: Agent
   const label = `${t.aiPage.repo}: ${kind}`;
 
   return (
-    <div className={s.partHead}>
+    <div className={s.partHead} data-build="part-head">
       <div>
         <div className={s.kind}>
           <span className={ui.grpDot} aria-hidden="true" />

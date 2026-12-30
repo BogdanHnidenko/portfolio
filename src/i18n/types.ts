@@ -136,6 +136,25 @@ export interface AiPageText {
   safety: { title: string; text: string; items: [string, string, string, string] };
 }
 
+/** Іменники блоків у статусах агентів під час збірки сторінки. */
+export type BuildBlockId = 'title' | 'role' | 'intro' | 'cta' | 'stats' | 'photo' | 'card' | 'section' | 'profile' | 'email' | 'contact';
+
+/** Тексти збірки сторінки агентами. */
+export interface BuildText {
+  /** Назва процесу в капсулі */
+  dock: string;
+  /** Коротка назва для телефона */
+  dockShort: string;
+  /** Кнопка пропуску */
+  skip: string;
+  /** Статус агента, який завершив */
+  done: string;
+  /** Дія кожної ролі */
+  verbs: Record<'design' | 'frontend' | 'qa', string>;
+  /** Над чим працює агент */
+  blocks: Record<BuildBlockId, string>;
+}
+
 /**
  * Повний набір текстів сайту однією мовою.
  * Обидві мови мають реалізувати цей інтерфейс, тож набір ключів у en і ua завжди однаковий.
@@ -246,4 +265,6 @@ export interface Dictionary {
   cvPdf: string;
   copy: string;
   langs: string;
+  /** Збірка сторінки агентами */
+  build: BuildText;
 }
