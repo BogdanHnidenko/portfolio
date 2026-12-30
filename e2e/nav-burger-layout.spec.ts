@@ -309,7 +309,7 @@ test.describe('AC-5 без регресій', () => {
     await expect(page.getByTestId('nav-mobile')).toHaveCount(0);
     await expect(page.locator('[data-testid^="mnav-link-"]')).toHaveCount(0);
     await expect(page.getByTestId('cv-header')).toBeVisible();
-    // Видимий текст кнопки (прихований варіант «Download CV» не рахується)
+    // Видимий текст кнопки
     expect((await page.getByTestId('cv-header').innerText()).trim()).toBe('CV');
   });
 });

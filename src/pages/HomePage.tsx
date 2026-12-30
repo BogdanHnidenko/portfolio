@@ -74,9 +74,10 @@ export function HomePage() {
                 {t.pitch}
               </p>
               <div className={s.cta}>
-                <a className={cx(ui.btn, ui.primary)} href={CV_HREF} download={CV_FILENAME} data-testid="cv-hero">
+                {/* Видимий підпис однаковий в обох мовах, щоб ширина не стрибала; повна назва — в aria-label і title */}
+                <a className={cx(ui.btn, ui.primary)} href={CV_HREF} download={CV_FILENAME} aria-label={t.cv} title={t.cv} data-testid="cv-hero">
                   <DownloadIcon />
-                  {t.cv}
+                  CV
                 </a>
                 <RouteLink className={ui.btn} to={PATHS.work} data-testid="view-work">
                   {t.viewWork}

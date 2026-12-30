@@ -653,6 +653,27 @@ describe('App — посилання', () => {
     },
   );
 
+  it.each([
+    { lang: 'en', fullName: 'Download CV' },
+    { lang: 'ua', fullName: 'Завантажити CV' },
+  ] as const)(
+    'компактні кнопки CV у хедері й на Home показують лише іконку та «CV», а повну назву мають в aria-label і title (мова $lang)',
+    ({ lang, fullName }) => {
+      act(() => {
+        useSettings.setState({ lang });
+      });
+      renderAt('/');
+      for (const id of ['cv-header', 'cv-hero']) {
+        // Одна з двох компактних кнопок CV
+        const link = screen.getByTestId(id);
+        expect(link.textContent).toBe('CV');
+        expect(link.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument();
+        expect(link).toHaveAttribute('aria-label', fullName);
+        expect(link).toHaveAttribute('title', fullName);
+      }
+    },
+  );
+
   it('email-кнопки ведуть на mailto у тій самій вкладці', () => {
     renderAt('/');
     expect(screen.getByTestId('home-email')).toHaveAttribute('href', 'mailto:bodyaghnidenko@gmail.com');

@@ -138,10 +138,6 @@
   }
 }
 
-.short {
-  display: none;
-}
-
 // Кнопка-бургер: видно лише на ≤ 900 px
 .burger {
   display: none;
@@ -237,7 +233,7 @@
   }
 }
 
-// 901–1100: пʼять пунктів щільніші, щоб UA-меню з повною кнопкою CV вміщалося в один рядок
+// 901–1100: пʼять пунктів щільніші, щоб UA-меню вміщалося в один рядок
 @include tablet {
   .nav {
     margin-left: 4px;
@@ -274,13 +270,5 @@
   .topIn {
     height: 64px;
     gap: 10px;
-  }
-
-  .full {
-    display: none;
-  }
-
-  .short {
-    display: inline;
   }
 }

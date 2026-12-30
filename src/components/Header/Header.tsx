@@ -15,7 +15,7 @@ import { useMobileMenu } from './useMobileMenu';
 
 /**
  * Sticky-хедер: лого (→ Home), десктопна навігація Home · Work · About · AI · Contact, перемикач мов,
- * кнопка теми (лише коли світла тема ввімкнена), кнопка CV. На ≤ 900 px навігація, мова й тема ховаються, замість них — кнопка-бургер
+ * кнопка теми (лише коли світла тема ввімкнена), компактна кнопка CV (іконка + «CV»). На ≤ 900 px навігація, мова й тема ховаються, замість них — кнопка-бургер
  * і панель меню під хедером. Пункти меню — справжні посилання на /, /work, /about, /ai, /contact.
  */
 export function Header() {
@@ -42,10 +42,10 @@ export function Header() {
         <div className={s.topAct}>
           <LangSwitch testIdPrefix="lang" className={s.wideOnly} />
           <ThemeToggle testId="theme-toggle" className={s.wideOnly} />
-          <a className={cx(ui.btn, ui.primary, ui.sm)} href={CV_HREF} download={CV_FILENAME} data-testid="cv-header">
+          {/* Видимий підпис однаковий в обох мовах, щоб ширина не стрибала; повна назва — в aria-label і title */}
+          <a className={cx(ui.btn, ui.primary, ui.sm)} href={CV_HREF} download={CV_FILENAME} aria-label={t.cv} title={t.cv} data-testid="cv-header">
             <DownloadIcon size={15} />
-            <span className={s.full}>{t.cv}</span>
-            <span className={s.short}>CV</span>
+            CV
           </a>
           <button
             ref={toggleRef}

@@ -170,7 +170,7 @@ test.describe('AC-1 сторінки й контент', () => {
     await expectTexts(page, [
       'React / Next.js Developer', 'TypeScript', 'Vue.js', 'Node.js',
       '3.5+ years of commercial React, Next.js and Vue.js. I ship products end to end — from a POS used by 1,000+ venues to my own app in both stores.',
-      'Download CV', 'View work', '3.5+ yrs', 'commercial experience', '1,000+', 'restaurants and stores on the POS I worked on', '~1 week', 'FieldQuote MVP with my AI agents',
+      'CV', 'View work', '3.5+ yrs', 'commercial experience', '1,000+', 'restaurants and stores on the POS I worked on', '~1 week', 'FieldQuote MVP with my AI agents',
       'English B2 · Ukrainian native', 'SkyService POS', 'POS terminal', 'Catalog render for 1,000+ items in the Vue.js 3 POS terminal.', '10–20 s → <1 s',
       'Own projects', 'FieldQuote', 'Offline-first quotes, invoices and client signatures for contractors.', 'On App Store & Google Play',
       'Built by me', 'My own AI agents', 'A Claude Code team that plans, builds, reviews and tests — plus a daily agent that sorts my Gmail into Telegram.', '6 agents · Gmail → Telegram',
@@ -643,7 +643,7 @@ test.describe('AC-4 мова', () => {
   const UA: Record<string, string[]> = {
     '/ai': ['AI у моїй роботі', 'Роботи', 'Про мене', 'Контакти'],
     '/': [
-      'Роботи', 'Про мене', 'Контакти', 'Завантажити CV', 'Відкритий до віддаленої роботи', 'Богдан', 'Гніденко', 'React / Next.js розробник', 'TypeScript', 'Vue.js', 'Node.js',
+      'Роботи', 'Про мене', 'Контакти', 'CV', 'Відкритий до віддаленої роботи', 'Богдан', 'Гніденко', 'React / Next.js розробник', 'TypeScript', 'Vue.js', 'Node.js',
       '3,5+ роки комерційної розробки на React, Next.js і Vue.js. Роблю продукти від початку до релізу — від POS для 1 000+ закладів до власного застосунку в обох сторах.',
       'Мої роботи', '3,5+ роки', 'комерційного досвіду', '1 000+', 'ресторанів і магазинів на POS, над яким я працював', '~7 днів', 'MVP FieldQuote з AI-агентами',
       'POS-термінал', 'Рендер каталогу з 1 000+ позицій у POS-терміналі на Vue.js 3.', '10–20 с → <1 с', 'Власні проєкти', 'FieldQuote',
@@ -1221,12 +1221,12 @@ test.describe('AC-8 адаптив', () => {
     }
   });
 
-  test('AC-8 [happy] CV-кнопка в хедері: «CV» на ≤720, «Download CV» на >720', async ({ page }) => {
+  test('AC-8 [happy] CV-кнопка в хедері: «CV» на всіх ширинах', async ({ page }) => {
     await open(page, '/');
-    for (const [w, text] of [[320, 'CV'], [390, 'CV'], [720, 'CV'], [721, 'Download CV'], [1024, 'Download CV'], [1440, 'Download CV']] as const) {
+    for (const w of [320, 390, 720, 721, 1024, 1440]) {
       await page.setViewportSize({ width: w, height: 800 });
       await expect(page.getByTestId('cv-header'), `@${w}`).toBeVisible();
-      expect((await page.getByTestId('cv-header').innerText()).trim(), `@${w}`).toBe(text);
+      expect((await page.getByTestId('cv-header').innerText()).trim(), `@${w}`).toBe('CV');
     }
   });
 
