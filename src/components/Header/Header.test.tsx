@@ -201,14 +201,24 @@ describe('Header — бургер-меню', () => {
     const user = userEvent.setup();
     renderHeaderAt('/');
     await openMenu(user);
-    expect(screen.getByTestId('menu-lang-en')).toHaveAttribute('aria-pressed', 'true');
-    await user.click(screen.getByTestId('menu-lang-ua'));
+    expect(screen.getByTestId('menu-lang-toggle')).toHaveTextContent(/^EN$/);
+    await user.click(screen.getByTestId('menu-lang-toggle'));
     expect(useSettings.getState().lang).toBe('ua');
-    expect(screen.getByTestId('menu-lang-ua')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('menu-lang-en')).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByTestId('lang-ua')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('menu-lang-toggle')).toHaveTextContent(/^UA$/);
+    expect(screen.getByTestId('lang-toggle')).toHaveTextContent(/^UA$/);
     expect(screen.getByTestId('mmenu-link-about')).toHaveTextContent('Про мене');
     expect(screen.getByTestId('mobile-menu')).toBeVisible();
+  });
+
+  it('кнопка мови в хедері працює з клавіатури (Enter і пробіл)', async () => {
+    // Імітація користувача
+    const user = userEvent.setup();
+    renderHeaderAt('/');
+    screen.getByTestId('lang-toggle').focus();
+    await user.keyboard('{Enter}');
+    expect(useSettings.getState().lang).toBe('ua');
+    await user.keyboard(' ');
+    expect(useSettings.getState().lang).toBe('en');
   });
 
   it('тема в панелі перемикає тему і не закриває панель', async () => {

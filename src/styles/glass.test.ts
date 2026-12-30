@@ -31,8 +31,8 @@ describe('Liquid Glass', () => {
     expect(glass).toMatch(/@mixin rim \{(?:\s*\/\/.*)*\s*--mx: initial;\s*--my: initial;\s*&::after/);
   });
 
-  it('кнопки перемикача мов стоять по центру капсули', () => {
-    expect(read('src/components/Header/Header.module.scss')).toMatch(/\n\.seg \{[^}]*align-items: center;/);
+  it('код мови стоїть по центру круглої кнопки', () => {
+    expect(read('src/components/Header/Header.module.scss')).toMatch(/\n\.ibtn \{[^}]*place-items: center;/);
   });
 
   it('капсули мають суцільний запасний вигляд без backdrop-filter', () => {

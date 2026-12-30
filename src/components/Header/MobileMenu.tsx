@@ -4,7 +4,7 @@ import ui from '../../styles/ui.module.scss';
 import { cx } from '../../utils/cx';
 import { RouteNavLink } from '../RouteLink/RouteLink';
 import s from './Header.module.scss';
-import { LangSwitch } from './LangSwitch';
+import { LangToggle } from './LangToggle';
 import { ThemeToggle } from './ThemeToggle';
 import type { MobileMenu as MobileMenuState } from './useMobileMenu';
 import { navClass } from './navClass';
@@ -23,7 +23,7 @@ export interface MobileMenuProps {
 
 /**
  * Панель бургер-меню (≤ 900 px), що випадає під хедером: 5 пунктів Home · Work · About · AI · Contact
- * і рядок налаштувань (мова EN/UA і тема, якщо світла тема ввімкнена). Закрита панель лишається в DOM з атрибутом `hidden`,
+ * і рядок налаштувань (кнопка мови і тема, якщо світла тема ввімкнена). Закрита панель лишається в DOM з атрибутом `hidden`,
  * щоб `aria-controls` бургера завжди вказував на існуючий елемент.
  * @param props - id панелі, чи вона відкрита, ref панелі й обробник кліку на пункт
  */
@@ -51,7 +51,7 @@ export function MobileMenu({ id, open, panelRef, onLinkClick }: MobileMenuProps)
             ))}
           </nav>
           <div className={s.menuSettings}>
-            <LangSwitch testIdPrefix="menu-lang" />
+            <LangToggle testId="menu-lang-toggle" />
             <ThemeToggle testId="menu-theme-toggle" />
           </div>
         </div>

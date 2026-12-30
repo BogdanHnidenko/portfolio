@@ -151,7 +151,8 @@ export interface Dictionary {
   navPrimaryLabel: string;
   menuOpen: string;
   menuClose: string;
-  langLabel: string;
+  /** Підпис кнопки мови: видимий код поточної мови і дія, яку зробить клік */
+  langToggle: string;
   cv: string;
   themeLabel: string;
   skip: string;
@@ -213,6 +214,7 @@ export interface Dictionary {
   stTest: string;
   stShip: string;
   nPm: string;
+  nDesign: string;
   nBack: string;
   nFront: string;
   nMobile: string;

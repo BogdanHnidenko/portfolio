@@ -1,9 +1,13 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { COURSES } from './data/courses';
+import { dictionaries } from './i18n';
 import { useSettings } from './store/settings';
 
 // Тести цього файлу перевіряють поведінку з увімкненою світлою темою
@@ -208,7 +212,7 @@ describe('App — маршрутизація', () => {
 });
 
 describe('App — контент сторінок', () => {
-  it('Home: 3 показники, 2 плитки робіт, плитка агентів, 8 тегів стеку, CTA і 4 рядки контактів', () => {
+  it('Home: 3 показники, 2 плитки робіт, плитка агентів, 10 тегів стеку, CTA і 4 рядки контактів', () => {
     renderAt('/');
     expect(screen.getAllByTestId('home-stat')).toHaveLength(3);
     expect(screen.getAllByTestId('home-work-tile')).toHaveLength(2);
@@ -218,7 +222,7 @@ describe('App — контент сторінок', () => {
     expect(screen.getAllByTestId('home-work-tile')[1]?.nextElementSibling).toBe(screen.getByTestId('home-ai-tile'));
     expect(screen.getAllByTestId('home-ai-tile')).toHaveLength(1);
     expect(screen.getByTestId('home-ai-tile').querySelectorAll('a, button')).toHaveLength(0);
-    expect(screen.getByTestId('home-stack-tile').querySelectorAll('span[class~="tag"]')).toHaveLength(8);
+    expect(screen.getByTestId('home-stack-tile').querySelectorAll('span[class~="tag"]')).toHaveLength(10);
     expect(screen.getByTestId('home-cta')).toBeInTheDocument();
     expect(within(screen.getByTestId('home-links')).getAllByRole('link')).toHaveLength(4);
     expect(screen.getByTestId('hero-name')).toHaveAttribute('aria-label', 'Bohdan Hnidenko');
@@ -319,6 +323,9 @@ describe('App — контент сторінок', () => {
       'Claude Code (agents, hooks, rules)',
       'Gemini API (Vertex AI)',
       'ChatGPT',
+      ...(copy.lang === 'en'
+        ? ['AI agents', 'Multi-agent workflows', 'LLM integration (OpenAI, Claude)', 'Prompt engineering', 'MCP', 'Hermes Agent', 'Prompt-injection protection', 'Telegram Bot API']
+        : ['AI-агенти', 'Мультиагентні процеси', 'Інтеграція LLM (OpenAI, Claude)', 'Prompt engineering', 'MCP', 'Hermes Agent', 'Захист від prompt injection', 'Telegram Bot API']),
     ]);
     expect(screen.getByTestId('ai-certs')).toHaveTextContent(copy.certs);
     // Посилання на перевірку сертифікатів: новіші першими
@@ -343,7 +350,7 @@ describe('App — контент сторінок', () => {
       lang: 'en',
       label: 'Built by me',
       title: 'My own AI agents',
-      metric: '6 agents · Gmail → Telegram',
+      metric: '7 agents · Gmail → Telegram',
       repo: 'Repository on GitHub',
       product: 'See FieldQuote',
       newTab: 'opens in a new tab',
@@ -352,7 +359,7 @@ describe('App — контент сторінок', () => {
       lang: 'ua',
       label: 'Моя розробка',
       title: 'Мої власні AI-агенти',
-      metric: '6 агентів · Gmail → Telegram',
+      metric: '7 агентів · Gmail → Telegram',
       repo: 'Репозиторій на GitHub',
       product: 'Дивитись FieldQuote',
       newTab: 'відкриється в новій вкладці',
@@ -632,7 +639,7 @@ describe('App — посилання', () => {
     'усі кнопки CV ведуть на /cv.pdf і зберігають файл під назвою автора (мова %s)',
     (lang) => {
       // Очікувана назва файлу при завантаженні — однакова для EN і UA
-      const fileName = 'Bohdan_Hnidenko_Developer_CV.pdf';
+      const fileName = 'Bohdan_Hnidenko_AI_Automation_Developer_CV.pdf';
       act(() => {
         useSettings.setState({ lang });
       });
@@ -715,17 +722,23 @@ describe('App — посилання', () => {
 });
 
 describe('App — мова', () => {
-  it('UA перекладає тексти, aria-pressed, html lang і title поточної сторінки; EN повертає назад', async () => {
+  it('UA перекладає тексти, напис кнопки мови, html lang і title поточної сторінки; EN повертає назад', async () => {
     // Імітація користувача
     const user = userEvent.setup();
     renderAt('/about');
     expect(document.title).toBe('About — Bohdan Hnidenko');
-    expect(screen.getByTestId('lang-en')).toHaveAttribute('aria-pressed', 'true');
+    // Кнопка мови в хедері
+    const toggle = screen.getByTestId('lang-toggle');
+    expect(toggle).toHaveTextContent(/^EN$/);
+    expect(toggle).toHaveAccessibleName('EN, switch to Ukrainian');
+    expect(toggle).toHaveAttribute('title', 'EN, switch to Ukrainian');
+    expect(toggle).not.toHaveAttribute('aria-pressed');
 
-    await user.click(screen.getByTestId('lang-ua'));
+    await user.click(toggle);
 
-    expect(screen.getByTestId('lang-ua')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('lang-en')).toHaveAttribute('aria-pressed', 'false');
+    expect(toggle).toHaveTextContent(/^UA$/);
+    expect(toggle).toHaveAccessibleName('UA, перемкнути на англійську');
+    expect(toggle).toHaveAttribute('title', 'UA, перемкнути на англійську');
     expect(screen.getByTestId('about-title')).toHaveTextContent('Про мене');
     expect(screen.getByTestId('nav-link-work')).toHaveTextContent('Роботи');
     expect(screen.getByTestId('mmenu-link-contact')).toHaveTextContent('Контакти');
@@ -740,7 +753,7 @@ describe('App — мова', () => {
     expect(screen.getByTestId('work-title')).toHaveTextContent('Вибрані роботи');
     expect(document.title).toBe('Роботи — Богдан Гніденко');
 
-    await user.click(screen.getByTestId('lang-en'));
+    await user.click(toggle);
     expect(screen.getByTestId('work-title')).toHaveTextContent('Selected work');
     expect(document.documentElement).toHaveAttribute('lang', 'en');
     expect(document.title).toBe('Work — Bohdan Hnidenko');
@@ -749,8 +762,8 @@ describe('App — мова', () => {
   it.each([
     {
       path: '/',
-      en: 'Bohdan Hnidenko — React / Next.js Developer · TypeScript · Vue.js · Node.js',
-      ua: 'Богдан Гніденко — React / Next.js розробник · TypeScript · Vue.js · Node.js',
+      en: 'Bohdan Hnidenko — AI Automation / AI Agent Developer · Python · Node.js · TypeScript',
+      ua: 'Богдан Гніденко — AI Automation / AI Agent розробник · Python · Node.js · TypeScript',
     },
     { path: '/contact', en: 'Contact — Bohdan Hnidenko', ua: 'Контакти — Богдан Гніденко' },
   ])('title на $path відповідає сторінці й мові', ({ path, en, ua }) => {
@@ -760,6 +773,16 @@ describe('App — мова', () => {
       useSettings.setState({ lang: 'ua' });
     });
     expect(document.title).toBe(ua);
+  });
+});
+
+describe('index.html', () => {
+  it('title, meta description і UA title першого рендеру мають нове позиціонування', () => {
+    // Вихідний HTML сторінки: jsdom не виконує його, тому читаємо як текст
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+    expect(html).toContain(`<title>${dictionaries.en.titles.home}</title>`);
+    expect(html).toContain(`document.title = '${dictionaries.ua.titles.home}'`);
+    expect(html).toContain('content="Bohdan Hnidenko — AI Automation / AI Agent Developer · Python · Node.js · TypeScript.');
   });
 });
 
@@ -786,7 +809,7 @@ describe('App — тема', () => {
 
   it('кнопки мови й теми — справжні <button>', () => {
     renderAt('/');
-    for (const id of ['lang-en', 'lang-ua', 'theme-toggle']) {
+    for (const id of ['lang-toggle', 'menu-lang-toggle', 'theme-toggle']) {
       expect(screen.getByTestId(id).tagName).toBe('BUTTON');
       expect(screen.getByTestId(id)).toHaveAttribute('type', 'button');
     }

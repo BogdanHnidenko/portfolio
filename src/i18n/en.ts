@@ -5,14 +5,15 @@ import type { Dictionary } from './types';
  * Англійські тексти сайту, дослівно з `COPY.en` макета (docs/design/portfolio.dc.html).
  * Тексти сторінки курсів (`course*`) — з docs/design/courses-tab.md і docs/specs/courses-tab.md.
  * Профіль, досвід, стек, Summary, результати, AI-картки й плитка агентів — з docs/specs/resume-profile-sync.md
- * і docs/design/resume-profile-sync.md (джерело фактів — резюме `public/cv.pdf`).
+ * і docs/design/resume-profile-sync.md; позиціонування й факти про AI-агентів — з docs/specs/cv-and-lang.md
+ * (джерело фактів — резюме `public/cv.pdf`).
  * Перенесено лише ключі, які використовує розмітка; додано заголовки вкладок (`titles`), пункт меню `navHome`
- * і службові підписи доступності (`navPrimaryLabel`, `langLabel`, `menuOpen`, `menuClose`).
+ * і службові підписи доступності (`navPrimaryLabel`, `langToggle`, `menuOpen`, `menuClose`).
  * Порожній `href` у посиланнях кейсу — заглушка (`#top` у макеті): таке посилання не показується.
  */
 export const en = {
   titles: {
-    home: 'Bohdan Hnidenko — React / Next.js Developer · TypeScript · Vue.js · Node.js',
+    home: 'Bohdan Hnidenko — AI Automation / AI Agent Developer · Python · Node.js · TypeScript',
     work: 'Work — Bohdan Hnidenko',
     about: 'About — Bohdan Hnidenko',
     ai: 'AI — Bohdan Hnidenko',
@@ -27,16 +28,16 @@ export const en = {
   navPrimaryLabel: 'Primary',
   menuOpen: 'Open menu',
   menuClose: 'Close menu',
-  langLabel: 'Language',
+  langToggle: 'EN, switch to Ukrainian',
   cv: 'Download CV',
   themeLabel: 'Toggle color theme',
   skip: 'Skip to content',
   status: 'Open to remote work · Worldwide',
   name: 'Bohdan Hnidenko',
   nameWords: ['Bohdan', 'Hnidenko'],
-  hl: ['React / Next.js Developer', 'TypeScript', 'Vue.js', 'Node.js'],
+  hl: ['AI Automation / AI Agent Developer', 'Python', 'Node.js', 'TypeScript'],
   pitch:
-    '3.5+ years of commercial React, Next.js and Vue.js. I ship products end to end — from a POS used by 1,000+ venues to my own app in both stores.',
+    'AI agents and automations, built on 3.5+ years of commercial full-stack work with React, Next.js and Vue.js. I ship products end to end — from a POS used by 1,000+ venues to my own app in both stores.',
   viewWork: 'View work',
   photoAlt: 'Photo placeholder',
   istats: [
@@ -58,11 +59,11 @@ export const en = {
       metric: 'On App Store & Google Play',
     },
   ],
-  stackKey: ['React', 'Next.js', 'TypeScript', 'Vue.js 3', 'React Native', 'Node.js', 'PostgreSQL', 'Claude Code'],
+  stackKey: ['Python', 'AI agents', 'React', 'Next.js', 'TypeScript', 'Vue.js 3', 'React Native', 'Node.js', 'PostgreSQL', 'Claude Code'],
   teaserLbl: 'Built by me',
   teaserTitle: 'My own AI agents',
-  teaserText: 'A Claude Code team that plans, builds, reviews and tests — plus a daily agent that sorts my Gmail into Telegram.',
-  teaserMetric: '6 agents · Gmail → Telegram',
+  teaserText: 'A Claude Code team that plans, designs, builds, reviews and tests — plus a daily agent that sorts my Gmail into Telegram.',
+  teaserMetric: '7 agents · Gmail → Telegram',
   cHeadA: 'Open to full-time, contract and freelance',
   cHeadB: 'remote work.',
   cSub: 'I reply within a day.',
@@ -136,6 +137,7 @@ export const en = {
   ],
   summaryTitle: 'Summary',
   summary:
+    'I build AI agents and automations: a Python agent sorts my email every day, and my public multi-agent kit for Claude Code takes a task from spec to tested code. ' +
     'React / Next.js developer with full-stack experience and 3.5+ years of commercial work — 2 years of React, 1.5 of them on Next.js, alongside Vue.js 3. For three years I built software that 1,000+ Ukrainian restaurants and shops run every shift: the guests’ QR menu, the kitchen screen and the POS behind the counter. In parallel I shipped my own subscription app, FieldQuote, to the App Store and Google Play. TypeScript on both sides of the API; remote.',
   resultsTitle: 'Key results',
   results: [
@@ -156,7 +158,7 @@ export const en = {
       role: 'React / React Native Developer',
       org: 'Freelance & Own Products',
       period: 'Nov 2025 – Present',
-      place: 'Remote',
+      place: 'Remote · in parallel with SkyService until Jun 2026',
       bullets: [
         'Shipped FieldQuote solo to the App Store and Google Play — a quoting and invoicing app for contractors in React Native, Expo and TypeScript, monetized with monthly and annual subscriptions.',
         'Built the MVP in about a week instead of 1–2 months with my Claude Code agent team — offline-first storage, PDFs in 5 languages, e-signatures, one-tap quote-to-invoice; a QA agent runs end-to-end tests and screenshots every mismatch.',
@@ -173,6 +175,8 @@ export const en = {
         'Built the realtime kitchen display system (KDS) in React and Zustand, pushing new orders to kitchen screens over WebSockets the moment they’re placed — 100+ orders a day per venue, no manual refresh.',
         'Cut POS catalog load for 1,000+ items from 10–20' + NB + 's to under 1' + NB + 's on low-end terminals by rewriting list rendering and the reactive data flow in Vue.js.',
         'Built the admin panel and POS terminal in Vue.js 3 (Composition API, Pinia) with Vitest unit tests on cart and order calculations, plus the marketplace module — PostgreSQL schema, validated REST API, admin UI.',
+        'Integrated third-party POS APIs with pagination and structured error handling.',
+        'Wrote small Python scripts for data recalculations and worked on APIs with Python alongside Node.js.',
         'Removed a recurring class of race-condition bugs by replacing timer-based polling with callback-driven async/await; added Google and Apple OAuth 2.0 sign-in end to end.',
         'Acted as deputy team lead in a team of four — covered for the lead, reviewed code, made day-to-day technical calls.',
       ],
@@ -182,13 +186,14 @@ export const en = {
   aiTitleA: 'How I build',
   aiTitleB: 'with AI',
   aiLead:
-    'My own team of AI agents in Claude Code: a PM / orchestrator plans the work; backend, frontend and mobile agents implement it; a pre-tester reviews and a QA agent tests.',
+    'My own team of AI agents in Claude Code: a PM / orchestrator plans the work; a design agent designs the UI; backend, frontend and mobile agents implement it; a pre-tester reviews and a QA agent tests.',
   stPlan: 'Plan',
   stBuild: 'Build',
   stReview: 'Review',
   stTest: 'Test',
   stShip: 'Verify',
   nPm: 'PM / Orchestrator',
+  nDesign: 'Design agent',
   nBack: 'Backend agent',
   nFront: 'Frontend agent',
   nMobile: 'Mobile agent',
@@ -200,7 +205,7 @@ export const en = {
     {
       k: 'Agent team',
       title: 'A team of agents in Claude Code',
-      text: 'PM, backend, frontend, mobile, reviewer and tester — one job each. Hooks and scoped rules instead of one CLAUDE.md cut token use.',
+      text: 'A PM with backend, frontend, mobile, design, reviewer and tester agents — one job each. Hooks and scoped rules instead of one CLAUDE.md cut token use. It ships with its own installer and a local MCP server; a script refuses a commit until review, tests and checks pass, and hooks limit each agent’s file access and tool calls.',
       proof: 'The reviewer caught a missing OAuth state check (CSRF) before release.',
       tags: ['Claude Code', 'Hooks', 'Scoped rules'],
       link: 'Repository on GitHub',
@@ -208,8 +213,8 @@ export const en = {
     {
       k: 'Automation',
       title: 'Daily Gmail → Telegram agent',
-      text: 'A Python script on my server collects the mail and prepares the data. OpenAI’s Luna only sorts it, and the digest arrives in Telegram.',
-      proof: 'Sorts mail into urgent, work and finance, with prompt-injection safeguards.',
+      text: 'A Python script on my AWS server collects the mail and prepares the data. OpenAI’s Luna only sorts it, and the digest arrives in Telegram.',
+      proof: 'Sorts mail into urgent, work and finance, with prompt-injection safeguards. SQLite state prevents duplicate sends.',
       tags: ['Python', 'OpenAI Luna', 'Telegram Bot API'],
       link: 'Repository on GitHub',
     },
@@ -272,8 +277,8 @@ export const en = {
     repo: 'Repository on GitHub',
     team: {
       k: 'Development team',
-      title: 'Six agents that build software with me',
-      text: 'It runs in Claude Code. The orchestrator plans, three developers build, the pre-tester reviews and the QA agent tests.',
+      title: 'Seven agents that build software with me',
+      text: 'It runs in Claude Code. The orchestrator plans, the design agent designs the UI, three developers build, the pre-tester reviews and the QA agent tests.',
     },
     built: {
       k: 'Built with these agents',
@@ -335,13 +340,13 @@ export const en = {
     },
     { name: 'Vue', items: ['Vue.js 3 (Composition API)', 'Pinia', 'Vuex', 'Vue Router'] },
     { name: 'Web', items: ['HTML5', 'CSS3 / SCSS', 'Responsive UI'] },
-    { name: 'Backend', items: ['Node.js', 'Express', 'REST APIs', 'WebSockets', 'OAuth 2.0 / JWT'] },
+    { name: 'Backend', items: ['Python', 'Node.js', 'Express', 'REST APIs', 'API integrations', 'WebSockets', 'OAuth 2.0 / JWT'] },
     { name: 'Testing', items: ['Vitest (unit tests)', 'End-to-end tests'] },
-    { name: 'Data', items: ['PostgreSQL', 'SQL', 'Query optimization', 'Indexing'] },
-    { id: 'ai', name: 'AI tools', items: ['Claude Code (agents, hooks, rules)', 'Gemini API (Vertex AI)', 'ChatGPT'] },
+    { name: 'Data', items: ['PostgreSQL', 'SQLite', 'SQL', 'Query optimization', 'Indexing'] },
+    { id: 'ai', name: 'AI tools', items: ['Claude Code (agents, hooks, rules)', 'Gemini API (Vertex AI)', 'ChatGPT', 'AI agents', 'Multi-agent workflows', 'LLM integration (OpenAI, Claude)', 'Prompt engineering', 'MCP', 'Hermes Agent', 'Prompt-injection protection', 'Telegram Bot API'] },
     {
       name: 'Deploy & Tools',
-      items: ['Cloudflare (DNS, SSL, Pages)', 'App Store & Google Play release', 'Git', 'Vite', 'Webpack', 'npm', 'Postman'],
+      items: ['Cloudflare (DNS, SSL, Pages)', 'App Store & Google Play release', 'Git', 'Vite', 'Webpack', 'npm', 'Postman', 'Docker', 'AWS (server hosting)'],
     },
   ],
   cvPdf: 'Download CV (PDF)',

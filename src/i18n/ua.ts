@@ -5,14 +5,15 @@ import type { Dictionary } from './types';
  * Українські тексти сайту, дослівно з `COPY.ua` макета (docs/design/portfolio.dc.html).
  * Тексти сторінки курсів (`course*`) — з docs/design/courses-tab.md і docs/specs/courses-tab.md.
  * Профіль, досвід, стек, Summary, результати, AI-картки й плитка агентів — з docs/specs/resume-profile-sync.md
- * і docs/design/resume-profile-sync.md (джерело фактів — резюме `public/cv.pdf`).
+ * і docs/design/resume-profile-sync.md; позиціонування й факти про AI-агентів — з docs/specs/cv-and-lang.md
+ * (джерело фактів — резюме `public/cv.pdf`).
  * Перенесено лише ключі, які використовує розмітка; додано заголовки вкладок (`titles`), пункт меню `navHome`
- * і службові підписи доступності (`navPrimaryLabel`, `langLabel`, `menuOpen`, `menuClose`).
+ * і службові підписи доступності (`navPrimaryLabel`, `langToggle`, `menuOpen`, `menuClose`).
  * Порожній `href` у посиланнях кейсу — заглушка (`#top` у макеті): таке посилання не показується.
  */
 export const ua = {
   titles: {
-    home: 'Богдан Гніденко — React / Next.js розробник · TypeScript · Vue.js · Node.js',
+    home: 'Богдан Гніденко — AI Automation / AI Agent розробник · Python · Node.js · TypeScript',
     work: 'Роботи — Богдан Гніденко',
     about: 'Про мене — Богдан Гніденко',
     ai: 'AI — Богдан Гніденко',
@@ -27,16 +28,16 @@ export const ua = {
   navPrimaryLabel: 'Основна навігація',
   menuOpen: 'Відкрити меню',
   menuClose: 'Закрити меню',
-  langLabel: 'Мова',
+  langToggle: 'UA, перемкнути на англійську',
   cv: 'Завантажити CV',
   themeLabel: 'Змінити тему',
   skip: 'Перейти до змісту',
   status: 'Відкритий до віддаленої роботи',
   name: 'Богдан Гніденко',
   nameWords: ['Богдан', 'Гніденко'],
-  hl: ['React / Next.js розробник', 'TypeScript', 'Vue.js', 'Node.js'],
+  hl: ['AI Automation / AI Agent розробник', 'Python', 'Node.js', 'TypeScript'],
   pitch:
-    '3,5+ роки комерційної розробки на React, Next.js і Vue.js. Роблю продукти від початку до релізу — від POS для 1' +
+    'AI-агенти й автоматизації на основі 3,5+ років комерційної full-stack розробки на React, Next.js і Vue.js. Роблю продукти від початку до релізу — від POS для 1' +
     NB +
     '000+ закладів до власного застосунку в обох сторах.',
   viewWork: 'Мої роботи',
@@ -60,11 +61,11 @@ export const ua = {
       metric: 'В App Store і Google Play',
     },
   ],
-  stackKey: ['React', 'Next.js', 'TypeScript', 'Vue.js 3', 'React Native', 'Node.js', 'PostgreSQL', 'Claude Code'],
+  stackKey: ['Python', 'AI-агенти', 'React', 'Next.js', 'TypeScript', 'Vue.js 3', 'React Native', 'Node.js', 'PostgreSQL', 'Claude Code'],
   teaserLbl: 'Моя розробка',
   teaserTitle: 'Мої власні AI-агенти',
-  teaserText: 'Команда в Claude Code, що планує, пише, перевіряє й тестує, і щоденний агент, що сортує мій Gmail у Telegram.',
-  teaserMetric: '6 агентів · Gmail → Telegram',
+  teaserText: 'Команда в Claude Code, що планує, робить дизайн, пише, перевіряє й тестує, і щоденний агент, що сортує мій Gmail у Telegram.',
+  teaserMetric: '7 агентів · Gmail → Telegram',
   cHeadA: 'Відкритий до повної зайнятості, контракту та фрилансу —',
   cHeadB: 'віддалено.',
   cSub: 'Відповідаю протягом доби.',
@@ -142,6 +143,7 @@ export const ua = {
   ],
   summaryTitle: 'Коротко',
   summary:
+    'Роблю AI-агентів і автоматизації: Python-агент щодня сортує мою пошту, а мій публічний multi-agent kit для Claude Code доводить задачу від специфікації до протестованого коду. ' +
     'React / Next.js розробник із full-stack досвідом і 3,5+ роками комерційної роботи — 2 роки React, з них 1,5 на Next.js, паралельно з Vue.js 3. Три роки я робив софт, на якому щозміни працюють 1' +
     NB +
     '000+ ресторанів і магазинів України: QR-меню для гостей, екран кухні й POS за касою. Паралельно випустив власний застосунок за підпискою, FieldQuote, в App Store і Google Play. TypeScript по обидва боки API; віддалено.',
@@ -164,7 +166,7 @@ export const ua = {
       role: 'React / React Native розробник',
       org: 'Фриланс і власні продукти',
       period: 'лист. 2025 – дотепер',
-      place: 'Віддалено',
+      place: 'Віддалено · паралельно зі SkyService до черв. 2026',
       bullets: [
         'Самостійно випустив FieldQuote в App Store і Google Play — застосунок для кошторисів та інвойсів для контракторів на React Native, Expo і TypeScript з місячною та річною підписками.',
         'Зробив MVP приблизно за тиждень замість 1–2 місяців зі своєю командою агентів у Claude Code — offline-first сховище, PDF 5 мовами, е-підписи, quote → invoice в один дотик; QA-агент проганяє e2e-тести й робить скриншот кожної розбіжності.',
@@ -181,6 +183,8 @@ export const ua = {
         'Створив realtime-систему кухонних екранів (KDS) на React і Zustand: нові замовлення потрапляють на екрани кухні через WebSockets одразу після оформлення — 100+ замовлень на день у кожному закладі, без ручного оновлення.',
         'Скоротив завантаження каталогу POS з 1' + NB + '000+ позицій з 10–20' + NB + 'с до менш ніж 1' + NB + 'с на слабких терміналах, переписавши рендер списків і реактивний потік даних у Vue.js.',
         'Створив admin-панель і POS-термінал на Vue.js 3 (Composition API, Pinia) з unit-тестами Vitest на розрахунки кошика й замовлень, а також модуль marketplace — схема PostgreSQL, REST API з валідацією, admin UI.',
+        'Інтегрував сторонні POS API з пагінацією та структурованою обробкою помилок.',
+        'Писав невеликі Python-скрипти для перерахунку даних і працював над API на Python поряд із Node.js.',
         'Усунув повторюваний клас race-condition багів, замінивши polling за таймером на async/await на колбеках; повністю реалізував вхід через Google та Apple OAuth 2.0.',
         'Був заступником тімліда в команді з чотирьох — замінював тімліда, робив code review, ухвалював щоденні технічні рішення.',
       ],
@@ -190,13 +194,14 @@ export const ua = {
   aiTitleA: 'Як я будую',
   aiTitleB: 'з AI',
   aiLead:
-    'Власна команда AI-агентів у Claude Code: PM / оркестратор планує роботу; backend-, frontend- і mobile-агенти її виконують; пре-тестер робить рев’ю, а QA-агент тестує.',
+    'Власна команда AI-агентів у Claude Code: PM / оркестратор планує роботу; design-агент готує дизайн інтерфейсу; backend-, frontend- і mobile-агенти її виконують; пре-тестер робить рев’ю, а QA-агент тестує.',
   stPlan: 'План',
   stBuild: 'Розробка',
   stReview: "Рев'ю",
   stTest: 'Тест',
   stShip: 'Перевірка',
   nPm: 'PM / Оркестратор',
+  nDesign: 'Design-агент',
   nBack: 'Backend-агент',
   nFront: 'Frontend-агент',
   nMobile: 'Mobile-агент',
@@ -208,7 +213,7 @@ export const ua = {
     {
       k: 'Команда агентів',
       title: 'Команда агентів у Claude Code',
-      text: 'PM, backend, frontend, mobile, reviewer і tester — у кожного одна задача. Hooks і scoped rules замість одного CLAUDE.md зменшили витрату токенів.',
+      text: 'PM та агенти backend, frontend, mobile, design, reviewer і tester — у кожного одна задача. Hooks і scoped rules замість одного CLAUDE.md зменшили витрату токенів. Має власний installer і локальний MCP-сервер; скрипт не дає закомітити, доки не пройдено review, тести й перевірки, а hooks обмежують кожному агенту доступ до файлів і виклики інструментів.',
       proof: 'Reviewer знайшов відсутню перевірку OAuth state (CSRF) ще до релізу.',
       tags: ['Claude Code', 'Hooks', 'Scoped rules'],
       link: 'Репозиторій на GitHub',
@@ -216,8 +221,8 @@ export const ua = {
     {
       k: 'Автоматизація',
       title: 'Щоденний агент Gmail → Telegram',
-      text: 'Python-скрипт на моєму сервері збирає листи й готує дані. Luna від OpenAI лише сортує їх, і дайджест приходить у Telegram.',
-      proof: 'Ділить листи на термінові, робочі й фінанси; захищений від prompt injection.',
+      text: 'Python-скрипт на моєму AWS-сервері збирає листи й готує дані. Luna від OpenAI лише сортує їх, і дайджест приходить у Telegram.',
+      proof: 'Ділить листи на термінові, робочі й фінанси; захищений від prompt injection. Стан у SQLite не дає надіслати дайджест двічі.',
       tags: ['Python', 'OpenAI Luna', 'Telegram Bot API'],
       link: 'Репозиторій на GitHub',
     },
@@ -280,8 +285,8 @@ export const ua = {
     repo: 'Репозиторій на GitHub',
     team: {
       k: 'Команда розробки',
-      title: 'Шість агентів, які розробляють разом зі мною',
-      text: 'Команда працює в Claude Code. Оркестратор планує, троє розробників пишуть код, пре-тестер робить рев’ю, QA-агент тестує.',
+      title: 'Сім агентів, які розробляють разом зі мною',
+      text: 'Команда працює в Claude Code. Оркестратор планує, design-агент готує дизайн інтерфейсу, троє розробників пишуть код, пре-тестер робить рев’ю, QA-агент тестує.',
     },
     built: {
       k: 'Зроблено з цими агентами',
@@ -343,13 +348,13 @@ export const ua = {
     },
     { name: 'Vue', items: ['Vue.js 3 (Composition API)', 'Pinia', 'Vuex', 'Vue Router'] },
     { name: 'Web', items: ['HTML5', 'CSS3 / SCSS', 'Адаптивний UI'] },
-    { name: 'Backend', items: ['Node.js', 'Express', 'REST APIs', 'WebSockets', 'OAuth 2.0 / JWT'] },
+    { name: 'Backend', items: ['Python', 'Node.js', 'Express', 'REST APIs', 'Інтеграції API', 'WebSockets', 'OAuth 2.0 / JWT'] },
     { name: 'Тестування', items: ['Vitest (unit-тести)', 'End-to-end тести'] },
-    { name: 'Дані', items: ['PostgreSQL', 'SQL', 'Оптимізація запитів', 'Індексація'] },
-    { id: 'ai', name: 'AI-інструменти', items: ['Claude Code (agents, hooks, rules)', 'Gemini API (Vertex AI)', 'ChatGPT'] },
+    { name: 'Дані', items: ['PostgreSQL', 'SQLite', 'SQL', 'Оптимізація запитів', 'Індексація'] },
+    { id: 'ai', name: 'AI-інструменти', items: ['Claude Code (agents, hooks, rules)', 'Gemini API (Vertex AI)', 'ChatGPT', 'AI-агенти', 'Мультиагентні процеси', 'Інтеграція LLM (OpenAI, Claude)', 'Prompt engineering', 'MCP', 'Hermes Agent', 'Захист від prompt injection', 'Telegram Bot API'] },
     {
       name: 'Деплой та інструменти',
-      items: ['Cloudflare (DNS, SSL, Pages)', 'Реліз в App Store і Google Play', 'Git', 'Vite', 'Webpack', 'npm', 'Postman'],
+      items: ['Cloudflare (DNS, SSL, Pages)', 'Реліз в App Store і Google Play', 'Git', 'Vite', 'Webpack', 'npm', 'Postman', 'Docker', 'AWS (хостинг серверів)'],
     },
   ],
   cvPdf: 'Завантажити CV (PDF)',

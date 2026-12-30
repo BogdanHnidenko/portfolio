@@ -116,6 +116,11 @@ a.tile {
     white-space: nowrap;
   }
 
+  // Перший пункт — довга назва ролі: на вузькому екрані переноситься, а не виходить за плитку
+  span:first-child {
+    white-space: normal;
+  }
+
   span:not(:last-child)::after {
     content: '·';
     margin: 0 0.42em;

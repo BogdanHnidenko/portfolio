@@ -10,7 +10,7 @@ import { CloseIcon, DownloadIcon, MenuIcon } from '../icons/Icons';
 import { Refraction } from '../Refraction/Refraction';
 import { RouteLink, RouteNavLink } from '../RouteLink/RouteLink';
 import s from './Header.module.scss';
-import { LangSwitch } from './LangSwitch';
+import { LangToggle } from './LangToggle';
 import { MobileMenu } from './MobileMenu';
 import { navClass } from './navClass';
 import { ThemeToggle } from './ThemeToggle';
@@ -18,7 +18,7 @@ import { useMobileMenu } from './useMobileMenu';
 import { useNavDroplet } from './useNavDroplet';
 
 /**
- * Sticky-хедер: лого (→ Home), десктопна навігація Home · Work · About · AI · Contact, перемикач мов,
+ * Sticky-хедер: лого (→ Home), десктопна навігація Home · Work · About · AI · Contact, кнопка мови,
  * кнопка теми (лише коли світла тема ввімкнена), компактна кнопка CV (іконка + «CV»). На ≤ 900 px навігація, мова й тема ховаються, замість них — кнопка-бургер
  * і панель меню під хедером. Пункти меню — справжні посилання на /, /work, /about, /ai, /contact.
  */
@@ -53,7 +53,7 @@ export function Header() {
         </nav>
         <Refraction targetRef={navRef} />
         <div className={s.topAct}>
-          <LangSwitch testIdPrefix="lang" className={s.wideOnly} glass />
+          <LangToggle testId="lang-toggle" className={s.wideOnly} />
           <ThemeToggle testId="theme-toggle" className={s.wideOnly} />
           {/* Видимий підпис однаковий в обох мовах, щоб ширина не стрибала; повна назва — в aria-label і title */}
           <a className={cx(ui.btn, ui.primary, ui.sm, s.cv)} href={CV_HREF} download={CV_FILENAME} aria-label={t.cv} title={t.cv} data-testid="cv-header">

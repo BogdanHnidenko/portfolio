@@ -127,12 +127,12 @@ describe('світла тема вимкнена: інтерфейс', () => {
       </MemoryRouter>,
     );
     await user.click(screen.getByTestId('menu-toggle'));
-    await user.click(screen.getByTestId('menu-lang-ua'));
+    await user.click(screen.getByTestId('menu-lang-toggle'));
     expect(useSettings.getState().lang).toBe('ua');
-    // Останній елемент панелі тепер кнопка UA: після неї фокус повертається на бургер
+    // Останній елемент панелі тепер кнопка мови: після неї фокус повертається на бургер
     await user.tab();
     expect(document.activeElement).toBe(screen.getByTestId('menu-toggle'));
     await user.tab({ shift: true });
-    expect(document.activeElement).toBe(screen.getByTestId('menu-lang-ua'));
+    expect(document.activeElement).toBe(screen.getByTestId('menu-lang-toggle'));
   });
 });

@@ -130,52 +130,7 @@
   border-radius: 24px;
 }
 
-// Сегментований перемикач EN / UA; сам по собі — плаский (панель меню)
-.seg {
-  display: flex;
-  align-items: center;
-  padding: 3px;
-  gap: 2px;
-  height: 48px;
-  border-radius: 24px;
-  background: var(--glass-ctl-press);
-
-  button {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    font: 500 12px/1 $font-mono;
-    padding: 0 12px;
-    min-width: 44px;
-    height: 40px;
-    border-radius: 20px;
-    color: var(--nav-text);
-    transition:
-      color 0.2s,
-      background 0.2s;
-
-    &:hover {
-      color: var(--text);
-    }
-  }
-
-  // Активна мова — маленька нейтральна крапля
-  button.on {
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.12);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-  }
-}
-
-// Той самий перемикач окремою капсулою в хедері; падінг 3px і межа 1px лишають кнопці 40 px у висоті 48
-.segGlass {
-  @include chrome;
-  background: none;
-  padding: 3px;
-}
-
-// Кругла кнопка-іконка (тема, бургер)
+// Кругла кнопка (мова, тема, бургер)
 .ibtn {
   @include chrome;
   appearance: none;
@@ -193,6 +148,11 @@
   &:hover {
     color: var(--text);
   }
+}
+
+// Код поточної мови всередині круглої кнопки
+.lang {
+  font: 500 12px/1 $font-mono;
 }
 
 // Кнопка-бургер: видно лише на ≤ 900 px
@@ -267,7 +227,7 @@
   }
 }
 
-// Рядок налаштувань: мова ліворуч, тема праворуч
+// Рядок налаштувань: мова ліворуч, тема праворуч (якщо світла тема ввімкнена)
 .menuSettings {
   display: flex;
   align-items: center;
