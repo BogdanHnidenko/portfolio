@@ -32,7 +32,7 @@ export function CaseCard({ item, labels, className }: CaseCardProps) {
   const links = item.links.filter((link) => isRenderableHref(link.href));
 
   return (
-    <article className={cx(ui.card, s.case, className)} data-testid="case-card" data-glass>
+    <article className={cx(ui.card, s.case, className)} data-testid="case-card" data-glass data-tilt>
       <div className={s.caseHead}>
         <h3 className={ui.h3} data-testid="case-title">
           {item.title}

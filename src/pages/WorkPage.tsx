@@ -105,7 +105,7 @@ export function WorkPage() {
           </Group>
 
           <Group anchor={WORK_ANCHORS.apps} title={t.g2} count={APPS_COUNT}>
-            <article className={cx(ui.card, s.appsCard, ui.reveal)} data-testid="apps-card" data-glass>
+            <article className={cx(ui.card, s.appsCard, ui.reveal)} data-testid="apps-card" data-glass data-tilt>
               <div className={s.appsTxt}>
                 <div className={s.appItem} data-testid="app-own">
                   <div className={s.subL}>

@@ -400,6 +400,11 @@ a.tile:hover .arrC {
     animation-delay: 0.2s;
   }
 
+  // Після переходу між вкладками імʼя вже на місці (див. .rise у ui.module.scss)
+  :global(html[data-transition]) .name span {
+    animation: none;
+  }
+
   .dot::after {
     animation: ping 2.4s $ease-out infinite;
   }

@@ -52,10 +52,39 @@ describe('Liquid Glass', () => {
     expect(read('src/styles/ui.module.scss')).not.toContain('background-clip: text');
   });
 
-  it('фон Aurora декоративний, порожній і без світла та анімацій', () => {
+  it('фон Aurora декоративний і складається з трьох шарів глибини', () => {
     render(createElement(Aurora));
-    expect(screen.getByTestId('aurora')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByTestId('aurora')).toBeEmptyDOMElement();
-    expect(read('src/components/Aurora/Aurora.module.scss')).not.toMatch(/animation|gradient|--aur-/);
+    // Корінь фону
+    const aurora = screen.getByTestId('aurora');
+    expect(aurora).toHaveAttribute('aria-hidden', 'true');
+    expect(aurora.children).toHaveLength(3);
+    expect(aurora.querySelectorAll('i')).toHaveLength(4);
+  });
+
+  it('рух фону безкінечний, лише без reduced motion і лише transform / opacity', () => {
+    // Стилі фону без коментарів
+    const css = read('src/components/Aurora/Aurora.module.scss').replace(/\/\/.*$/gm, '');
+    // Частина до блоку `motion`: тут анімацій бути не може
+    const beforeMotion = css.slice(0, css.indexOf('@include motion'));
+    expect(beforeMotion).not.toContain('animation:');
+    expect(css.match(/animation: \w+ \d+s [a-z-]+ infinite;/g)).toHaveLength(4);
+    expect(css).not.toContain('blur(');
+    // Кадри анімацій змінюють лише дозволені властивості
+    const frames = css.slice(css.indexOf('@keyframes'), css.indexOf('@include motion'));
+    expect(frames.replace(/transform:|opacity:/g, '')).not.toMatch(/[a-z-]+:\s/);
+  });
+
+  it('на вузькому екрані лишаються дві анімації: третя пляма прихована, сітка стоїть', () => {
+    // Блок вузького екрана
+    const narrow = read('src/components/Aurora/Aurora.module.scss').split('@include narrow')[1];
+    expect(narrow).toMatch(/\.b3 \{\s*display: none;/);
+    expect(narrow).toMatch(/\.grid i \{\s*animation: none;/);
+  });
+
+  it('поява при прокрутці не анімує transform, щоб не стерти нахил карток', () => {
+    // Кадри появи при прокрутці
+    const frames = read('src/styles/ui.module.scss').split('@keyframes rv {')[1].split('@keyframes')[0];
+    expect(frames).toContain('scale: 0.93');
+    expect(frames).not.toContain('transform');
   });
 });

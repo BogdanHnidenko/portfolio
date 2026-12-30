@@ -337,14 +337,21 @@ a.card {
   }
 }
 
+// Поява з глибини під час прокрутки. Лише окремі властивості translate / scale: анімований transform
+// назавжди перекрив би нахил картки за курсором
 @keyframes rv {
   from {
     opacity: 0;
-    translate: 0 24px;
+    translate: 0 56px;
+    scale: 0.93;
+  }
+  70% {
+    opacity: 1;
   }
   to {
     opacity: 1;
     translate: 0 0;
+    scale: 1;
   }
 }
 
@@ -385,6 +392,13 @@ a.card {
   }
   .d6 {
     animation-delay: 0.44s;
+  }
+
+  // Після 3D / паралакс-переходу сторінка вже приїхала цілою, тож власні появи не грають удруге.
+  // Без View Transitions атрибут не ставиться, і ці появи лишаються запасною анімацією входу
+  :global(html[data-transition]) .pg,
+  :global(html[data-transition]) .rise {
+    animation: none;
   }
 
   // Поява під час прокрутки — лише там, де є scroll-driven animations; інакше контент просто видимий

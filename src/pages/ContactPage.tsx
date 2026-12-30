@@ -39,6 +39,7 @@ function ContactCard({ href, label, value, icon, delayClass, testId, download }:
       {...externalLinkProps(href)}
       data-testid={testId}
       data-glass
+      data-tilt
     >
       <div className={s.cLinkTop}>
         <span className={ui.lbl}>{label}</span>
@@ -67,7 +68,7 @@ export function ContactPage() {
             {t.cHeadA} <span className={ui.em}>{t.cHeadB}</span>
           </h1>
           <p className={cx(s.cSub, ui.rise, ui.d3)}>{t.cSub}</p>
-          <a className={cx(s.mail, ui.rise, ui.d4)} href={EMAIL_HREF} data-testid="contact-email">
+          <a className={cx(s.mail, ui.rise, ui.d4)} href={EMAIL_HREF} data-testid="contact-email" data-tilt>
             <div className={s.mailL}>
               <div className={s.mailIc} aria-hidden="true">
                 <MailIcon size={20} />

@@ -98,7 +98,7 @@ export function HomePage() {
             </div>
           </section>
 
-          <div className={cx(s.tile, s.tPhoto, ui.rise, ui.d2)} data-testid="home-photo" data-glass>
+          <div className={cx(s.tile, s.tPhoto, ui.rise, ui.d2)} data-testid="home-photo" data-glass data-tilt>
             <Photo variant="home">
               <div ref={badgeRef} className={s.photoBadge} data-testid="photo-badge" data-glass>
                 <GlobeIcon />
@@ -115,6 +115,7 @@ export function HomePage() {
               to={WORK_TILE_HREFS[i] ?? PATHS.work}
               data-testid="home-work-tile"
               data-glass
+              data-tilt
             >
               <div className={s.tTop}>
                 <span className={ui.lbl}>{tile.lbl}</span>
@@ -131,6 +132,7 @@ export function HomePage() {
             to={PATHS.ai}
             data-testid="home-ai-tile"
             data-glass
+            data-tilt
           >
             <div className={s.tTop}>
               <span className={cx(ui.lbl, s.ownLbl)}>
@@ -149,6 +151,7 @@ export function HomePage() {
             to={withAnchor(PATHS.about, ABOUT_ANCHORS.stack)}
             data-testid="home-stack-tile"
             data-glass
+            data-tilt
           >
             <div className={s.tTop}>
               <span className={cx(ui.lbl, s.stackLbl)}>{t.stackTitle}</span>
@@ -163,7 +166,7 @@ export function HomePage() {
             </div>
           </RouteLink>
 
-          <div className={cx(s.tile, s.tCta, ui.reveal)} data-testid="home-cta" data-glass>
+          <div className={cx(s.tile, s.tCta, ui.reveal)} data-testid="home-cta" data-glass data-tilt>
             <h2 className={s.ctaH}>
               {t.cHeadA} <span className={ui.em}>{t.cHeadB}</span>
             </h2>
@@ -174,7 +177,7 @@ export function HomePage() {
             </a>
           </div>
 
-          <div className={cx(s.tile, s.tLinks, ui.reveal)} data-testid="home-links" data-glass>
+          <div className={cx(s.tile, s.tLinks, ui.reveal)} data-testid="home-links" data-glass data-tilt>
             <span className={ui.lbl}>{t.navContact}</span>
             <div className={s.lrows}>
               {EXTERNAL_ROWS.map((row) => (

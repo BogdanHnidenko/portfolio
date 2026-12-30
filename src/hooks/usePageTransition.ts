@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { useLocation, useNavigationType, type Location } from 'react-router-dom';
+import type { ShownRoute } from './useViewTransition';
 import { readScrollPosition, saveScrollPosition, scrollEntryId } from '../utils/scrollPositions';
 
 /** Скільки мілісекунд після переходу утримувати цільову позицію, поки догружається контент (зображення, шрифти). */
@@ -172,12 +173,18 @@ function pickTarget(location: Location, restore: boolean): (() => number | null)
  * прокручує до блоку, а «Назад» повертає позицію; редірект (REPLACE) з hash показує блок цього hash.
  * Редірект без hash і skip-link `#main` прокрутку не змінюють, як і «Назад» з `#main`.
  * @param mainRef - посилання на елемент `<main>` з `tabIndex={-1}`
+ * @param shown - адреса й тип навігації сторінки, яка зараз на екрані (useViewTransition змінює їх пізніше,
+ * ніж адресу роутера); без параметра беруться з роутера
  */
-export function usePageTransition(mainRef: RefObject<HTMLElement | null>): void {
-  // Поточна адреса: шлях, hash і ключ запису історії
-  const location = useLocation();
+export function usePageTransition(mainRef: RefObject<HTMLElement | null>, shown?: ShownRoute): void {
+  // Адреса роутера: шлях, hash і ключ запису історії
+  const routerLocation = useLocation();
   // Тип останньої навігації: PUSH (клік), POP («Назад» / «Вперед»), REPLACE (редірект)
-  const navigationType = useNavigationType();
+  const routerNavigationType = useNavigationType();
+  // Адреса показаної сторінки
+  const location = shown?.location ?? routerLocation;
+  // Тип навігації, що привела на показану сторінку
+  const navigationType = shown?.navigationType ?? routerNavigationType;
   // Адреса, для якої вже відпрацювали; null — ще жодної (перший рендер). Переживає повторний запуск ефектів у StrictMode
   const handled = useRef<HandledLocation | null>(null);
   // Запис історії, якому належить поточна прокрутка; оновлюється до того, як браузер надішле події scroll нової сторінки

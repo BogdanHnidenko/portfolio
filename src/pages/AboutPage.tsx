@@ -41,7 +41,7 @@ const SEAL_ICON_SIZE = 14;
  */
 function ResultCard({ result, isAi }: { result: ResultItem; isAi: boolean }) {
   return (
-    <article className={cx(ui.card, s.res, ui.reveal)} data-testid="result-item" data-glass>
+    <article className={cx(ui.card, s.res, ui.reveal)} data-testid="result-item" data-glass data-tilt>
       <div className={s.resK}>
         <span className={cx(ui.grpDot, isAi && s.dotAi)} aria-hidden="true" />
         <span className={ui.lbl}>{result.k}</span>
@@ -106,7 +106,7 @@ function AiCardLink({ link, label }: AiCardLinkProps) {
  */
 function AiCard({ card, link }: { card: AiCardItem; link: CourseLink }) {
   return (
-    <article className={cx(ui.card, s.aiCard, ui.reveal)} data-testid="ai-card" data-glass>
+    <article className={cx(ui.card, s.aiCard, ui.reveal)} data-testid="ai-card" data-glass data-tilt>
       <span className={s.aiK}>
         <span className={cx(ui.grpDot, s.dotAi)} aria-hidden="true" />
         <span className={ui.lbl}>{card.k}</span>
@@ -141,7 +141,7 @@ function AiToolbox() {
   const certs = COURSES.filter((course) => isRenderableHref(course.certificateUrl)).slice(0, AI_CERTS_LIMIT);
 
   return (
-    <div className={cx(s.toolbox, ui.reveal)} data-glass>
+    <div className={cx(s.toolbox, ui.reveal)} data-glass data-tilt>
       <div className={s.tbCol} data-testid="ai-tools">
         <span className={ui.lbl}>{t.tools}</span>
         <div className={cx(ui.tags, s.toolTags)}>

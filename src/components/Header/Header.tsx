@@ -38,7 +38,7 @@ export function Header() {
   useNavDroplet(navRef, dropRef, pathname, lang);
 
   return (
-    <header className={s.top} data-testid="site-header">
+    <header className={s.top} data-testid="site-header" data-vt-layer="header">
       <div className={cx(ui.wrap, s.topIn)}>
         <RouteLink className={s.mark} to={PATHS.home} aria-label={t.homeLabel} data-testid="logo-link" data-glass>
           BH

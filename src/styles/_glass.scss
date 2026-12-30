@@ -54,7 +54,7 @@
   }
 }
 
-// Скляна картка. Без backdrop-filter: за нею рівний фон, розмивати нічого
+// Скляна картка. Без backdrop-filter: за нею лише мʼяке світло й тонка сітка фону, розмиття там майже непомітне, а коштувало б кадрів
 @mixin glass($overlay: null) {
   position: relative;
   border: 1px solid transparent;

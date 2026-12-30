@@ -7,6 +7,7 @@ import { AI_ANCHORS, LEGACY_COURSES_PATH, PATHS, withAnchor } from './data/route
 import { useDocumentSettings } from './hooks/useDocumentSettings';
 import { usePageTransition } from './hooks/usePageTransition';
 import { useRimLight } from './hooks/useRimLight';
+import { useViewTransition } from './hooks/useViewTransition';
 import { useT } from './i18n';
 import { AboutPage } from './pages/AboutPage';
 import { AiPage } from './pages/AiPage';
@@ -28,11 +29,13 @@ export function App() {
   const t = useT();
   // <main>, на який переходить фокус після зміни сторінки
   const mainRef = useRef<HTMLElement>(null);
-  // Корінь застосунку: на ньому слухаємо курсор для відблиску скла
+  // Корінь застосунку: на ньому слухаємо курсор (відблиск скла, паралакс, нахил)
   const rootRef = useRef<HTMLDivElement>(null);
   useRimLight(rootRef);
   useDocumentSettings();
-  usePageTransition(mainRef);
+  // Адреса сторінки на екрані: під час 3D / паралакс-переходу вона відстає від адреси роутера
+  const shown = useViewTransition(mainRef);
+  usePageTransition(mainRef, shown);
 
   return (
     <div ref={rootRef} className={s.root} data-theme={theme} data-testid="app-root">
@@ -41,8 +44,8 @@ export function App() {
         {t.skip}
       </a>
       <Header />
-      <main id="main" ref={mainRef} tabIndex={-1} className={s.main} data-testid="main">
-        <Routes>
+      <main id="main" ref={mainRef} tabIndex={-1} className={s.main} data-testid="main" data-vt-layer="page">
+        <Routes location={shown.location}>
           <Route path={PATHS.home} element={<HomePage />} />
           <Route path={PATHS.work} element={<WorkPage />} />
           <Route path={PATHS.about} element={<AboutPage />} />

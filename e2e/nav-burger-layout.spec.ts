@@ -73,6 +73,18 @@ async function hOverflow(page: Page): Promise<number> {
 }
 
 /**
+ * Знімає анімації появи при скролі (ViewTimeline), щоб блоки нижче екрана мали остаточні розміри, а не scale .93.
+ * @param page - сторінка
+ */
+async function settleReveal(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    // Лише анімації, привʼязані до прокрутки блока: фон та інші лишаються
+    const reveals = document.getAnimations().filter((a) => a.timeline?.constructor.name === 'ViewTimeline');
+    reveals.forEach((a) => a.cancel());
+  });
+}
+
+/**
  * Межі елемента за testid.
  * @param page - сторінка
  * @param id - data-testid
@@ -248,6 +260,8 @@ test.describe('AC-3 рівна сітка Home', () => {
 
   test('AC-3 [responsive] Home на 390: усі плитки на всю ширину', async ({ page }) => {
     await openAt(page, '/', 390);
+    // Міряємо усталену розкладку, без проміжного стану появи при скролі
+    await settleReveal(page);
     // Ширина колонки визначається за CTA
     const full = (await box(page, 'home-cta')).width;
     for (const id of ['home-intro', 'home-photo', 'home-ai-tile', 'home-stack-tile', 'home-links']) {
