@@ -8,7 +8,7 @@ import type { Dictionary } from './types';
  * і docs/design/resume-profile-sync.md; позиціонування й факти про AI-агентів — з docs/specs/cv-and-lang.md
  * (джерело фактів — резюме `public/cv.pdf`).
  * Перенесено лише ключі, які використовує розмітка; додано заголовки вкладок (`titles`), пункт меню `navHome`
- * і службові підписи доступності (`navPrimaryLabel`, `langToggle`, `menuOpen`, `menuClose`).
+ * і службові підписи доступності (`navPrimaryLabel`, `langToggle`).
  * Порожній `href` у посиланнях кейсу — заглушка (`#top` у макеті): таке посилання не показується.
  */
 export const ua = {
@@ -26,8 +26,6 @@ export const ua = {
   navContact: 'Контакти',
   homeLabel: 'Богдан Гніденко — головна',
   navPrimaryLabel: 'Основна навігація',
-  menuOpen: 'Відкрити меню',
-  menuClose: 'Закрити меню',
   langToggle: 'UA, перемкнути на англійську',
   cv: 'Завантажити CV',
   themeLabel: 'Змінити тему',

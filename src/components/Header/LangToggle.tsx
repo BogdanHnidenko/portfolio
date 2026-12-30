@@ -10,20 +10,11 @@ const LANG_TOGGLE: Record<Lang, { code: string; next: Lang }> = {
   ua: { code: 'UA', next: 'en' },
 };
 
-/** Пропси кнопки мови. */
-export interface LangToggleProps {
-  /** data-testid кнопки: `lang-toggle` у хедері, `menu-lang-toggle` у бургер-меню */
-  testId: 'lang-toggle' | 'menu-lang-toggle';
-  /** Додатковий клас кнопки (наприклад, приховування на вузьких екранах) */
-  className?: string;
-}
-
 /**
  * Кругла кнопка мови: показує код поточної мови (EN / UA), клік перемикає сайт на іншу.
  * `aria-label` і `title` містять видимий код і дію мовою інтерфейсу.
- * @param props - data-testid і додатковий клас
  */
-export function LangToggle({ testId, className }: LangToggleProps) {
+export function LangToggle() {
   // Тексти активної мови: aria-label і title кнопки
   const t = useT();
   // Активна мова — визначає напис і наступну мову
@@ -36,11 +27,11 @@ export function LangToggle({ testId, className }: LangToggleProps) {
   return (
     <button
       type="button"
-      className={cx(s.ibtn, s.lang, className)}
+      className={cx(s.ibtn, s.lang)}
       aria-label={t.langToggle}
       title={t.langToggle}
       onClick={() => setLang(next)}
-      data-testid={testId}
+      data-testid="lang-toggle"
       data-glass
     >
       {code}

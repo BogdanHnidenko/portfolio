@@ -20,7 +20,7 @@ export interface NavItem {
   end: boolean;
 }
 
-/** Пункти навігації: Home першим, далі порядок макета (однакові для десктопу й бургер-меню). */
+/** Пункти навігації: Home першим, далі порядок макета (однакові для десктопу й мобільного ряду вкладок). */
 export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'home', labelKey: 'navHome', end: true },
   { id: 'work', labelKey: 'navWork', end: false },

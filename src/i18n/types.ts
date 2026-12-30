@@ -149,8 +149,6 @@ export interface Dictionary {
   navContact: string;
   homeLabel: string;
   navPrimaryLabel: string;
-  menuOpen: string;
-  menuClose: string;
   /** Підпис кнопки мови: видимий код поточної мови і дія, яку зробить клік */
   langToggle: string;
   cv: string;

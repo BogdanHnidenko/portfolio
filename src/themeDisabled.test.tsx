@@ -118,7 +118,7 @@ describe('світла тема вимкнена: інтерфейс', () => {
     expect(screen.queryAllByTestId(/theme-(toggle|icon)/)).toHaveLength(0);
   });
 
-  it('у бургер-меню Tab ходить по колу без перемикача теми, мова працює', async () => {
+  it('кнопка мови в хедері працює без перемикача теми', async () => {
     // Імітація користувача
     const user = userEvent.setup();
     render(
@@ -126,13 +126,7 @@ describe('світла тема вимкнена: інтерфейс', () => {
         <App />
       </MemoryRouter>,
     );
-    await user.click(screen.getByTestId('menu-toggle'));
-    await user.click(screen.getByTestId('menu-lang-toggle'));
+    await user.click(screen.getByTestId('lang-toggle'));
     expect(useSettings.getState().lang).toBe('ua');
-    // Останній елемент панелі тепер кнопка мови: після неї фокус повертається на бургер
-    await user.tab();
-    expect(document.activeElement).toBe(screen.getByTestId('menu-toggle'));
-    await user.tab({ shift: true });
-    expect(document.activeElement).toBe(screen.getByTestId('menu-lang-toggle'));
   });
 });

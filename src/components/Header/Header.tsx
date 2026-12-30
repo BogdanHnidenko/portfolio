@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react';
+import { useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { CV_FILENAME, CV_HREF } from '../../data/contacts';
 import { NAV_ITEMS, PATHS, navLabel } from '../../data/routes';
@@ -6,29 +6,24 @@ import { useT } from '../../i18n';
 import { useSettings } from '../../store/settings';
 import ui from '../../styles/ui.module.scss';
 import { cx } from '../../utils/cx';
-import { CloseIcon, DownloadIcon, MenuIcon } from '../icons/Icons';
+import { DownloadIcon } from '../icons/Icons';
 import { Refraction } from '../Refraction/Refraction';
 import { RouteLink, RouteNavLink } from '../RouteLink/RouteLink';
 import s from './Header.module.scss';
 import { LangToggle } from './LangToggle';
-import { MobileMenu } from './MobileMenu';
+import { MobileNav } from './MobileNav';
 import { navClass } from './navClass';
 import { ThemeToggle } from './ThemeToggle';
-import { useMobileMenu } from './useMobileMenu';
 import { useNavDroplet } from './useNavDroplet';
 
 /**
  * Sticky-хедер: лого (→ Home), десктопна навігація Home · Work · About · AI · Contact, кнопка мови,
- * кнопка теми (лише коли світла тема ввімкнена), компактна кнопка CV (іконка + «CV»). На ≤ 900 px навігація, мова й тема ховаються, замість них — кнопка-бургер
- * і панель меню під хедером. Пункти меню — справжні посилання на /, /work, /about, /ai, /contact.
+ * кнопка теми (лише коли світла тема ввімкнена), компактна кнопка CV (іконка + «CV»). На ≤ 900 px десктопна
+ * навігація ховається, а під хедером стоїть ряд вкладок (MobileNav). Мова, тема й CV видимі на всіх ширинах.
  */
 export function Header() {
   // Тексти активної мови
   const t = useT();
-  // Стан і обробники бургер-меню
-  const { open, toggleRef, panelRef, toggle, onLinkClick } = useMobileMenu();
-  // id панелі меню для aria-controls бургера
-  const menuId = useId();
   // Поточний шлях і мова: від них залежить положення краплі меню
   const { pathname } = useLocation();
   const lang = useSettings((state) => state.lang); // активна мова
@@ -53,29 +48,16 @@ export function Header() {
         </nav>
         <Refraction targetRef={navRef} />
         <div className={s.topAct}>
-          <LangToggle testId="lang-toggle" className={s.wideOnly} />
-          <ThemeToggle testId="theme-toggle" className={s.wideOnly} />
+          <LangToggle />
+          <ThemeToggle />
           {/* Видимий підпис однаковий в обох мовах, щоб ширина не стрибала; повна назва — в aria-label і title */}
           <a className={cx(ui.btn, ui.primary, ui.sm, s.cv)} href={CV_HREF} download={CV_FILENAME} aria-label={t.cv} title={t.cv} data-testid="cv-header">
             <DownloadIcon size={15} />
             CV
           </a>
-          <button
-            ref={toggleRef}
-            type="button"
-            className={cx(s.ibtn, s.burger)}
-            aria-expanded={open}
-            aria-controls={menuId}
-            aria-label={open ? t.menuClose : t.menuOpen}
-            onClick={toggle}
-            data-testid="menu-toggle"
-            data-glass
-          >
-            {open ? <CloseIcon /> : <MenuIcon />}
-          </button>
         </div>
       </div>
-      <MobileMenu id={menuId} open={open} panelRef={panelRef} onLinkClick={onLinkClick} />
+      <MobileNav />
     </header>
   );
 }

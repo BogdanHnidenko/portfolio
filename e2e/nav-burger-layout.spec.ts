@@ -1,6 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
 import { eachWidth, checkLayout } from './_helpers/layout-checks';
-import { LIGHT_THEME_ENABLED } from './_helpers/theme';
 
 // Ключ localStorage зі стором налаштувань
 const STORAGE_KEY = 'portfolio-settings';
@@ -116,110 +115,55 @@ test.describe('AC-1 пункт «Головна»', () => {
   });
 });
 
-test.describe('AC-2 бургер', () => {
-  for (const w of [390, 900]) {
-    test(`AC-2 [responsive] на ${w} є бургер, немає nav-desktop і перемикачів у хедері`, async ({ page }) => {
+test.describe('AC-2 мобільний ряд вкладок', () => {
+  for (const w of [320, 390, 900]) {
+    test(`AC-2 [responsive] на ${w} є ряд вкладок, немає бургера й nav-desktop; мова і CV в хедері`, async ({ page }) => {
       await openAt(page, '/', w);
-      await expect(page.getByTestId('menu-toggle')).toBeVisible();
+      await expect(page.getByTestId('nav-mobile')).toBeVisible();
+      await expect(page.locator('[data-testid^="mnav-link-"]')).toHaveCount(5);
+      await expect(page.getByTestId('menu-toggle')).toHaveCount(0);
       await expect(page.getByTestId('nav-desktop')).toBeHidden();
-      await expect(page.getByTestId('lang-en')).toBeHidden();
-      await expect(page.getByTestId('theme-toggle')).toBeHidden();
-      // Розмір кнопки 44x44
-      const b = await box(page, 'menu-toggle');
-      expect(Math.round(b.width)).toBe(44);
-      expect(Math.round(b.height)).toBe(44);
+      await expect(page.getByTestId('lang-toggle')).toBeVisible();
+      await expect(page.getByTestId('cv-header')).toBeVisible();
+      expect(await hOverflow(page)).toBeLessThanOrEqual(0);
     });
   }
 
   for (const w of [901, 1440]) {
-    test(`AC-2 [responsive] на ${w} бургера немає`, async ({ page }) => {
+    test(`AC-2 [responsive] на ${w} ряду немає, є nav-desktop`, async ({ page }) => {
       await openAt(page, '/', w);
-      await expect(page.getByTestId('menu-toggle')).toBeHidden();
+      await expect(page.getByTestId('nav-mobile')).toBeHidden();
       await expect(page.getByTestId('nav-desktop')).toBeVisible();
     });
   }
 
-  test('AC-2 [happy] відкриття, перехід на /about закриває панель, фокус', async ({ page }) => {
-    await openAt(page, '/', 390);
-    // Кнопка-бургер
-    const toggle = page.getByTestId('menu-toggle');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(toggle).toHaveAttribute('aria-label', 'Open menu');
-    await toggle.click();
-    await expect(page.getByTestId('mobile-menu')).toBeVisible();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(toggle).toHaveAttribute('aria-label', 'Close menu');
-    await page.getByTestId('mmenu-link-about').click();
-    await expect(page).toHaveURL(/\/about$/);
-    await expect(page.getByTestId('mobile-menu')).toBeHidden();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  test('AC-2 [happy] Esc, клік поза панеллю і повторний клік на бургер закривають; фокус на бургері', async ({ page }) => {
-    await openAt(page, '/', 390);
-    // Кнопка-бургер і панель
-    const toggle = page.getByTestId('menu-toggle');
-    // Панель меню
-    const menu = page.getByTestId('mobile-menu');
-    await toggle.click();
-    await expect(menu).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(menu).toBeHidden();
-    await expect(toggle).toBeFocused();
-    await toggle.click();
-    await expect(menu).toBeVisible();
-    // Клік у нижню частину екрана, поза панеллю
-    await page.mouse.click(195, 880);
-    await expect(menu).toBeHidden();
-    await toggle.click();
-    await toggle.click();
-    await expect(menu).toBeHidden();
-  });
-
-  test('AC-2 [happy] мова й тема в панелі: панель лишається відкритою', async ({ page }) => {
-    await openAt(page, '/', 390);
-    await page.getByTestId('menu-toggle').click();
-    await page.getByTestId('menu-lang-ua').click();
-    await expect(page.getByTestId('mobile-menu')).toBeVisible();
-    await expect(page.getByTestId('mmenu-link-home')).toHaveText('Головна');
-    await expect(page.getByTestId('menu-toggle')).toHaveAttribute('aria-label', 'Закрити меню');
-    await expect(page.getByTestId('menu-lang-ua')).toHaveAttribute('aria-pressed', 'true');
-    // Перемикач теми є в панелі лише коли світла тема увімкнена
-    if (LIGHT_THEME_ENABLED) {
-      await page.getByTestId('menu-theme-toggle').click();
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-      await expect(page.getByTestId('mobile-menu')).toBeVisible();
+  for (const lang of ['en', 'ua'] as const) {
+    for (const [w, prefix] of [[390, 'mnav-link'], [901, 'nav-link'], [1440, 'nav-link']] as const) {
+      test(`AC-2 [state] ${lang} @${w}: пункти однакової ширини`, async ({ page }) => {
+        await openAt(page, '/', w, lang);
+        // Ширини всіх пунктів меню
+        const widths = await page.locator(`[data-testid^="${prefix}-"]`).evaluateAll((links) => links.map((link) => link.getBoundingClientRect().width));
+        expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+      });
     }
+  }
+
+  test('AC-2 [happy] прямий вхід на /contact при 360: активний пункт у видимій зоні ряду', async ({ page }) => {
+    await openAt(page, '/contact', 360);
+    await expect(page.getByTestId('mnav-link-contact')).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('mnav-link-contact')).toBeInViewport({ ratio: 0.99 });
   });
 
-  test('AC-2 [interrupt] відкрита панель + розширення вікна до 1440 закриває її', async ({ page }) => {
-    await openAt(page, '/', 390);
-    await page.getByTestId('menu-toggle').click();
-    await expect(page.getByTestId('mobile-menu')).toBeVisible();
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await expect(page.getByTestId('mobile-menu')).toBeHidden();
-    await expect(page.getByTestId('nav-desktop')).toBeVisible();
-    // Повернення на вузьку ширину не відкриває панель сама
-    await page.setViewportSize({ width: 390, height: 900 });
-    await expect(page.getByTestId('mobile-menu')).toBeHidden();
-  });
-
-  test('AC-2 [state] відкрита панель блокує прокрутку сторінки', async ({ page }) => {
-    await openAt(page, '/', 390);
-    await page.getByTestId('menu-toggle').click();
-    await page.mouse.wheel(0, 600);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-  });
-
-  test('AC-2 [responsive] бургер і панель на 320/390/768/900', async ({ page }, testInfo) => {
-    await openAt(page, '/', 320);
-    await eachWidth(page, [320, 390, 768, 900], async (w) => {
-      await page.getByTestId('menu-toggle').click();
-      await expect(page.getByTestId('mobile-menu')).toBeVisible();
-      // Панель - накладка поверх сторінки за задумом, тому її вміст з перевірки накладання виключаємо
-      await checkLayout(page, testInfo, { name: `burger-open-${w}`, ignore: ['[data-testid="mobile-menu"]', '[data-testid="mobile-menu"] *'] });
-      await page.keyboard.press('Escape');
-    });
+  test('AC-2 [state] ряд ховається при скролі вниз і повертається при скролі вгору', async ({ page }) => {
+    await openAt(page, '/about', 390);
+    // Ряд вкладок
+    const nav = page.getByTestId('nav-mobile');
+    await expect(nav).toHaveAttribute('data-hidden', 'false');
+    await page.mouse.move(195, 600);
+    await page.mouse.wheel(0, 800);
+    await expect(nav).toHaveAttribute('data-hidden', 'true');
+    await page.mouse.wheel(0, -100);
+    await expect(nav).toHaveAttribute('data-hidden', 'false');
   });
 });
 
@@ -318,10 +262,10 @@ test.describe('AC-4 фото', () => {
 
 
 test.describe('AC-5 без регресій', () => {
-  test('AC-5 [happy] «пігулок» немає на 390, старі testid прибрано, CV-кнопка в хедері на місці', async ({ page }) => {
+  test('AC-5 [happy] бургер-панелі немає на 390, старі testid прибрано, CV-кнопка в хедері на місці', async ({ page }) => {
     await openAt(page, '/', 390);
-    await expect(page.getByTestId('nav-mobile')).toHaveCount(0);
-    await expect(page.locator('[data-testid^="mnav-link-"]')).toHaveCount(0);
+    await expect(page.getByTestId('mobile-menu')).toHaveCount(0);
+    await expect(page.locator('[data-testid^="mmenu-link-"]')).toHaveCount(0);
     await expect(page.getByTestId('cv-header')).toBeVisible();
     // Видимий текст кнопки
     expect((await page.getByTestId('cv-header').innerText()).trim()).toBe('CV');

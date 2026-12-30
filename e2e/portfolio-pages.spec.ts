@@ -343,29 +343,23 @@ test.describe('AC-2 навігація', () => {
       await expect(page.locator('[data-testid^="nav-link-"][aria-current="page"]')).toHaveCount(1);
     });
 
-    test(`AC-2 [happy] пункт бургер-панелі ${slug}: URL, сторінка, aria-current, панель закривається`, async ({ page }) => {
+    test(`AC-2 [happy] пункт мобільного ряду ${slug}: URL, сторінка, aria-current`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 800 });
       await open(page, '/');
-      // Кнопка-бургер
-      await page.getByTestId('menu-toggle').click();
-      // Посилання панелі
-      const link = page.getByTestId(`mmenu-link-${slug}`);
-      await expect(link).toBeVisible();
+      // Пункт ряду вкладок
+      const link = page.getByTestId(`mnav-link-${slug}`);
       await expect(link).toHaveAttribute('href', path);
       await link.click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect(page.getByTestId(pageId)).toBeVisible();
-      await expect(page.getByTestId('mobile-menu')).toBeHidden();
-      // Після повторного відкриття активний лише поточний пункт
-      await page.getByTestId('menu-toggle').click();
-      await expect(page.getByTestId(`mmenu-link-${slug}`)).toHaveAttribute('aria-current', 'page');
-      await expect(page.locator('[data-testid^="mmenu-link-"][aria-current="page"]')).toHaveCount(1);
+      await expect(link).toHaveAttribute('aria-current', 'page');
+      await expect(page.locator('[data-testid^="mnav-link-"][aria-current="page"]')).toHaveCount(1);
     });
   }
 
   test('AC-2 [happy] на Home активний лише пункт Home (aria-current і клас on); лого веде на /', async ({ page }) => {
     await open(page, '/');
-    // Активні пункти десктопного меню на Home (панель бургера теж містить посилання, тому звужуємо вибірку)
+    // Активні пункти десктопного меню на Home (мобільний ряд теж містить посилання, тому звужуємо вибірку)
     await expect(page.locator('[data-testid^="nav-link-"][aria-current="page"]')).toHaveCount(1);
     await expect(page.getByTestId('nav-link-home')).toHaveAttribute('aria-current', 'page');
     await expect(page.getByTestId('logo-link')).toHaveAttribute('href', '/');
@@ -407,7 +401,7 @@ test.describe('AC-2 навігація', () => {
     await expect(page.getByTestId('page-contact')).toBeVisible();
   });
 
-  test('AC-2 [happy] меню: 5 пунктів, AI на місці Courses (десктоп і бургер)', async ({ page }) => {
+  test('AC-2 [happy] меню: 5 пунктів, AI на місці Courses (десктоп і мобільний ряд)', async ({ page }) => {
     await open(page, '/');
     // Очікувані адреси пунктів меню по порядку
     const hrefs = ['/', '/work', '/about', '/ai', '/contact'];
@@ -415,9 +409,8 @@ test.describe('AC-2 навігація', () => {
     await expect(page.getByTestId('nav-desktop').locator('a')).toHaveCount(hrefs.length);
     await expect(page.getByTestId('nav-link-ai')).toHaveText('AI');
     await page.setViewportSize({ width: 390, height: 800 });
-    await page.getByTestId('menu-toggle').click();
-    await expect(page.locator('[data-testid^="mmenu-link-"]')).toHaveCount(hrefs.length);
-    await expect(page.getByTestId('mmenu-link-ai')).toHaveAttribute('href', '/ai');
+    await expect(page.locator('[data-testid^="mnav-link-"]')).toHaveCount(hrefs.length);
+    await expect(page.getByTestId('mnav-link-ai')).toHaveAttribute('href', '/ai');
   });
 
   test('AC-2 [navigation] /courses перенаправляє на /ai#courses і не лишається в історії', async ({ page }) => {
@@ -1207,17 +1200,17 @@ test.describe('AC-8 адаптив', () => {
     await checkLayout(page, testInfo, { name: 'home-hostile-320' });
   });
 
-  test('AC-8 [happy] навігація: ≤900 видно бургер і ховається nav-desktop; >900 навпаки', async ({ page }) => {
+  test('AC-8 [happy] навігація: ≤900 видно ряд вкладок і ховається nav-desktop; >900 навпаки', async ({ page }) => {
     await open(page, '/work');
     for (const w of [320, 390, 720, 768, 900]) {
       await page.setViewportSize({ width: w, height: 800 });
-      await expect(page.getByTestId('menu-toggle'), `@${w}`).toBeVisible();
+      await expect(page.getByTestId('nav-mobile'), `@${w}`).toBeVisible();
       await expect(page.getByTestId('nav-desktop'), `@${w}`).toBeHidden();
     }
     for (const w of [901, 1024, 1440]) {
       await page.setViewportSize({ width: w, height: 800 });
       await expect(page.getByTestId('nav-desktop'), `@${w}`).toBeVisible();
-      await expect(page.getByTestId('menu-toggle'), `@${w}`).toBeHidden();
+      await expect(page.getByTestId('nav-mobile'), `@${w}`).toBeHidden();
     }
   });
 
@@ -1230,24 +1223,20 @@ test.describe('AC-8 адаптив', () => {
     }
   });
 
-  test('AC-8 [navigation] мобільна навігація 390 на кожній сторінці: через бургер досяжні всі пункти, активний виділено', async ({ page }) => {
+  test('AC-8 [navigation] мобільна навігація 390: через ряд вкладок досяжні всі пункти, активний виділено', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await open(page, '/');
     for (const slug of ['work', 'about', 'ai', 'contact']) {
-      // Відкриваємо панель і беремо пункт
-      await page.getByTestId('menu-toggle').click();
-      // Пункт панелі
-      const link = page.getByTestId(`mmenu-link-${slug}`);
+      // Пункт ряду
+      const link = page.getByTestId(`mnav-link-${slug}`);
+      await link.scrollIntoViewIfNeeded();
       // Розміри цілі натискання
       const b = (await link.boundingBox())!;
       expect(b.height).toBeGreaterThanOrEqual(44);
-      expect(b.x).toBeGreaterThanOrEqual(0);
-      expect(b.x + b.width).toBeLessThanOrEqual(390);
       await link.click();
       await expect(page.getByTestId(`page-${slug}`)).toBeVisible();
-      await page.getByTestId('menu-toggle').click();
-      await expect(page.getByTestId(`mmenu-link-${slug}`)).toHaveAttribute('aria-current', 'page');
-      await page.getByTestId('menu-toggle').click();
+      await expect(link).toHaveAttribute('aria-current', 'page');
+      await expect(link).toBeInViewport({ ratio: 0.99 });
     }
   });
 

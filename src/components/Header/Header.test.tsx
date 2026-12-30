@@ -21,7 +21,7 @@ function PathProbe() {
 }
 
 /**
- * Рендерить хедер на заданій адресі разом із кнопкою «поза панеллю» і пробою шляху.
+ * Рендерить хедер на заданій адресі разом із пробою шляху.
  * @param path - початковий шлях
  * @returns результат render з Testing Library
  */
@@ -29,21 +29,9 @@ function renderHeaderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Header />
-      <button type="button" data-testid="outside">
-        outside
-      </button>
       <PathProbe />
     </MemoryRouter>,
   );
-}
-
-/**
- * Відкриває бургер-меню кліком і перевіряє, що панель показалась.
- * @param user - екземпляр userEvent
- */
-async function openMenu(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByTestId('menu-toggle'));
-  expect(screen.getByTestId('mobile-menu')).toBeVisible();
 }
 
 beforeEach(() => {
@@ -67,231 +55,215 @@ describe('Header — пункт Home', () => {
     expect(screen.getByTestId('nav-link-home')).not.toHaveAttribute('aria-current');
     expect(screen.getByTestId('nav-link-home')).not.toHaveClass('on');
     expect(screen.getByTestId('nav-link-work')).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByTestId('mmenu-link-home')).not.toHaveAttribute('aria-current');
-    expect(screen.getByTestId('mmenu-link-work')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByTestId('mnav-link-home')).not.toHaveAttribute('aria-current');
+    expect(screen.getByTestId('mnav-link-work')).toHaveAttribute('aria-current', 'page');
   });
 
-  it('на / активний Home, і в десктопному меню, і в панелі', () => {
+  it('на / активний Home, і в десктопному меню, і в мобільному ряді', () => {
     renderHeaderAt('/');
     expect(screen.getByTestId('nav-link-home')).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByTestId('mmenu-link-home')).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByTestId('mmenu-link-home')).toHaveClass('on');
+    expect(screen.getByTestId('mnav-link-home')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByTestId('mnav-link-home')).toHaveClass('on');
   });
 });
 
-describe('Header — бургер-меню', () => {
-  it('бургер — справжня кнопка з aria-expanded і aria-controls; відкриває й закриває панель', async () => {
-    // Імітація користувача
-    const user = userEvent.setup();
+describe('Header — ряд вкладок і кнопки хедера', () => {
+  it('бургера й панелі немає', () => {
     renderHeaderAt('/');
-    // Кнопка-бургер
-    const toggle = screen.getByTestId('menu-toggle');
-    // Панель меню
-    const panel = screen.getByTestId('mobile-menu');
-    expect(toggle.tagName).toBe('BUTTON');
-    expect(toggle).toHaveAttribute('type', 'button');
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle).toHaveAttribute('aria-controls', panel.id);
-    expect(toggle).toHaveAttribute('aria-label', 'Open menu');
-    expect(screen.getByTestId('menu-icon-open')).toBeInTheDocument();
-    expect(panel).not.toBeVisible();
-
-    await openMenu(user);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(toggle).toHaveAttribute('aria-label', 'Close menu');
-    expect(screen.getByTestId('menu-icon-close')).toBeInTheDocument();
-    expect(document.activeElement).toBe(screen.getByTestId('mmenu-link-home'));
-
-    await user.click(toggle);
-    expect(panel).not.toBeVisible();
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(document.activeElement).toBe(toggle);
+    for (const id of ['menu-toggle', 'mobile-menu', 'menu-lang-toggle', 'menu-theme-toggle']) {
+      expect(screen.queryByTestId(id)).not.toBeInTheDocument();
+    }
+    expect(screen.queryAllByTestId(/^mmenu-link-/)).toHaveLength(0);
   });
 
-  it('aria-label бургера перекладається українською', async () => {
-    // Імітація користувача
-    const user = userEvent.setup();
-    act(() => {
-      useSettings.setState({ lang: 'ua' });
-    });
+  it('ряд має 5 пунктів в порядку Home · Work · About · AI · Contact з правильними адресами', () => {
     renderHeaderAt('/');
-    expect(screen.getByTestId('menu-toggle')).toHaveAttribute('aria-label', 'Відкрити меню');
-    await openMenu(user);
-    expect(screen.getByTestId('menu-toggle')).toHaveAttribute('aria-label', 'Закрити меню');
-    expect(screen.getByTestId('mmenu-link-home')).toHaveTextContent('Головна');
-  });
-
-  it('панель має 5 пунктів в порядку Home · Work · About · AI · Contact з правильними адресами', () => {
-    renderHeaderAt('/');
-    // Пункти панелі в порядку DOM
-    const links = screen.getAllByTestId(/^mmenu-link-/);
+    // Пункти ряду в порядку DOM
+    const links = screen.getAllByTestId(/^mnav-link-/);
     expect(links.map((link) => link.getAttribute('data-testid'))).toEqual([
-      'mmenu-link-home',
-      'mmenu-link-work',
-      'mmenu-link-about',
-      'mmenu-link-ai',
-      'mmenu-link-contact',
+      'mnav-link-home',
+      'mnav-link-work',
+      'mnav-link-about',
+      'mnav-link-ai',
+      'mnav-link-contact',
     ]);
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/work', '/about', '/ai', '/contact']);
+    expect(screen.getByTestId('nav-mobile')).toHaveAttribute('data-hidden', 'false');
   });
 
-  it('Esc закриває панель і повертає фокус на бургер', async () => {
+  it('клік на пункт ряду переходить на сторінку й переносить aria-current', async () => {
     // Імітація користувача
     const user = userEvent.setup();
     renderHeaderAt('/');
-    await openMenu(user);
-    await user.keyboard('{Escape}');
-    expect(screen.getByTestId('mobile-menu')).not.toBeVisible();
-    expect(document.activeElement).toBe(screen.getByTestId('menu-toggle'));
-  });
-
-  it('клік поза панеллю закриває її, клік усередині — ні', async () => {
-    // Імітація користувача
-    const user = userEvent.setup();
-    renderHeaderAt('/');
-    await openMenu(user);
-    fireEvent.pointerDown(screen.getByTestId('mobile-menu'));
-    expect(screen.getByTestId('mobile-menu')).toBeVisible();
-    await user.click(screen.getByTestId('outside'));
-    expect(screen.getByTestId('mobile-menu')).not.toBeVisible();
-    expect(screen.getByTestId('menu-toggle')).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  it('клік на пункт іншої сторінки переходить на неї і закриває панель', async () => {
-    // Імітація користувача
-    const user = userEvent.setup();
-    renderHeaderAt('/');
-    await openMenu(user);
-    await user.click(screen.getByTestId('mmenu-link-about'));
+    await user.click(screen.getByTestId('mnav-link-about'));
     expect(screen.getByTestId('probe-path')).toHaveTextContent('/about');
-    expect(screen.getByTestId('mobile-menu')).not.toBeVisible();
-    expect(screen.getByTestId('mmenu-link-about')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByTestId('mnav-link-about')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByTestId('mnav-link-home')).not.toHaveAttribute('aria-current');
   });
 
-  it('клік на пункт поточної сторінки закриває панель і повертає фокус на бургер', async () => {
-    // Імітація користувача
-    const user = userEvent.setup();
-    renderHeaderAt('/work');
-    await openMenu(user);
-    await user.click(screen.getByTestId('mmenu-link-work'));
-    expect(screen.getByTestId('probe-path')).toHaveTextContent('/work');
-    expect(screen.getByTestId('mobile-menu')).not.toBeVisible();
-    expect(document.activeElement).toBe(screen.getByTestId('menu-toggle'));
-  });
-
-  it('клік із Ctrl/Cmd (нова вкладка) лишає панель відкритою', async () => {
-    /**
-     * Скасовує нативний перехід jsdom (він не вміє відкривати вкладки й пише про це в консоль).
-     * @param event - клік по посиланню
-     */
-    const blockNativeNavigation = (event: MouseEvent) => event.preventDefault();
-    // Імітація користувача
-    const user = userEvent.setup();
-    renderHeaderAt('/');
-    await openMenu(user);
-    document.addEventListener('click', blockNativeNavigation);
-    fireEvent.click(screen.getByTestId('mmenu-link-about'), { ctrlKey: true });
-    document.removeEventListener('click', blockNativeNavigation);
-    expect(screen.getByTestId('probe-path')).toHaveTextContent(/^\/$/);
-    expect(screen.getByTestId('mobile-menu')).toBeVisible();
-  });
-
-  it('мова в панелі перекладає сайт і не закриває панель', async () => {
-    // Імітація користувача
-    const user = userEvent.setup();
-    renderHeaderAt('/');
-    await openMenu(user);
-    expect(screen.getByTestId('menu-lang-toggle')).toHaveTextContent(/^EN$/);
-    await user.click(screen.getByTestId('menu-lang-toggle'));
-    expect(useSettings.getState().lang).toBe('ua');
-    expect(screen.getByTestId('menu-lang-toggle')).toHaveTextContent(/^UA$/);
-    expect(screen.getByTestId('lang-toggle')).toHaveTextContent(/^UA$/);
-    expect(screen.getByTestId('mmenu-link-about')).toHaveTextContent('Про мене');
-    expect(screen.getByTestId('mobile-menu')).toBeVisible();
-  });
-
-  it('кнопка мови в хедері працює з клавіатури (Enter і пробіл)', async () => {
+  it('мова перекладає ряд; кнопка працює з клавіатури (Enter і пробіл)', async () => {
     // Імітація користувача
     const user = userEvent.setup();
     renderHeaderAt('/');
     screen.getByTestId('lang-toggle').focus();
     await user.keyboard('{Enter}');
     expect(useSettings.getState().lang).toBe('ua');
+    expect(screen.getByTestId('mnav-link-about')).toHaveTextContent('Про мене');
     await user.keyboard(' ');
     expect(useSettings.getState().lang).toBe('en');
   });
 
-  it('тема в панелі перемикає тему і не закриває панель', async () => {
+  it('кнопка теми перемикає тему та іконку', async () => {
     // Імітація користувача
     const user = userEvent.setup();
     renderHeaderAt('/');
-    await openMenu(user);
-    expect(screen.getByTestId('menu-theme-icon-sun')).toBeInTheDocument();
-    await user.click(screen.getByTestId('menu-theme-toggle'));
+    expect(screen.getByTestId('theme-icon-sun')).toBeInTheDocument();
+    await user.click(screen.getByTestId('theme-toggle'));
     expect(useSettings.getState().theme).toBe('light');
-    expect(screen.getByTestId('menu-theme-icon-moon')).toBeInTheDocument();
-    expect(screen.getByTestId('menu-theme-toggle')).toHaveAttribute('aria-label', 'Toggle color theme');
-    expect(screen.getByTestId('mobile-menu')).toBeVisible();
+    expect(screen.getByTestId('theme-icon-moon')).toBeInTheDocument();
+  });
+});
+
+describe('Header — ховання ряду при прокрутці', () => {
+  // Штучний час: перші SETTLE_MS після переходу прокрутка не рахується
+  let now = 0;
+
+  beforeEach(() => {
+    now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    // jsdom не має розкладки: висота документа 2000 px, вікна — 768 px
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 2000 });
   });
 
-  it('Tab ходить по колу «бургер → пункти й налаштування панелі → бургер»', async () => {
-    // Імітація користувача
-    const user = userEvent.setup();
-    renderHeaderAt('/');
-    await openMenu(user);
-    // Бургер
-    const toggle = screen.getByTestId('menu-toggle');
-    screen.getByTestId('menu-theme-toggle').focus();
-    await user.tab();
-    expect(document.activeElement).toBe(toggle);
-    await user.tab({ shift: true });
-    expect(document.activeElement).toBe(screen.getByTestId('menu-theme-toggle'));
-    toggle.focus();
-    await user.tab();
-    expect(document.activeElement).toBe(screen.getByTestId('mmenu-link-home'));
+  afterEach(() => {
+    Reflect.deleteProperty(document.documentElement, 'scrollHeight');
+    Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: 0 });
   });
 
-  it('поки панель відкрита, сторінка не прокручується; після закриття стилі повертаються', async () => {
-    // Імітація користувача
-    const user = userEvent.setup();
-    renderHeaderAt('/');
-    await openMenu(user);
-    expect(document.documentElement.style.overflow).toBe('hidden');
-    await user.keyboard('{Escape}');
-    expect(document.documentElement.style.overflow).toBe('');
-  });
-
-  it('коли ширина стає > 900 px і бургер ховається (0×0), панель закривається', async () => {
-    // Колбек останнього створеного спостерігача; тест викликає його вручну, як браузер при зміні розміру
-    let notify: ResizeObserverCallback | undefined;
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        /**
-         * Запамʼятовує колбек спостерігача.
-         * @param callback - обробник змін розміру
-         */
-        constructor(callback: ResizeObserverCallback) {
-          notify = callback;
-        }
-        /** Початок спостереження: у тесті нічого не робить. */
-        observe() {}
-        /** Кінець спостереження: у тесті нічого не робить. */
-        disconnect() {}
-      },
-    );
-    // Імітація користувача
-    const user = userEvent.setup();
-    renderHeaderAt('/');
-    await openMenu(user);
+  /**
+   * Ставить позицію прокрутки й надсилає подію scroll, як браузер.
+   * @param y - нова позиція, px
+   */
+  function scrollTo(y: number) {
+    Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: y });
     act(() => {
-      notify?.([{ contentRect: { width: 44 } } as ResizeObserverEntry], {} as ResizeObserver);
+      fireEvent.scroll(window);
     });
-    expect(screen.getByTestId('mobile-menu')).toBeVisible();
+  }
+
+  /**
+   * Перевіряє, чи схований ряд.
+   * @param hidden - очікуваний стан
+   */
+  function expectHidden(hidden: boolean) {
+    expect(screen.getByTestId('nav-mobile')).toHaveAttribute('data-hidden', String(hidden));
+  }
+
+  /** Рендерить хедер і чекає, доки мине пауза після переходу. */
+  function renderSettled() {
+    renderHeaderAt('/');
+    now = 5000;
+  }
+
+  it('вниз ховає, вгору повертає, біля верху видимий завжди', () => {
+    renderSettled();
+    scrollTo(300);
+    expectHidden(true);
+    scrollTo(280);
+    expectHidden(false);
+    scrollTo(400);
+    expectHidden(true);
+    scrollTo(60);
+    expectHidden(false);
+  });
+
+  it('рухи менші за 8 px стан не змінюють, але в один бік накопичуються', () => {
+    renderSettled();
+    scrollTo(300);
+    scrollTo(295);
+    scrollTo(300);
+    scrollTo(294);
+    expectHidden(true);
+    scrollTo(291);
+    expectHidden(false);
+    scrollTo(296);
+    expectHidden(false);
+    scrollTo(299);
+    expectHidden(true);
+  });
+
+  it('відскік за межу сторінки (iOS) не повертає ряд', () => {
+    renderSettled();
+    scrollTo(1232);
+    scrollTo(1300);
+    scrollTo(1232);
+    expectHidden(true);
+  });
+
+  it('прокрутка самого застосунку після переходу не ховає ряд, а дія користувача знімає паузу', () => {
+    renderHeaderAt('/');
+    scrollTo(500);
+    expectHidden(false);
     act(() => {
-      notify?.([{ contentRect: { width: 0 } } as ResizeObserverEntry], {} as ResizeObserver);
+      fireEvent.wheel(window);
     });
-    expect(screen.getByTestId('mobile-menu')).not.toBeVisible();
-    expect(document.documentElement.style.overflow).toBe('');
+    scrollTo(600);
+    expectHidden(true);
+  });
+
+  it('після зміни маршруту ряд видимий', async () => {
+    // Імітація користувача
+    const user = userEvent.setup();
+    renderSettled();
+    scrollTo(300);
+    expectHidden(true);
+    await user.click(screen.getByTestId('nav-link-work'));
+    expectHidden(false);
+    scrollTo(500);
+    expectHidden(false);
+  });
+
+  it('фокус у ряду показує його, клавіатурний фокус не дає сховати', () => {
+    // jsdom не відрізняє клавіатурний фокус: вважаємо будь-який фокус видимим
+    const matches = Element.prototype.matches;
+    vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) {
+      return selector === ':focus-visible' ? this === document.activeElement : matches.call(this, selector);
+    });
+    renderSettled();
+    scrollTo(300);
+    expectHidden(true);
+    act(() => screen.getByTestId('mnav-link-work').focus());
+    expectHidden(false);
+    scrollTo(500);
+    expectHidden(false);
+    act(() => screen.getByTestId('mnav-link-work').blur());
+    scrollTo(600);
+    expectHidden(true);
+  });
+});
+
+describe('Header — горизонтальна стрічка ряду', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollWidth');
+  });
+
+  it('прокручує активний пункт у центр і позначає краї із прихованими пунктами', () => {
+    // Штучна розкладка: стрічка 300 px із вмістом 500 px, активний пункт — на 400–500 px
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 300 });
+    Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get: () => 500 });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return (this.tagName === 'A' ? { left: 400, width: 100 } : { left: 0, width: 300 }) as DOMRect;
+    });
+    renderHeaderAt('/contact');
+    // Прокручуваний блок навколо списку пунктів
+    const strip = screen.getByTestId('mnav-link-contact').parentElement!.parentElement!;
+    expect(strip.scrollLeft).toBe(300);
+    expect(strip).toHaveAttribute('data-fade-start');
+    expect(strip).not.toHaveAttribute('data-fade-end');
+    strip.scrollLeft = 0;
+    fireEvent.scroll(strip);
+    expect(strip).not.toHaveAttribute('data-fade-start');
+    expect(strip).toHaveAttribute('data-fade-end');
   });
 });

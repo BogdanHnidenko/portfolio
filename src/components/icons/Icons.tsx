@@ -43,7 +43,7 @@ export function ArrowUpRightIcon({ size = 14, strokeWidth = 1.9, className }: Ic
   );
 }
 
-/** Пропси іконок теми: data-testid, щоб іконки в хедері й у бургер-меню не мали однакових ідентифікаторів. */
+/** Пропси іконок теми: data-testid, за яким тести розрізняють, яка іконка на кнопці. */
 interface ThemeIconProps {
   testId?: string;
 }
@@ -130,24 +130,6 @@ export function GlobeIcon() {
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="9" />
       <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-    </svg>
-  );
-}
-
-/** Три лінії — кнопка-бургер у закритому стані. */
-export function MenuIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" data-testid="menu-icon-open">
-      <path d="M4 7h16M4 12h16M4 17h16" />
-    </svg>
-  );
-}
-
-/** Хрестик — кнопка-бургер, коли панель меню відкрита. */
-export function CloseIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" data-testid="menu-icon-close">
-      <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   );
 }

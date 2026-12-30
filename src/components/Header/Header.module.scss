@@ -1,4 +1,4 @@
-// Sticky-хедер зі скляних капсул: лого, меню з «краплею», мови, тема, CV; на ≤ 900 px — бургер і скляна панель меню.
+// Sticky-хедер зі скляних капсул: лого, меню з «краплею», мови, тема, CV; на ≤ 900 px — ряд вкладок під хедером.
 @use '../../styles/breakpoints' as *;
 @use '../../styles/glass' as *;
 
@@ -46,7 +46,12 @@
 
 .nav {
   @include chrome;
-  display: flex;
+  // Усі пункти мають ширину найширшого: рівні колонки за max-content
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  flex-shrink: 0;
+  width: max-content;
   align-items: center;
   height: 48px;
   padding: 0 3px;
@@ -57,6 +62,8 @@
     z-index: 1;
     display: flex;
     align-items: center;
+    justify-content: center;
+    white-space: nowrap;
     height: 40px;
     padding: 0 17px;
     border-radius: 20px;
@@ -130,7 +137,7 @@
   border-radius: 24px;
 }
 
-// Кругла кнопка (мова, тема, бургер)
+// Кругла кнопка (мова, тема)
 .ibtn {
   @include chrome;
   appearance: none;
@@ -155,101 +162,110 @@
   font: 500 12px/1 $font-mono;
 }
 
-// Кнопка-бургер: видно лише на ≤ 900 px
-.burger {
+// Ряд вкладок (лише ≤ 900 px). Обрізає вміст, що їде вгору «під хедер»; overflow: clip не створює
+// прокручуваного блока і не заважає backdrop-filter скла
+.mnav {
   display: none;
+  overflow: hidden;
+  overflow: clip;
 }
 
-// Обгортка панелі: стоїть під хедером з відступами `wrap`; сама не перехоплює кліки
-.menuWrap {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  pointer-events: none;
+// Рухома частина ряду; разом із відступами має висоту $mobile-nav-height.
+// Подвійний селектор: вертикальні відступи мають перемагати `padding` з `.wrap` за будь-якого порядку CSS у бандлі
+.mnav .mnavSlide {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+  padding-bottom: 8px;
 }
 
-// Панель бургер-меню: щільніше скло, щоб пункти читалися над будь-яким вмістом
-.menu {
-  @include chrome(var(--glass-panel));
-  display: none;
-  flex-direction: column;
-  margin-top: 8px;
-  border-radius: 30px;
+.mnav[data-hidden='true'] .mnavSlide {
+  translate: 0 -100%;
+}
+
+// Скляна капсула: за шириною пунктів, але не ширша за екран
+.mnavBar {
+  @include chrome;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 26px;
   pointer-events: auto;
 }
 
-.menuScroll {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 10px;
-  // Висота екрана мінус хедер і відступи: на низьких екранах (телефон у ландшафті) панель прокручується сама
-  max-height: calc(100dvh - 96px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-radius: inherit;
+.mnavStrip {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: $mobile-nav-fade;
+  border-radius: 22px;
+  scrollbar-width: none;
+  // Ширини країв, що затухають; ненульові лише з того боку, де є прихований вміст
+  --fade-start: 0px;
+  --fade-end: 0px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &[data-fade-start] {
+    --fade-start: #{$mobile-nav-fade};
+  }
+
+  &[data-fade-end] {
+    --fade-end: #{$mobile-nav-fade};
+  }
 }
 
-// Пункти меню — великі рядки на всю ширину панелі
-.menuNav {
-  display: flex;
-  flex-direction: column;
+// Пункти однакової ширини (найширшого)
+.mnavList {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  width: max-content;
 
   a {
     display: flex;
-    flex-shrink: 0;
     align-items: center;
-    min-height: 52px;
+    justify-content: center;
+    min-height: 44px;
     padding: 0 18px;
-    border-radius: 26px;
-    font-size: 17px;
-    font-weight: 500;
+    border-radius: 22px;
     color: var(--nav-text);
+    font-size: 14.5px;
+    font-weight: 500;
+    white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
-    transition:
-      color 0.2s,
-      background 0.2s;
 
     &:hover {
       color: var(--text);
-      background: color-mix(in srgb, var(--text) 6%, transparent);
+    }
+
+    // Рамка фокусу всередині пункту, щоб стрічка її не обрізала
+    &:focus-visible {
+      outline-offset: -3px;
     }
   }
 
-  // Активна сторінка — крапля на всю ширину пункту
-  a.on,
-  a.on:hover {
+  // Активна сторінка — та сама крапля, що й у десктопному меню
+  a.on {
     @include droplet;
     color: var(--text);
-    font-weight: 600;
-  }
-}
-
-// Рядок налаштувань: мова ліворуч, тема праворуч (якщо світла тема ввімкнена)
-.menuSettings {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 4px 0;
-  border-top: 1px solid var(--line2);
-}
-
-// Лише зсув: анімація opacity зробила б панель коренем backdrop-filter і розмиття зʼявлялося б із запізненням
-@keyframes menuIn {
-  from {
-    translate: 0 -6px;
-  }
-  to {
-    translate: 0 0;
   }
 }
 
 @include motion {
-  .menu {
-    animation: menuIn 0.22s $ease-out;
+  .mnavSlide {
+    transition: translate 0.25s $ease-out;
+  }
+
+  .top::before {
+    transition: bottom 0.25s $ease-out;
   }
 }
 
@@ -261,18 +277,26 @@
 }
 
 @include narrow {
-  .nav,
-  .wideOnly {
+  .nav {
     display: none;
   }
 
-  .burger {
-    display: grid;
+  .mnav {
+    display: block;
   }
 
-  // Відкрита панель (без `hidden`) показується лише тут; на > 900 px вона не видна ніколи
-  .menu:not([hidden]) {
-    display: flex;
+  // Порожнє місце схованого ряду пропускає кліки на вміст під ним
+  .top {
+    pointer-events: none;
+  }
+
+  .topIn {
+    pointer-events: auto;
+  }
+
+  // Згасання під хедером вкорочується разом зі схованим рядом
+  .top:has(.mnav[data-hidden='true'])::before {
+    bottom: calc(#{$mobile-nav-height} - 20px);
   }
 }
 

@@ -12,8 +12,11 @@ const ITEM = 100;
 const NAV_WIDTH = 500; // пʼять пунктів
 // Чи меню приховане (як на ≤ 900 px): тоді всі розміри нульові
 let hidden = false;
-// Колбек спостерігача за розміром меню
-let resize: (() => void) | undefined;
+// Колбеки всіх спостерігачів за розміром (крапля і мобільна стрічка)
+let observers: (() => void)[] = [];
+
+/** Імітує зміну розміру: викликає всіх спостерігачів, як браузер. */
+const resize = () => observers.forEach((notify) => notify());
 
 /** Додає jsdom властивості розкладки, яких у ньому немає. */
 function mockLayout(): void {
@@ -47,7 +50,7 @@ function renderAt(path: string): HTMLElement {
 
 beforeEach(() => {
   hidden = false;
-  resize = undefined;
+  observers = [];
   mockLayout();
   vi.stubGlobal(
     'ResizeObserver',
@@ -57,7 +60,7 @@ beforeEach(() => {
        * @param callback - обробник змін розміру
        */
       constructor(callback: () => void) {
-        resize = callback;
+        observers.push(callback);
       }
       /** Початок спостереження: нічого не робить. */
       observe() {}
@@ -106,13 +109,13 @@ describe('крапля меню', () => {
     // Крапля на головній
     const drop = renderAt('/');
     await user.click(screen.getByTestId('nav-link-about'));
-    act(() => resize?.());
+    act(() => resize());
     expect(drop).toHaveAttribute('data-go');
     hidden = true;
-    act(() => resize?.());
+    act(() => resize());
     expect(drop).not.toHaveAttribute('data-on');
     hidden = false;
-    act(() => resize?.());
+    act(() => resize());
     expect(drop).toHaveAttribute('data-on');
     expect(drop).not.toHaveAttribute('data-go');
   });

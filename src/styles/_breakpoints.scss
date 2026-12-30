@@ -22,6 +22,11 @@
   }
 }
 
+// Висота ряду вкладок під хедером на ≤ 900 px (капсула 52 px + відступи 4 і 8 px); входить у scroll-margin якорів
+$mobile-nav-height: 64px;
+// Ширина затухання краю прокручуваного ряду вкладок
+$mobile-nav-fade: 28px;
+
 // Анімації вмикаються лише коли користувач не просив зменшити рух
 @mixin motion {
   @media (prefers-reduced-motion: no-preference) {
