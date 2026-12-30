@@ -46,12 +46,12 @@ export function CaseCard({ item, labels, className }: CaseCardProps) {
           <span className={ui.lbl}>{labels.problem}</span>
           <p>{item.p}</p>
         </div>
-        <div className={cx(s.step, s.s2)}>
+        <div className={s.step}>
           <span className={ui.lbl}>{labels.solution}</span>
           <p>{item.s}</p>
         </div>
         <div className={cx(s.step, s.s3)}>
-          <span className={cx(ui.lbl, s.resLbl)}>{labels.result}</span>
+          <span className={ui.lbl}>{labels.result}</span>
           <p>{item.r}</p>
         </div>
       </div>

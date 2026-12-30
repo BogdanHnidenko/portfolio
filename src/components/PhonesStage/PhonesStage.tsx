@@ -31,10 +31,10 @@ function BlurredScreen({ position }: { position: AppScreenPosition }) {
       <>
         <div className={cx(s.bl, s.t)} />
         <div className={cx(s.bl, s.tiles)}>
-          <div className={cx(s.bl, s.tile, s.a)} />
           <div className={cx(s.bl, s.tile)} />
           <div className={cx(s.bl, s.tile)} />
-          <div className={cx(s.bl, s.tile, s.o)} />
+          <div className={cx(s.bl, s.tile)} />
+          <div className={cx(s.bl, s.tile)} />
         </div>
         <div className={cx(s.bl, s.row)} />
       </>
@@ -56,7 +56,7 @@ function BlurredScreen({ position }: { position: AppScreenPosition }) {
         <div className={cx(s.bl, s.hero)} />
         <div className={cx(s.bl, s.tiles)}>
           <div className={cx(s.bl, s.tile)} />
-          <div className={cx(s.bl, s.tile, s.o)} />
+          <div className={cx(s.bl, s.tile)} />
         </div>
         <div className={cx(s.bl, s.row)} />
       </>

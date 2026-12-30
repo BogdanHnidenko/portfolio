@@ -87,7 +87,7 @@ export function CourseCard({ course, text }: CourseCardProps) {
           <CheckIcon size={SEAL_ICON_SIZE} />
         </span>
         <div className={s.head}>
-          <span className={cx(ui.lbl, s.issuer)}>{course.issuer}</span>
+          <span className={ui.lbl}>{course.issuer}</span>
           <h3 className={ui.h3}>{course.title}</h3>
           <dl className={s.dates}>
             {issued && (

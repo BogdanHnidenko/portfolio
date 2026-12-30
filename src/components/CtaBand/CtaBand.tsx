@@ -15,7 +15,7 @@ export interface CtaBandPrimary {
 
 /** Пропси банера. */
 export interface CtaBandProps {
-  /** Оранжева кнопка: «Email me» на Work, «Download CV» на About */
+  /** Акцентна кнопка: «Email me» на Work, «Download CV» на About */
   primary: CtaBandPrimary;
 }
 

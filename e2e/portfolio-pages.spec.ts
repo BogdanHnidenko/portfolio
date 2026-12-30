@@ -4,8 +4,8 @@ import { LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON } from './_helpers/theme';
 
 /** Ключ localStorage, під яким стор зберігає тему і мову. */
 const STORAGE_KEY = 'portfolio-settings';
-/** Фон body у темній темі за токенами макета (#08090D). */
-const BG_DARK = 'rgb(8, 9, 13)';
+/** Фон body у темній темі за токенами макета (#0F1012). */
+const BG_DARK = 'rgb(15, 16, 18)';
 /** Фон body у світлій темі за токенами макета (#F6F6F4). */
 const BG_LIGHT = 'rgb(246, 246, 244)';
 /** Адреса пошти з вимог. */

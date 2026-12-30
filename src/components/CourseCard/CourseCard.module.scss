@@ -1,5 +1,5 @@
 // Картка курсу на сторінці AI: сітка «печатка | заголовок | кнопка сертифіката», тіло під заголовком,
-// оранжевий блок результату. Значення — з docs/design/courses-tab.md.
+// блок результату. Значення — з docs/design/courses-tab.md.
 @use '../../styles/breakpoints' as *;
 
 // Ширина самої картки (а не сторінки) вирішує, коли переходити на вузьку розкладку.
@@ -21,7 +21,7 @@
   padding: 32px 36px;
 }
 
-// Печатка «перевірено» — синя, колір ролі «AI / перевірено»
+// Печатка «перевірено»
 .seal {
   grid-area: seal;
   width: 48px;
@@ -29,9 +29,9 @@
   border-radius: 14px;
   display: grid;
   place-items: center;
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
-  color: var(--accent-text);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line2);
+  color: var(--text);
 }
 
 .head {
@@ -47,11 +47,6 @@
     font-size: 26px;
     overflow-wrap: anywhere;
   }
-}
-
-// Подвійний селектор перекриває колір базового .lbl незалежно від порядку CSS
-.head .issuer {
-  color: var(--accent-text);
 }
 
 .dates {
@@ -108,17 +103,14 @@
 .result {
   padding: 20px 24px 12px;
   border-radius: 16px;
-  border: 1px solid color-mix(in oklab, var(--accent2) 28%, transparent);
-  background:
-    linear-gradient(90deg, var(--accent2-soft), transparent 70%),
-    var(--glass-well);
+  border: 1px solid var(--line2);
+  background: var(--glass-well);
 }
 
 .result .resultLbl {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--accent2-text);
 }
 
 .resultDot {
@@ -127,7 +119,7 @@
   height: 7px;
   border-radius: 2px;
   rotate: 45deg;
-  background: var(--accent2);
+  background: var(--faint);
 }
 
 .resultText {

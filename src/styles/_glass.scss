@@ -54,7 +54,7 @@
   }
 }
 
-// Скляна картка. Без backdrop-filter: за нею лише мʼяке світло, розмивати нічого
+// Скляна картка. Без backdrop-filter: за нею рівний фон, розмивати нічого
 @mixin glass($overlay: null) {
   position: relative;
   border: 1px solid transparent;
@@ -106,14 +106,8 @@
   }
 }
 
-// Крапля під активним пунктом меню: прозоре скло з теплим відблиском унизу, без власного розмиття
+// Крапля під активним пунктом меню: нейтральна напівпрозора пігулка з тонкою межею, без власного розмиття
 @mixin droplet {
-  background:
-    radial-gradient(70% 60% at 50% 112%, rgba(255, 148, 102, 0.5), transparent 75%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.55),
-    inset 0 -1px 1px rgba(255, 184, 146, 0.5),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-    0 4px 14px -4px rgba(0, 0, 0, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }

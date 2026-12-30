@@ -76,8 +76,8 @@ $flow-min: 3 * $node-min + $grp-min + $done-min + 4 * ($conn-min + 2 * $conn-gap
 .node.done {
   flex-basis: 190px;
   min-width: $done-min;
-  background: color-mix(in oklab, var(--accent) 14%, var(--surface));
-  border-color: color-mix(in oklab, var(--accent) 60%, transparent);
+  background: var(--surface2);
+  border-color: rgba(255, 255, 255, 0.28);
 
   .nodeN {
     display: flex;
@@ -86,7 +86,7 @@ $flow-min: 3 * $node-min + $grp-min + $done-min + 4 * ($conn-min + 2 * $conn-gap
   }
 
   svg {
-    color: var(--accent-text);
+    color: var(--text);
     margin-top: 2px;
   }
 }
@@ -126,7 +126,7 @@ $flow-min: 3 * $node-min + $grp-min + $done-min + 4 * ($conn-min + 2 * $conn-gap
   width: 6px;
   height: 6px;
   border-radius: 2px;
-  background: var(--accent);
+  background: var(--faint);
 }
 
 // Лінія-стрілка між кроками
@@ -159,8 +159,7 @@ $flow-min: 3 * $node-min + $grp-min + $done-min + 4 * ($conn-min + 2 * $conn-gap
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--accent2-hi);
-  box-shadow: 0 0 10px 1px var(--accent2);
+  background: var(--text);
   opacity: 0;
 }
 

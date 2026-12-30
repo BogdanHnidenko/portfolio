@@ -14,15 +14,6 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 14px;
-
-  // Синя роль «агенти»; два класи перекривають кольори `.grpDot` і `.lbl`
-  .dot {
-    background: var(--accent);
-  }
-
-  .kindLbl {
-    color: var(--accent-text);
-  }
 }
 
 .partHead .text {

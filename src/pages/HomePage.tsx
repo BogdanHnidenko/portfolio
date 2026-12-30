@@ -165,10 +165,10 @@ export function HomePage() {
 
           <div className={cx(s.tile, s.tCta, ui.reveal)} data-testid="home-cta" data-glass>
             <h2 className={s.ctaH}>
-              {t.cHeadA} {t.cHeadB}
+              {t.cHeadA} <span className={ui.em}>{t.cHeadB}</span>
             </h2>
             <p className={s.ctaS}>{t.cSub}</p>
-            <a className={cx(ui.btn, s.ink)} href={EMAIL_HREF} data-testid="home-email">
+            <a className={cx(ui.btn, ui.primary, s.emailBtn)} href={EMAIL_HREF} data-testid="home-email">
               <MailIcon />
               {t.emailMe}
             </a>

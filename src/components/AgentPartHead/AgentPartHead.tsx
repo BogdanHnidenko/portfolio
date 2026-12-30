@@ -33,8 +33,8 @@ export function AgentPartHead({ kind, title, text, repoHref, repoTestId }: Agent
     <div className={s.partHead}>
       <div>
         <div className={s.kind}>
-          <span className={cx(ui.grpDot, s.dot)} aria-hidden="true" />
-          <span className={cx(ui.lbl, s.kindLbl)}>{kind}</span>
+          <span className={ui.grpDot} aria-hidden="true" />
+          <span className={ui.lbl}>{kind}</span>
         </div>
         <h3 className={ui.h3}>{title}</h3>
         <p className={cx(ui.p, s.text)}>{text}</p>

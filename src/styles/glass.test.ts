@@ -47,13 +47,15 @@ describe('Liquid Glass', () => {
     expect(html).not.toMatch(/family=(Geist:|Instrument|Playfair)/);
   });
 
-  it('курсивний акцент має запас, щоб градієнт не зрізав хвости літер', () => {
+  it('курсивний акцент має запас навколо літер і суцільний колір', () => {
     expect(read('src/styles/ui.module.scss')).toMatch(/padding: 0\.15em 0\.08em 0\.25em 0\.1em;[\s\S]*?box-decoration-break: clone/);
+    expect(read('src/styles/ui.module.scss')).not.toContain('background-clip: text');
   });
 
-  it('фон Aurora декоративний і рухається лише на широких екранах без reduced motion', () => {
+  it('фон Aurora декоративний, порожній і без світла та анімацій', () => {
     render(createElement(Aurora));
     expect(screen.getByTestId('aurora')).toHaveAttribute('aria-hidden', 'true');
-    expect(read('src/components/Aurora/Aurora.module.scss')).toMatch(/@include motion \{\s*@container page \(min-width: 901px\)/);
+    expect(screen.getByTestId('aurora')).toBeEmptyDOMElement();
+    expect(read('src/components/Aurora/Aurora.module.scss')).not.toMatch(/animation|gradient|--aur-/);
   });
 });

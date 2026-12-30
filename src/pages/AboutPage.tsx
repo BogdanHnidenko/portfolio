@@ -23,7 +23,7 @@ const AI_CARD_LINKS: readonly [CourseLink, CourseLink, CourseLink] = [
   { kind: 'internal', path: withAnchor(PATHS.work, WORK_ANCHORS.apps) },
 ];
 
-/** Номер (з нуля) результату про AI: його ромбик синій, решта — оранжеві. */
+/** Номер (з нуля) результату про AI: його ромбик має окремий клас. */
 const AI_RESULT_INDEX = 3;
 
 /** Скільки найновіших сертифікатів показує блок AI. */
@@ -37,7 +37,7 @@ const SEAL_ICON_SIZE = 14;
 
 /**
  * Картка ключового результату: лейбл із ромбиком, «було», велике число з одиницею і пояснення.
- * @param props - тексти результату і чи стосується він AI (синій ромбик)
+ * @param props - тексти результату і чи стосується він AI (клас ромбика)
  */
 function ResultCard({ result, isAi }: { result: ResultItem; isAi: boolean }) {
   return (
@@ -109,7 +109,7 @@ function AiCard({ card, link }: { card: AiCardItem; link: CourseLink }) {
     <article className={cx(ui.card, s.aiCard, ui.reveal)} data-testid="ai-card" data-glass>
       <span className={s.aiK}>
         <span className={cx(ui.grpDot, s.dotAi)} aria-hidden="true" />
-        <span className={cx(ui.lbl, s.aiLbl)}>{card.k}</span>
+        <span className={ui.lbl}>{card.k}</span>
       </span>
       <h3 className={s.aiH}>{card.title}</h3>
       <p className={s.aiP}>{card.text}</p>

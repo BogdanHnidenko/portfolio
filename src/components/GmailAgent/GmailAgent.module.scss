@@ -41,7 +41,7 @@ $story-wide: 760px;
     top: 8px;
     bottom: 8px;
     width: 1px;
-    background: linear-gradient(var(--line2), var(--accent), var(--accent2));
+    background: var(--line2);
   }
 }
 
@@ -49,7 +49,7 @@ $story-wide: 760px;
   position: relative;
   padding-left: 26px;
 
-  // Точка кроку: «було» — сірий контур, «переїзд» — синій, «тепер» — оранжева заливка
+  // Точка кроку: «було» й «переїзд» — сірий контур, «тепер» — біла заливка
   &::before {
     content: '';
     position: absolute;
@@ -62,17 +62,9 @@ $story-wide: 760px;
     box-shadow: 0 0 0 1.5px var(--faint);
   }
 
-  &:nth-child(2)::before {
-    box-shadow: 0 0 0 1.5px var(--accent);
-  }
-
   &:nth-child(3)::before {
-    background: var(--accent2);
-    box-shadow: 0 0 0 1.5px var(--accent2);
-  }
-
-  &:nth-child(3) .stepLbl {
-    color: var(--accent2-text);
+    background: var(--text);
+    box-shadow: 0 0 0 1.5px var(--text);
   }
 
   // Два класи перекривають кегль заголовка панелі
@@ -113,7 +105,7 @@ $story-wide: 760px;
       bottom: auto;
       width: auto;
       height: 1px;
-      background: linear-gradient(90deg, var(--line2), var(--accent), var(--accent2));
+      background: var(--line2);
     }
   }
 
@@ -223,7 +215,7 @@ $story-wide: 760px;
   opacity: 0.45;
 }
 
-// Поточний варіант — оранжевий (роль «результат»)
+// Поточний варіант: значення акцентне (результат), смуга біла
 .row.now {
   dt {
     color: var(--text);
@@ -236,7 +228,7 @@ $story-wide: 760px;
 
   .solid,
   .range {
-    background: var(--accent2);
+    background: var(--text);
   }
 }
 
@@ -254,7 +246,6 @@ $story-wide: 760px;
 .panel.safety {
   display: flex;
   flex-direction: column;
-  @include glass-fill(radial-gradient(130% 100% at 100% 0%, var(--glass-cool), transparent 62%));
 
   p {
     margin: 10px 0 0;
@@ -271,9 +262,9 @@ $story-wide: 760px;
   border-radius: 14px;
   display: grid;
   place-items: center;
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
-  color: var(--accent-text);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line2);
+  color: var(--text);
   margin-bottom: 20px;
 }
 
@@ -304,7 +295,7 @@ $story-wide: 760px;
 
   svg {
     margin-top: 3px;
-    color: var(--accent-text);
+    color: var(--text);
   }
 }
 

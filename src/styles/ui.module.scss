@@ -9,7 +9,7 @@
   padding: 0 40px;
 }
 
-// Курсивний акцент у заголовках з градієнтом
+// Курсивне ключове слово заголовка: суцільний акцентний колір
 .em {
   font-family: $font-serif;
   font-style: italic;
@@ -17,14 +17,11 @@
   font-size: 1.2em;
   letter-spacing: -0.015em;
   line-height: 0.9;
-  // Запас навколо літер: інакше градієнт (background-clip) зрізає хвости на кшталт «р»
+  // Запас навколо літер, щоб хвости курсиву на кшталт «р» не виходили за бокс
   padding: 0.15em 0.08em 0.25em 0.1em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  background: linear-gradient(100deg, var(--accent2-text), var(--accent2-hi));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--accent2-text);
 }
 
 .lbl {
@@ -46,13 +43,13 @@
 }
 
 .ix {
-  color: var(--accent2-text);
+  color: var(--faint);
 }
 
 .ln {
   width: 28px;
   height: 1px;
-  background: linear-gradient(90deg, var(--accent2), var(--line2));
+  background: var(--line2);
 }
 
 .h1 {
@@ -122,7 +119,6 @@
   border: 1px solid var(--glass-ctl-line);
   color: var(--text);
   background: var(--glass-ctl);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
   transition:
     background 0.2s,
     border-color 0.2s,
@@ -143,25 +139,19 @@
 }
 
 .primary {
-  // Без постійної анімації: кнопка CV реагує лише на наведення (підйом + тінь), щоб не відволікати
+  // Без постійної анімації: кнопка CV реагує лише на наведення (підйом + світліший тон), щоб не відволікати
   background: var(--accent2);
   border-color: transparent;
   color: var(--on-accent2);
   font-weight: 600;
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.65),
-    inset 0 -8px 14px -8px rgba(255, 220, 200, 0.6),
-    0 10px 28px -12px var(--accent2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 
   &:hover {
-    background: var(--accent2);
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.8),
-      inset 0 -10px 16px -8px rgba(255, 220, 200, 0.8),
-      0 14px 34px -12px var(--accent2);
+    background: var(--accent2-hi);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
   }
 
-  // Натиск не міняє колір: лише стискання з `.btn`
+  // Натиск повертає основний тон; стискання дає `.btn`
   &:active {
     background: var(--accent2);
   }
@@ -276,9 +266,9 @@ a.card {
   padding: 0 11px;
   border-radius: 999px;
   font: 500 12px/1 $font-mono;
-  color: var(--accent2-text);
-  background: var(--accent2-soft);
-  border: 1px solid color-mix(in oklab, var(--accent2) 35%, transparent);
+  color: var(--text);
+  background: var(--glass-ctl);
+  border: 1px solid var(--glass-ctl-line);
   align-self: flex-start;
 }
 
@@ -303,7 +293,7 @@ a.card {
   height: 8px;
   border-radius: 2px;
   rotate: 45deg;
-  background: var(--accent2);
+  background: var(--faint);
 }
 
 // Секція сторінки з рамкою зверху
@@ -323,7 +313,7 @@ a.card {
   }
 }
 
-// Шапка внутрішньої сторінки (Work / About / AI / Contact); світло за нею дає Aurora.
+// Шапка внутрішньої сторінки (Work / About / AI / Contact).
 // Без overflow: hidden, щоб не обрізати тіні карток
 .pageHead {
   position: relative;

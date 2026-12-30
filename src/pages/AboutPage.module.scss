@@ -98,9 +98,9 @@
   gap: 10px;
 }
 
-// Синій ромбик — роль «AI»; подвійний селектор перекриває оранжевий колір `.grpDot`
+// Ромбик AI-результату й AI-карток: нейтральний; подвійний селектор перекриває колір `.grpDot`
 .dotAi.dotAi {
-  background: var(--accent);
+  background: var(--faint);
 }
 
 .resVal {
@@ -123,6 +123,7 @@
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  color: var(--accent2-text);
 }
 
 // Відступ від числа дає нерозривний пробіл у тексті, тож скрінрідер читає число й одиницю окремими словами
@@ -198,7 +199,7 @@
     line-height: 1.55;
     color: var(--muted);
 
-    // Оранжева риска-маркер
+    // Нейтральна риска-маркер
     &::before {
       content: '';
       position: absolute;
@@ -206,7 +207,7 @@
       top: 0.75em;
       width: 8px;
       height: 1px;
-      background: var(--accent2);
+      background: var(--faint);
     }
   }
 }
@@ -230,11 +231,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-// Лейбл AI-картки синій; подвійний селектор перекриває колір базового `.lbl`
-.aiLbl.aiLbl {
-  color: var(--accent-text);
 }
 
 .aiH {
@@ -262,8 +258,8 @@
   align-items: flex-start;
   padding: 12px 14px;
   border-radius: 12px;
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in oklab, var(--accent) 22%, transparent);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line2);
   font-size: 14px;
   line-height: 1.45;
   color: var(--text);
@@ -271,7 +267,7 @@
   svg {
     flex: 0 0 auto;
     margin-top: 1px;
-    color: var(--accent-text);
+    color: var(--text);
   }
 }
 
@@ -281,7 +277,7 @@
   margin: auto 0 -8px -10px;
 
   &:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent2-text);
     outline-offset: 2px;
   }
 }
@@ -352,7 +348,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent2-text);
     outline-offset: 2px;
   }
 }
@@ -363,9 +359,9 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  border: 1px solid color-mix(in oklab, var(--accent) 25%, transparent);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  border: 1px solid var(--line2);
 }
 
 // Назва курсу — щонайбільше два рядки з «…»; повна назва є в aria-label посилання
@@ -399,7 +395,7 @@
   margin: -4px 0 -8px -10px;
 
   &:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent2-text);
     outline-offset: 2px;
   }
 }

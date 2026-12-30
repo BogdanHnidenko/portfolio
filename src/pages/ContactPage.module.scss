@@ -1,5 +1,6 @@
-// Сторінка Contact: великий заголовок, оранжева картка email і сітка карток контактів.
+// Сторінка Contact: великий заголовок, картка email і сітка карток контактів.
 @use '../styles/breakpoints' as *;
+@use '../styles/glass' as *;
 
 // Шапка без нижнього відступу (`padding-bottom: 0` у макеті); подвійний клас перекриває .pageHead
 .head.head {
@@ -23,7 +24,7 @@
   margin: 18px 0 0;
 }
 
-// Велика картка email з оранжевим градієнтом; подвійний клас перекриває колір посилань
+// Велика нейтральна картка email; подвійний клас перекриває колір посилань
 .mail.mail {
   display: flex;
   align-items: center;
@@ -33,15 +34,18 @@
   padding: 30px 32px;
   border-radius: 18px;
   text-decoration: none;
-  color: var(--on-accent2);
-  background: linear-gradient(110deg, var(--accent2), var(--accent2-hi));
+  color: var(--text);
+  @include glass-fill;
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.2) inset,
-    0 30px 70px -32px var(--accent2);
+    inset 0 0 0 1px var(--line2),
+    var(--glass-shadow);
   transition: transform 0.3s $ease-out;
 
   &:hover {
     transform: translateY(-2px);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+      var(--glass-shadow);
   }
 }
 
@@ -58,7 +62,7 @@
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: color-mix(in oklab, var(--on-accent2) 12%, transparent);
+  background: var(--glass-ctl);
   flex: 0 0 auto;
 }
 
@@ -77,6 +81,7 @@
   font: 600 11.5px/1 $font-mono;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  color: var(--faint);
   margin-bottom: 10px;
 }
 
@@ -87,8 +92,8 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--on-accent2);
-  color: var(--accent2-hi);
+  background: var(--accent2);
+  color: var(--on-accent2);
   transition: rotate 0.35s $ease-out;
 }
 
@@ -150,9 +155,12 @@
     gap: 14px;
   }
 
+  // Стрілку тут приховано, тож акцентним стає значок
   .mailIc {
     width: 40px;
     height: 40px;
+    background: var(--accent2);
+    color: var(--on-accent2);
   }
 
   .mailT {

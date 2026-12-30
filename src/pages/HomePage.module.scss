@@ -154,6 +154,7 @@ a.tile {
   font-weight: 600;
   letter-spacing: -0.045em;
   white-space: nowrap;
+  color: var(--accent2-text);
 }
 
 .istatL {
@@ -242,17 +243,11 @@ a.tile:hover .arrC {
   text-wrap: pretty;
 }
 
-// Плитка власної команди AI-агентів: розмір і сітка як у робіт (`.tW`), але синя — колір ролі «AI» на сайті
-.tAi {
-  @include glass-fill(radial-gradient(130% 100% at 100% 0%, var(--glass-ai), transparent 62%));
-}
-
-// Лейбл «Built by me»; подвійний селектор перекриває колір базового .lbl незалежно від порядку CSS
+// Плитка власної команди AI-агентів (розмір і сітка як у `.tW`): лейбл «Built by me» з маркером
 .tAi .ownLbl {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--accent-text);
 }
 
 .ownDot {
@@ -261,7 +256,7 @@ a.tile:hover .arrC {
   height: 7px;
   border-radius: 2px;
   rotate: 45deg;
-  background: var(--accent);
+  background: var(--faint);
 }
 
 // Стек на десктопі — смуга на всю ширину: лейбл, теги в один ряд, стрілка праворуч
@@ -293,14 +288,10 @@ a.tile:hover .arrC {
   }
 }
 
-// Оранжева CTA-плитка з темною кнопкою email: непрозорий градієнт, але з обідком і внутрішнім світлом від `.tile`
+// CTA-плитка: звичайна скляна картка; акцент лише на кнопці email і курсивному слові заголовка
 .tCta {
   grid-column: span 8;
   padding: 40px;
-  color: var(--on-accent2);
-  background:
-    radial-gradient(90% 120% at 100% 100%, rgba(255, 255, 255, 0.34), transparent 60%) border-box,
-    linear-gradient(120deg, var(--accent2), var(--accent2-hi)) border-box;
   justify-content: center;
   align-items: flex-start;
 }
@@ -319,20 +310,12 @@ a.tile:hover .arrC {
 .ctaS {
   margin: 0;
   font-size: 17px;
-  opacity: 0.85;
+  color: var(--muted);
 }
 
-// Темна кнопка на оранжевому фоні; подвійний клас перекриває базові кольори .btn
-.ink.ink {
+// Відступ кнопки email від підзаголовка
+.emailBtn {
   margin-top: 10px;
-  background: var(--on-accent2);
-  color: #fff4ee;
-  border-color: transparent;
-
-  &:hover,
-  &:active {
-    background: #2a140a;
-  }
 }
 
 .tLinks {
