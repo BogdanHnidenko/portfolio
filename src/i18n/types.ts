@@ -4,7 +4,7 @@ import type { CourseId } from '../data/courses';
 export type Lang = 'en' | 'ua';
 
 /** Сторінки сайту; кожна має власну адресу (див. src/data/routes.ts). */
-export type PageId = 'home' | 'work' | 'about' | 'courses' | 'contact';
+export type PageId = 'home' | 'work' | 'about' | 'ai' | 'contact';
 
 /** Показник у плитці-інтро на Home: значення і підпис. */
 export interface StatItem {
@@ -98,6 +98,43 @@ export interface AppScreenAlts {
   right: string;
 }
 
+/** Крок історії Gmail-агента: коли це було, назва етапу й пояснення. */
+export interface AgentStoryStep {
+  k: string;
+  title: string;
+  text: string;
+}
+
+/** Тексти сторінки AI: шапка, команда розробки, Gmail-агент і заголовок секції курсів. */
+export interface AiPageText {
+  titleA: string;
+  titleB: string;
+  lead: string;
+  jumpAgents: string;
+  jumpCourses: string;
+  agentsEyebrow: string;
+  agentsTitleA: string;
+  agentsTitleB: string;
+  coursesEyebrow: string;
+  /** Підпис кнопки репозиторію, спільний для обох агентів */
+  repo: string;
+  team: { k: string; title: string; text: string };
+  /** Панель «Зроблено з цими агентами»: число й одиниця показуються великим шрифтом */
+  built: { k: string; value: string; unit: string; title: string; text: string; more: string };
+  gmail: { k: string; title: string; text: string };
+  story: [AgentStoryStep, AgentStoryStep, AgentStoryStep];
+  compare: {
+    tokensTitle: string;
+    costTitle: string;
+    before: string;
+    after: string;
+    cached: string;
+    inputOnly: string;
+    note: string;
+  };
+  safety: { title: string; text: string; items: [string, string, string, string] };
+}
+
 /**
  * Повний набір текстів сайту однією мовою.
  * Обидві мови мають реалізувати цей інтерфейс, тож набір ключів у en і ua завжди однаковий.
@@ -107,7 +144,7 @@ export interface Dictionary {
   navHome: string;
   navWork: string;
   navAbout: string;
-  navCourses: string;
+  navAi: string;
   navContact: string;
   homeLabel: string;
   navPrimaryLabel: string;
@@ -199,6 +236,10 @@ export interface Dictionary {
   /** `{title}` замінюється на назву курсу, щоб кнопки сертифікатів відрізнялися для скрінрідера */
   courseCertificateAria: string;
   courses: Record<CourseId, CourseText>;
+  aiPage: AiPageText;
+  /** Примітка під FieldQuote на Work і посилання з неї на агентів */
+  workAgentsNote: string;
+  workAgentsLink: string;
   stackTitle: string;
   stack: StackGroup[];
   cvPdf: string;

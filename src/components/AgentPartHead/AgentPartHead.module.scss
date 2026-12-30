@@ -1,0 +1,46 @@
+// Шапка частини секції агентів: текст ліворуч, кнопка репозиторію праворуч на рівні назви.
+@use '../../styles/breakpoints' as *;
+
+.partHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 32px;
+  row-gap: 12px;
+  align-items: start;
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+
+  // Синя роль «агенти»; два класи перекривають кольори `.grpDot` і `.lbl`
+  .dot {
+    background: var(--accent);
+  }
+
+  .kindLbl {
+    color: var(--accent-text);
+  }
+}
+
+.partHead .text {
+  margin-top: 12px;
+  max-width: 62ch;
+}
+
+.partHead .repo {
+  margin-top: 26px;
+}
+
+@include phone {
+  .partHead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .partHead .repo {
+    margin-top: 4px;
+    justify-self: start;
+  }
+}

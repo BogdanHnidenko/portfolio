@@ -73,10 +73,13 @@ export function MoonIcon({ testId = 'theme-icon-moon' }: ThemeIconProps) {
   );
 }
 
-/** Замок — клієнтські застосунки під NDA. */
-export function LockIcon() {
+/**
+ * Замок — клієнтські застосунки під NDA і захист Gmail-агента.
+ * @param props - розмір (за замовчуванням 18)
+ */
+export function LockIcon({ size = 18 }: IconProps) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
       <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />
     </svg>

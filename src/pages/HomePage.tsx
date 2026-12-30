@@ -122,7 +122,7 @@ export function HomePage() {
 
           <RouteLink
             className={cx(s.tile, s.tW, s.tAi, ui.reveal)}
-            to={withAnchor(PATHS.about, ABOUT_ANCHORS.ai)}
+            to={PATHS.ai}
             data-testid="home-ai-tile"
           >
             <div className={s.tTop}>

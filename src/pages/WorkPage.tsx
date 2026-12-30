@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { CaseCard, type CaseStepLabels } from '../components/CaseCard/CaseCard';
 import { CtaBand } from '../components/CtaBand/CtaBand';
 import { FieldQuoteActions } from '../components/FieldQuoteActions/FieldQuoteActions';
-import { LockIcon } from '../components/icons/Icons';
+import { ArrowRightIcon, LockIcon } from '../components/icons/Icons';
 import { PhonesStage } from '../components/PhonesStage/PhonesStage';
+import { RouteLink } from '../components/RouteLink/RouteLink';
 import { EMAIL_HREF } from '../data/contacts';
-import { WORK_ANCHORS } from '../data/routes';
+import { AI_ANCHORS, PATHS, WORK_ANCHORS, withAnchor } from '../data/routes';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import ui from '../styles/ui.module.scss';
@@ -130,6 +131,17 @@ export function WorkPage() {
                     ))}
                   </div>
                   <FieldQuoteActions />
+                  <div className={s.agentsNote}>
+                    <span>{t.workAgentsNote}</span>
+                    <RouteLink
+                      className={cx(ui.lnk, s.agentsLink)}
+                      to={withAnchor(PATHS.ai, AI_ANCHORS.agents)}
+                      data-testid="work-fieldquote-agents-link"
+                    >
+                      {t.workAgentsLink}
+                      <ArrowRightIcon />
+                    </RouteLink>
+                  </div>
                 </div>
                 <div className={s.appItem} data-testid="app-nda">
                   <div className={s.subL}>

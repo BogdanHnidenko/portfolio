@@ -5,14 +5,17 @@ export const PATHS: Readonly<Record<PageId, string>> = {
   home: '/',
   work: '/work',
   about: '/about',
-  courses: '/courses',
+  ai: '/ai',
   contact: '/contact',
 };
+
+/** Колишня адреса сторінки курсів: лишається лише для перенаправлення на секцію курсів сторінки AI. */
+export const LEGACY_COURSES_PATH = '/courses';
 
 /** Пункт навігації: сторінка, ключ словника з її назвою і чи активний він лише при точному збігу адреси. */
 export interface NavItem {
   id: PageId;
-  labelKey: 'navHome' | 'navWork' | 'navAbout' | 'navCourses' | 'navContact';
+  labelKey: 'navHome' | 'navWork' | 'navAbout' | 'navAi' | 'navContact';
   /** `end` для NavLink: Home (`/`) інакше був би активним на кожній сторінці */
   end: boolean;
 }
@@ -22,7 +25,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'home', labelKey: 'navHome', end: true },
   { id: 'work', labelKey: 'navWork', end: false },
   { id: 'about', labelKey: 'navAbout', end: false },
-  { id: 'courses', labelKey: 'navCourses', end: false },
+  { id: 'ai', labelKey: 'navAi', end: false },
   { id: 'contact', labelKey: 'navContact', end: false },
 ];
 
@@ -46,6 +49,12 @@ export const WORK_ANCHORS = {
 export const ABOUT_ANCHORS = {
   ai: 'ai',
   stack: 'stack',
+} as const;
+
+/** Якорі (атрибут `id`) секцій сторінки AI: кнопки в шапці, посилання з Work, About і картки курсу. */
+export const AI_ANCHORS = {
+  agents: 'agents',
+  courses: 'courses',
 } as const;
 
 /**

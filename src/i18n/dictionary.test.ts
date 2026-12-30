@@ -26,7 +26,7 @@ const DROPPED_KEYS = ['featured', 'allWork', 'openCase', 'teaserGo', 'photoBadge
 const REVIEW_KEYS = ['inReview', 'featStatus', 'googlePlaySoon'];
 
 /** Ключі попередньої односторінкової версії, які більше не потрібні. */
-const LEGACY_KEYS = ['docTitle', 'navApps', 'navAi', 'navStack', 'navExp', 'dirs', 'dirsLabel', 'groupNames', 'groupMeta', 'avatarLabel', 'stackHead', 'navSectionsLabel'];
+const LEGACY_KEYS = ['docTitle', 'navApps', 'navCourses', 'navStack', 'navExp', 'dirs', 'dirsLabel', 'groupNames', 'groupMeta', 'avatarLabel', 'stackHead', 'navSectionsLabel'];
 
 /** Ключі картки курсу на About і плитці агентів, прибрані з появою сторінки Courses. */
 const OLD_COURSE_KEYS = ['courseHomeMeta', 'courseLbl', 'courseIssuer', 'courseText', 'courseVerify'];
@@ -196,14 +196,14 @@ describe('словник', () => {
       home: 'Bohdan Hnidenko — React / Next.js Developer · TypeScript · Vue.js · Node.js',
       work: 'Work — Bohdan Hnidenko',
       about: 'About — Bohdan Hnidenko',
-      courses: 'Courses — Bohdan Hnidenko',
+      ai: 'AI — Bohdan Hnidenko',
       contact: 'Contact — Bohdan Hnidenko',
     });
     expect(dictionaries.ua.titles).toEqual({
       home: 'Богдан Гніденко — React / Next.js розробник · TypeScript · Vue.js · Node.js',
       work: 'Роботи — Богдан Гніденко',
       about: 'Про мене — Богдан Гніденко',
-      courses: 'Курси — Богдан Гніденко',
+      ai: 'AI — Богдан Гніденко',
       contact: 'Контакти — Богдан Гніденко',
     });
     expect(htmlLang).toEqual({ en: 'en', ua: 'uk' });

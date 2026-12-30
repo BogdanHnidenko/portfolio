@@ -11,10 +11,14 @@ const SCROLL_TOLERANCE_PX = 1;
 /** Дії користувача, після яких утримання позиції припиняється, щоб не боротися з його власною прокруткою. */
 const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
 
+/** Hash skip-link: його прокрутку виконує браузер, тож хук її не чіпає. */
+const SKIP_HASH = '#main';
+
 /** Попередня оброблена адреса: ключ запису історії і шлях. */
 interface HandledLocation {
   key: string;
   pathname: string;
+  hash: string;
 }
 
 /**
@@ -148,8 +152,9 @@ function pickTarget(location: Location, restore: boolean): (() => number | null)
  *   зберігаються для кожного запису (`location.key`) і переживають перезавантаження вкладки;
  * - після зміни сторінки фокус переходить на `<main>` (без прокрутки), щоб скрінрідер оголосив нову сторінку.
  * Перший рендер не чіпає фокус (інакше при відкритті сайту фокус перескочив би повз skip-link), але показує
- * блок з hash адреси чи збережену позицію після перезавантаження. Редіректи (REPLACE) і зміна лише hash на тій
- * самій сторінці (skip-link `#main`) прокрутку не змінюють.
+ * блок з hash адреси чи збережену позицію після перезавантаження. На тій самій сторінці посилання з hash
+ * прокручує до блоку, а «Назад» повертає позицію; редірект (REPLACE) з hash показує блок цього hash.
+ * Редірект без hash і skip-link `#main` прокрутку не змінюють.
  * @param mainRef - посилання на елемент `<main>` з `tabIndex={-1}`
  */
 export function usePageTransition(mainRef: RefObject<HTMLElement | null>): void {
@@ -193,7 +198,9 @@ export function usePageTransition(mainRef: RefObject<HTMLElement | null>): void 
     // Попередня оброблена адреса
     const previous = handled.current;
     if (previous?.key === location.key) return;
-    handled.current = { key: location.key, pathname: location.pathname };
+    handled.current = { key: location.key, pathname: location.pathname, hash: location.hash };
+    // Запис історії, з якого йдуть: потрібен, щоб «Назад» повернув на місце кліку по якорю
+    const previousEntry = entryRef.current;
     entryRef.current = scrollEntryId(location);
     stopHold.current?.();
     stopHold.current = null;
@@ -204,9 +211,29 @@ export function usePageTransition(mainRef: RefObject<HTMLElement | null>): void 
       if (initialTarget) stopHold.current = scrollAndHold(initialTarget);
       return;
     }
-    if (navigationType === 'REPLACE' || previous.pathname === location.pathname) {
-      // Сторінка та сама (редірект, повторний клік, skip-link) — прокрутка лишається, запис отримує поточну позицію
-      saveScrollPosition(entryRef.current, window.scrollY);
+    // Чи змінилися лише hash або запис історії, а сторінка та сама
+    const samePage = previous.pathname === location.pathname;
+
+    if (samePage || navigationType === 'REPLACE') {
+      // Ціль усередині сторінки: якір за посиланням чи редіректом або збережена позиція при «Назад» / «Вперед»
+      let inPage: (() => number | null) | null = null;
+      if (location.hash !== SKIP_HASH && previous.hash !== SKIP_HASH) {
+        if (navigationType !== 'POP') {
+          inPage = anchorTarget(location.hash);
+        } else {
+          // Позиція, на якій цей запис залишили
+          const saved = readScrollPosition(entryRef.current);
+          if (saved !== undefined) inPage = () => saved;
+        }
+      }
+      if (inPage) {
+        // Ще до прокрутки: сторінка стоїть там, де клікнули
+        if (navigationType === 'PUSH') saveScrollPosition(previousEntry, window.scrollY);
+        stopHold.current = scrollAndHold(inPage);
+      } else {
+        // Прокрутка лишається, запис отримує поточну позицію
+        saveScrollPosition(entryRef.current, window.scrollY);
+      }
       return;
     }
 

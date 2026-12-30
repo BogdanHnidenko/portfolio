@@ -17,16 +17,17 @@ function Conn({ delayClass }: { delayClass?: string }) {
 }
 
 /**
- * Схема AI-процесу на About: План → Розробка (3 агенти) → Рев'ю → Тест → Перевірка,
+ * Схема AI-процесу (About і сторінка AI): План → Розробка (3 агенти) → Рев'ю → Тест → Перевірка,
  * під нею рейка з правилами CLAUDE.md. Кроки гнучкі й стискаються; коли контейнер схеми
  * вужчий за суму мінімальних ширин, схема стає вертикальною (container query в AiFlow.module.scss).
+ * @param props - необовʼязковий клас зовнішнього блоку (щоб сторінка задала свій відступ)
  */
-export function AiFlow() {
+export function AiFlow({ className }: { className?: string }) {
   // Тексти активної мови
   const t = useT();
 
   return (
-    <div className={cx(s.flowBox, ui.reveal)} data-testid="ai-flow">
+    <div className={cx(s.flowBox, ui.reveal, className)} data-testid="ai-flow">
       <div className={s.flow} data-testid="ai-flow-steps">
         <div className={s.node} data-testid="ai-flow-step">
           <div className={ui.lbl}>01 · {t.stPlan}</div>

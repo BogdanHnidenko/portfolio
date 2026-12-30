@@ -131,3 +131,28 @@
     padding: 24px 20px;
   }
 }
+
+// Примітка під кнопками FieldQuote: синя (роль «агенти»), посилання переноситься на новий рядок, коли не вміщується
+.agentsNote {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 14px 8px 16px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in oklab, var(--accent) 22%, transparent);
+  font-size: 14px;
+  line-height: 1.45;
+
+  > span {
+    flex: 1 1 220px;
+  }
+
+  // Два класи перекривають фіксовану висоту `.lnk`, щоб довгий підпис міг переноситися
+  .agentsLink {
+    height: auto;
+    min-height: 44px;
+    margin-right: -6px;
+  }
+}
