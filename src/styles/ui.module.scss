@@ -319,10 +319,11 @@ a.card {
 }
 
 // Шапка внутрішньої сторінки (Work / About / AI / Contact).
-// Без overflow: hidden, щоб не обрізати тіні карток
+// Без overflow: hidden, щоб не обрізати тіні карток. Верхній відступ менший за нижній (48 px,
+// на телефоні 24 px), щоб заголовок був ближче до хедера
 .pageHead {
   position: relative;
-  padding: 96px 0 72px;
+  padding: 48px 0 72px;
 }
 
 // Внутрішній контейнер шапки
@@ -430,7 +431,7 @@ a.card {
   }
 
   .pageHead {
-    padding: 48px 0 40px;
+    padding: 24px 0 40px;
   }
 
   .h1 {
