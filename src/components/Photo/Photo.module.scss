@@ -1,4 +1,4 @@
-// Фото автора та його заглушка (рамка з градієнтами й точковою сіткою, іконка людини) для Home, About і аватара.
+// Фото автора та його заглушка (рамка з точковою сіткою, іконка людини) для Home, About і аватара.
 @use '../../styles/breakpoints' as *;
 
 .frame {
@@ -6,17 +6,14 @@
   overflow: hidden;
 }
 
-// Велика рамка (Home і About): градієнтний фон і точкова сітка, що згасає донизу
+// Велика рамка (Home і About): рівний фон і точкова сітка, що згасає донизу
 .home,
 .about {
   width: 100%;
   aspect-ratio: 4 / 5;
   border-radius: 28px;
   border: 1px solid var(--line2);
-  background:
-    radial-gradient(120% 80% at 70% 0%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 60%),
-    radial-gradient(90% 70% at 20% 100%, color-mix(in oklab, var(--accent2) 18%, transparent), transparent 60%),
-    var(--bg2);
+  background: var(--bg2);
   box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.6);
 
   &::before {
@@ -36,7 +33,8 @@
   inset: 0;
   aspect-ratio: auto;
   border: 0;
-  border-radius: 0;
+  // Кути повторюють плитку: вона сама фото не обрізає
+  border-radius: inherit;
   box-shadow: none;
 }
 
@@ -54,9 +52,7 @@
   border: 1px solid var(--line2);
   background: radial-gradient(circle at 35% 30%, var(--surface2), var(--bg2) 72%);
   color: var(--faint);
-  box-shadow:
-    0 0 0 4px var(--bg),
-    0 0 0 5px color-mix(in oklab, var(--accent2) 50%, transparent);
+  box-shadow: 0 0 0 1px var(--line2);
 }
 
 .placeholder {

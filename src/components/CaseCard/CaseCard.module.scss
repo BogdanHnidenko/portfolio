@@ -21,7 +21,7 @@
   max-width: 100%;
   font: 500 28px/1.05 $font-mono;
   letter-spacing: -0.05em;
-  color: var(--text);
+  color: var(--accent2-text);
   text-wrap: balance;
 }
 
@@ -38,7 +38,7 @@
     top: 8px;
     bottom: 8px;
     width: 1px;
-    background: linear-gradient(var(--line2), var(--accent), var(--accent2));
+    background: var(--line2);
   }
 }
 
@@ -55,7 +55,7 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: var(--surface);
+    background: var(--glass-solid);
     box-shadow: 0 0 0 1.5px var(--faint);
   }
 
@@ -68,24 +68,16 @@
   }
 }
 
-.s2::before {
-  box-shadow: 0 0 0 1.5px var(--accent);
-}
-
-// Результат виділено оранжевим
+// Результат: біла точка й світліший текст
 .s3 {
   &::before {
-    background: var(--accent2);
-    box-shadow: 0 0 0 1.5px var(--accent2);
+    background: var(--text);
+    box-shadow: 0 0 0 1.5px var(--text);
   }
 
   p {
     color: var(--text);
   }
-}
-
-.resLbl {
-  color: var(--accent2-text);
 }
 
 @container case (min-width: 620px) {
@@ -113,7 +105,7 @@
       bottom: auto;
       width: auto;
       height: 1px;
-      background: linear-gradient(90deg, var(--line2), var(--accent), var(--accent2));
+      background: var(--line2);
     }
   }
 
@@ -135,7 +127,7 @@
   flex-wrap: wrap;
   margin-top: auto;
   padding-top: 18px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line2);
 }
 
 .links {

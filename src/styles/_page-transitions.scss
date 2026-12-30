@@ -1,0 +1,272 @@
+// Переходи між вкладками (View Transitions API). Атрибути `data-transition` і `data-vt` на <html> та
+// тимчасовий <style> зі зсувом старої сторінки (`translate`, `transform-origin`) ставить useViewTransition. Сусідні вкладки їдуть убік із паралаксом, з / на Home — 3D.
+@use './breakpoints' as *;
+
+@include motion {
+  // Імена шарів лише на час переходу: постійне імʼя робить елемент backdrop root і псує скло хедера
+  html[data-vt] [data-vt-layer='header'] {
+    view-transition-name: site-header;
+  }
+
+  html[data-vt] [data-vt-layer='aurora'] {
+    view-transition-name: aurora;
+  }
+
+  html[data-vt] [data-vt-layer='page'] {
+    view-transition-name: page;
+  }
+
+  // Заголовок окремим шаром лише для паралаксу вбік
+  html[data-vt][data-transition^='slide'] [data-vt-layer='page'] h1 {
+    view-transition-name: page-title;
+  }
+
+  // Інакше кліки під час переходу губляться
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(*) {
+    animation: none;
+  }
+
+  // Футер і корінь: коротке згасання
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.24s;
+  }
+
+  // Хедер стоїть і лишається живим
+  ::view-transition-old(site-header) {
+    display: none;
+  }
+
+  ::view-transition-new(site-header) {
+    animation: none;
+  }
+
+  ::view-transition-image-pair(page),
+  ::view-transition-image-pair(page-title) {
+    isolation: auto;
+  }
+
+  ::view-transition-old(page),
+  ::view-transition-new(page),
+  ::view-transition-old(page-title),
+  ::view-transition-new(page-title) {
+    mix-blend-mode: normal;
+    inline-size: auto;
+    block-size: auto;
+  }
+
+  html {
+    --title-k: 0.6; // частка шляху сторінки, яку проходить заголовок
+    --t-slide: 0.62s;
+    --t-depth: 0.72s;
+  }
+
+  // На вузькому вікні заголовок їде далі, інакше накладається на старий текст
+  @media (max-width: 720px) {
+    html {
+      --title-k: 0.85;
+    }
+  }
+
+  // Напрямок руху вбік
+  html[data-transition='slide-forward'] {
+    --slide: 100vw;
+  }
+
+  html[data-transition='slide-back'] {
+    --slide: -100vw;
+  }
+
+  // Паралакс убік: сторінка, заголовок і фон їдуть з різною швидкістю
+  html[data-transition^='slide'] {
+    &::view-transition-old(page) {
+      animation: pageOut var(--t-slide) $ease-travel both;
+    }
+    &::view-transition-new(page) {
+      animation: pageIn var(--t-slide) $ease-travel both;
+    }
+    &::view-transition-old(page-title) {
+      animation: titleOut var(--t-slide) $ease-travel both;
+    }
+    &::view-transition-new(page-title) {
+      animation: titleIn var(--t-slide) $ease-travel both;
+    }
+    &::view-transition-old(aurora) {
+      animation: bgOut var(--t-slide) $ease-travel both;
+    }
+    &::view-transition-new(aurora) {
+      animation: bgIn var(--t-slide) $ease-travel both;
+    }
+  }
+
+  // 3D-занурення з головної та виринання на неї
+  html[data-transition='depth-in'] {
+    &::view-transition-old(page) {
+      animation: shallowOut var(--t-depth) $ease-depth both;
+    }
+    &::view-transition-new(page) {
+      animation: deepIn var(--t-depth) $ease-depth both;
+    }
+  }
+
+  html[data-transition='depth-out'] {
+    &::view-transition-old(page) {
+      animation: deepOut var(--t-depth) $ease-depth both;
+    }
+    &::view-transition-new(page) {
+      animation: shallowIn var(--t-depth) $ease-depth both;
+    }
+  }
+
+  html[data-transition^='depth'] {
+    &::view-transition-old(aurora) {
+      animation: bgZoomOut var(--t-depth) $ease-depth both;
+    }
+    &::view-transition-new(aurora) {
+      animation: bgZoomIn var(--t-depth) $ease-depth both;
+    }
+  }
+}
+
+@keyframes pageOut {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate(calc(var(--slide) * -1), 0);
+  }
+}
+
+@keyframes pageIn {
+  from {
+    transform: translate(var(--slide), 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes titleOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  55% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--slide) * var(--title-k) * -1), 0);
+  }
+}
+
+@keyframes titleIn {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--slide) * var(--title-k)), 0);
+  }
+  15% {
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bgOut {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--slide) * -0.03));
+  }
+}
+
+@keyframes bgIn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--slide) * 0.03));
+  }
+}
+
+// Ближня позиція: сторінка трохи позаду
+@keyframes shallowOut {
+  from {
+    opacity: 1;
+    transform: perspective(1200px);
+  }
+  38% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, -6vh, -500px) rotateX(10deg);
+  }
+}
+
+@keyframes deepIn {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, 14vh, -900px) rotateX(-16deg);
+  }
+  12% {
+    opacity: 0;
+  }
+  52% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1200px);
+  }
+}
+
+@keyframes deepOut {
+  from {
+    opacity: 1;
+    transform: perspective(1200px);
+  }
+  38% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, 14vh, -900px) rotateX(-16deg);
+  }
+}
+
+@keyframes shallowIn {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, -6vh, -500px) rotateX(10deg);
+  }
+  12% {
+    opacity: 0;
+  }
+  52% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1200px);
+  }
+}
+
+@keyframes bgZoomOut {
+  to {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes bgZoomIn {
+  from {
+    opacity: 0;
+  }
+}

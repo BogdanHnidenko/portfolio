@@ -5,6 +5,8 @@
 $node-min: 132px;
 // Мінімальна ширина групи Build: картки агентів мають власні відступи й маркер
 $grp-min: 150px;
+// Мінімальна ширина групи Plan: ширша за Build, щоб «Оркестратор» уміщався в картці агента
+$lead-min: 170px;
 // Мінімальна ширина кроку Verify: поруч із текстом стоїть галочка
 $done-min: 150px;
 // Мінімальна довжина лінії зʼєднувача
@@ -12,14 +14,14 @@ $conn-min: 24px;
 // Відступ зʼєднувача від сусідніх кроків з кожного боку
 $conn-gap: 8px;
 // Найменша ширина вмісту схеми, за якої 5 кроків і 4 зʼєднувачі ще стоять в один ряд; вужче — вертикальний режим
-$flow-min: 3 * $node-min + $grp-min + $done-min + 4 * ($conn-min + 2 * $conn-gap);
+$flow-min: 2 * $node-min + $lead-min + $grp-min + $done-min + 4 * ($conn-min + 2 * $conn-gap);
 
 .flowBox {
   position: relative;
   margin-top: 40px;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: var(--bg2);
+  background: var(--glass-well);
   padding: 48px 40px 32px;
   // Обрізає лише декоративну сітку; вміст схеми завжди вміщується завдяки гнучким крокам і вертикальному режиму
   overflow: hidden;
@@ -76,8 +78,8 @@ $flow-min: 3 * $node-min + $grp-min + $done-min + 4 * ($conn-min + 2 * $conn-gap
 .node.done {
   flex-basis: 190px;
   min-width: $done-min;
-  background: color-mix(in oklab, var(--accent) 14%, var(--surface));
-  border-color: color-mix(in oklab, var(--accent) 60%, transparent);
+  background: var(--surface2);
+  border-color: rgba(255, 255, 255, 0.28);
 
   .nodeN {
     display: flex;
@@ -86,12 +88,12 @@ $flow-min: 3 * $node-min + $grp-min + $done-min + 4 * ($conn-min + 2 * $conn-gap
   }
 
   svg {
-    color: var(--accent-text);
+    color: var(--text);
     margin-top: 2px;
   }
 }
 
-// Група паралельних агентів (Backend / Frontend / Mobile)
+// Група агентів одного кроку (Plan: оркестратор і design; Build: Backend / Frontend / Mobile)
 .grp {
   position: relative;
   flex: 0 1 196px;
@@ -110,6 +112,11 @@ $flow-min: 3 * $node-min + $grp-min + $done-min + 4 * ($conn-min + 2 * $conn-gap
   }
 }
 
+// Група кроку Plan
+.grp.lead {
+  min-width: $lead-min;
+}
+
 .sub {
   display: flex;
   align-items: center;
@@ -126,7 +133,7 @@ $flow-min: 3 * $node-min + $grp-min + $done-min + 4 * ($conn-min + 2 * $conn-gap
   width: 6px;
   height: 6px;
   border-radius: 2px;
-  background: var(--accent);
+  background: var(--faint);
 }
 
 // Лінія-стрілка між кроками
@@ -159,8 +166,7 @@ $flow-min: 3 * $node-min + $grp-min + $done-min + 4 * ($conn-min + 2 * $conn-gap
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--accent2-hi);
-  box-shadow: 0 0 10px 1px var(--accent2);
+  background: var(--text);
   opacity: 0;
 }
 
@@ -260,6 +266,7 @@ $flow-min: 3 * $node-min + $grp-min + $done-min + 4 * ($conn-min + 2 * $conn-gap
 
   .node,
   .grp,
+  .grp.lead,
   .node.done {
     flex: 0 0 auto;
     min-width: 0;

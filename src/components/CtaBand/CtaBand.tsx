@@ -15,7 +15,7 @@ export interface CtaBandPrimary {
 
 /** Пропси банера. */
 export interface CtaBandProps {
-  /** Оранжева кнопка: «Email me» на Work, «Download CV» на About */
+  /** Акцентна кнопка: «Email me» на Work, «Download CV» на About */
   primary: CtaBandPrimary;
 }
 
@@ -29,7 +29,7 @@ export function CtaBand({ primary }: CtaBandProps) {
   const t = useT();
 
   return (
-    <div className={cx(s.band, ui.reveal)} data-testid="cta-band">
+    <div className={cx(s.band, ui.reveal)} data-testid="cta-band" data-glass>
       <div>
         <h2 className={s.bandH}>
           {t.cHeadA} <span className={ui.em}>{t.cHeadB}</span>

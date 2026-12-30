@@ -1,0 +1,34 @@
+// Сторінка AI: кнопки переходу в шапці, відступи між частинами агентів і список курсів.
+@use '../styles/breakpoints' as *;
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: 88px;
+  margin-top: 56px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+@include phone {
+  .parts {
+    gap: 72px;
+    margin-top: 40px;
+  }
+
+  .list {
+    margin-top: 28px;
+  }
+}

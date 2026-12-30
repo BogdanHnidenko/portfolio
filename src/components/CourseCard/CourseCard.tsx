@@ -81,13 +81,13 @@ export function CourseCard({ course, text }: CourseCardProps) {
   const testId = `course-${course.id}`;
 
   return (
-    <article id={course.id} className={cx(ui.card, s.course, ui.reveal, ui.anchor)} data-testid={testId}>
+    <article id={course.id} className={cx(ui.card, s.course, ui.reveal, ui.anchor)} data-testid={testId} data-glass data-tilt>
       <div className={cx(s.grid, !hasCertificate && s.noCert)}>
         <span className={s.seal} aria-hidden="true">
           <CheckIcon size={SEAL_ICON_SIZE} />
         </span>
         <div className={s.head}>
-          <span className={cx(ui.lbl, s.issuer)}>{course.issuer}</span>
+          <span className={ui.lbl}>{course.issuer}</span>
           <h3 className={ui.h3}>{course.title}</h3>
           <dl className={s.dates}>
             {issued && (

@@ -71,6 +71,12 @@ function Harness() {
                 <Link to="/" data-testid="to-a">
                   a
                 </Link>
+                <Link to="/b#main" data-testid="skip">
+                  skip
+                </Link>
+                <Link to="/b#target" data-testid="jump">
+                  jump
+                </Link>
               </div>
             }
           />
@@ -123,7 +129,7 @@ afterEach(() => {
 });
 
 describe('usePageTransition — перехід за посиланням (PUSH)', () => {
-  it('адреса з якорем одразу ставить верх блоку під хедер, без анімації, і фокусує main', () => {
+  it('адреса з якорем одразу ставить верх блоку під хедер, без анімації, і фокусує сам блок', () => {
     renderAt('/');
     fireEvent.click(screen.getByTestId('to-anchor'));
     expect(screen.getByTestId('page-b')).toBeInTheDocument();
@@ -133,7 +139,43 @@ describe('usePageTransition — перехід за посиланням (PUSH)'
       behavior: 'instant',
     });
     expect(scrollY).toBe(ANCHOR_DOC_TOP_PX - ANCHOR_MARGIN_PX);
-    expect(document.activeElement).toBe(screen.getByTestId('main'));
+    expect(document.activeElement).toBe(screen.getByTestId('target'));
+    expect(screen.getByTestId('target')).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('якір на тій самій сторінці отримує фокус без прокрутки фокусом, і повторний клік фокусує його знову', () => {
+    renderAt('/b');
+    // Стежить за параметрами фокусування
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    fireEvent.click(screen.getByTestId('jump'));
+    expect(document.activeElement).toBe(screen.getByTestId('target'));
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+    screen.getByTestId('back').focus();
+    // Повторний клік по тому самому посиланню роутер виконує як REPLACE
+    fireEvent.click(screen.getByTestId('jump'));
+    expect(document.activeElement).toBe(screen.getByTestId('target'));
+  });
+
+  it('перший же клік по якорю після skip-link прокручує до блоку', () => {
+    renderAt('/');
+    fireEvent.click(screen.getByTestId('to-b'));
+    fireEvent.click(screen.getByTestId('skip'));
+    // Skip-link сам прокрутку не змінює
+    expect(scrollY).toBe(0);
+    fireEvent.click(screen.getByTestId('jump'));
+    expect(scrollY).toBe(ANCHOR_DOC_TOP_PX - ANCHOR_MARGIN_PX);
+    expect(document.activeElement).toBe(screen.getByTestId('target'));
+  });
+
+  it('«Назад» і «Вперед» щодо #main прокрутку не змінюють', () => {
+    renderAt('/b');
+    fireEvent.click(screen.getByTestId('skip'));
+    scrollWindowTo(300);
+    vi.mocked(window.scrollTo).mockClear();
+    fireEvent.click(screen.getByTestId('back'));
+    fireEvent.click(screen.getByTestId('forward'));
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(scrollY).toBe(300);
   });
 
   it('адреса без hash або з неіснуючим якорем відкривається з початку', () => {
@@ -141,6 +183,8 @@ describe('usePageTransition — перехід за посиланням (PUSH)'
     scrollWindowTo(400);
     fireEvent.click(screen.getByTestId('to-missing'));
     expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' });
+    // Якоря немає — фокус, як завжди, на <main>
+    expect(document.activeElement).toBe(screen.getByTestId('main'));
     fireEvent.click(screen.getByTestId('to-a'));
     scrollWindowTo(400);
     fireEvent.click(screen.getByTestId('to-b'));

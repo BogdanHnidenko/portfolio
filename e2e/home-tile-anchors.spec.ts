@@ -26,8 +26,7 @@ const test = base.extend<{ errors: string[] }>({
 const TILES = [
   { id: 'home-work-tile', nth: 0, href: '/work#work-sky', target: 'work-sky', page: 'page-work' },
   { id: 'home-work-tile', nth: 1, href: '/work#work-apps', target: 'work-apps', page: 'page-work' },
-  { id: 'home-work-tile', nth: 2, href: '/work#work-own', target: 'work-own', page: 'page-work' },
-  { id: 'home-ai-tile', nth: 0, href: '/about#ai', target: 'ai', page: 'page-about' },
+  { id: 'home-ai-tile', nth: 0, href: '/ai', target: '', page: 'page-ai' },
   { id: 'home-stack-tile', nth: 0, href: '/about#stack', target: 'stack', page: 'page-about' },
 ];
 
@@ -86,7 +85,9 @@ for (const t of TILES) {
     await page.getByTestId(t.id).nth(t.nth).click();
     await expect(page).toHaveURL(new RegExp(t.href.replace('#', '#') + '$'));
     await expect(page.getByTestId(t.page)).toBeVisible();
-    await expectBlockVisible(page, t.target);
+    // Плитка без якоря відкриває сторінку з початку, з якорем — біля свого блоку
+    if (t.target) await expectBlockVisible(page, t.target);
+    else await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   });
 }
 
@@ -161,7 +162,7 @@ test('AC-7 [navigation] About -> Contact -> Назад', async ({ page }) => {
   await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThanOrEqual(5);
 });
 
-test('AC-8 [responsive] мобільний: плитка, бургер, Назад', async ({ page }) => {
+test('AC-8 [responsive] мобільний: плитка, ряд вкладок, Назад', async ({ page }) => {
   await open(page, '/', 375);
   // Прокручуємо до плитки FieldQuote й переходимо
   await page.evaluate(() => window.scrollTo({ top: document.querySelector('[data-testid="home-work-tile"]')!.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' }));
@@ -174,9 +175,8 @@ test('AC-8 [responsive] мобільний: плитка, бургер, Наза
   await page.goBack();
   await expect(page.getByTestId('page-home')).toBeVisible();
   await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - homeY)).toBeLessThanOrEqual(5);
-  // Бургер-меню веде на початок сторінки
-  await page.getByTestId('menu-toggle').click();
-  await page.getByTestId('mmenu-link-work').click();
+  // Пункт ряду вкладок веде на початок сторінки
+  await page.getByTestId('mnav-link-work').click();
   await expect(page).toHaveURL(/\/work$/);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });

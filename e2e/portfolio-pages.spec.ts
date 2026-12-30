@@ -1,10 +1,11 @@
 import { test as base, expect, type Page, type Locator } from '@playwright/test';
 import { WIDTHS, eachWidth, checkLayout } from './_helpers/layout-checks';
+import { LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON } from './_helpers/theme';
 
 /** Ключ localStorage, під яким стор зберігає тему і мову. */
 const STORAGE_KEY = 'portfolio-settings';
-/** Фон body у темній темі за токенами макета (#08090D). */
-const BG_DARK = 'rgb(8, 9, 13)';
+/** Фон body у темній темі за токенами макета (#0F1012). */
+const BG_DARK = 'rgb(15, 16, 18)';
 /** Фон body у світлій темі за токенами макета (#F6F6F4). */
 const BG_LIGHT = 'rgb(246, 246, 244)';
 /** Адреса пошти з вимог. */
@@ -18,10 +19,11 @@ const EXT = {
 
 /** Сторінки сайту: адреса, testid, заголовки вкладки EN/UA. */
 const PAGES = [
-  { path: '/', id: 'page-home', en: 'Bohdan Hnidenko — React / Next.js Developer', ua: 'Богдан Гніденко — React / Next.js розробник' },
+  { path: '/', id: 'page-home', en: 'Bohdan Hnidenko — React / Next.js Developer · TypeScript · Vue.js · Node.js', ua: 'Богдан Гніденко — React / Next.js розробник · TypeScript · Vue.js · Node.js' },
   { path: '/work', id: 'page-work', en: 'Work — Bohdan Hnidenko', ua: 'Роботи — Богдан Гніденко' },
   { path: '/about', id: 'page-about', en: 'About — Bohdan Hnidenko', ua: 'Про мене — Богдан Гніденко' },
   { path: '/contact', id: 'page-contact', en: 'Contact — Bohdan Hnidenko', ua: 'Контакти — Богдан Гніденко' },
+  { path: '/ai', id: 'page-ai', en: 'AI — Bohdan Hnidenko', ua: 'AI — Богдан Гніденко' },
 ] as const;
 
 /**
@@ -166,12 +168,12 @@ test.describe('AC-1 сторінки й контент', () => {
     await expect(page.getByTestId('hero-name')).toHaveText(/Bohdan\s*Hnidenko/);
     await expect(page.getByTestId('hero-status')).toHaveText('Open to remote work · Worldwide');
     await expectTexts(page, [
-      'React / Next.js Developer', 'Vue.js · TypeScript', 'Full-Stack',
-      '4 years of commercial TypeScript experience. On a cloud POS platform used by 1,000+ restaurants and stores across Ukraine I built the QR menu / online store with Next.js and the kitchen display system with React. I ship products end to end — FieldQuote is live on the App Store and Google Play.',
-      'Download CV', 'View work', '4 yrs', 'commercial TypeScript experience', '1,000+', 'restaurants and stores on the POS I worked on', '~1 week', 'FieldQuote MVP with my AI agents',
+      'React / Next.js Developer', 'TypeScript', 'Vue.js', 'Node.js',
+      '3.5+ years of commercial React, Next.js and Vue.js. I ship products end to end — from a POS used by 1,000+ venues to my own app in both stores.',
+      'CV', 'View work', '3.5+ yrs', 'commercial experience', '1,000+', 'restaurants and stores on the POS I worked on', '~1 week', 'FieldQuote MVP with my AI agents',
       'English B2 · Ukrainian native', 'SkyService POS', 'POS terminal', 'Catalog render for 1,000+ items in the Vue.js 3 POS terminal.', '10–20 s → <1 s',
       'Own projects', 'FieldQuote', 'Offline-first quotes, invoices and client signatures for contractors.', 'On App Store & Google Play',
-      'Built by me', 'My own team of AI agents', 'Orchestrator, builders, pre-tester and QA: one job each, every change reviewed and tested.',
+      'Built by me', 'My own AI agents', 'A Claude Code team that plans, builds, reviews and tests — plus a daily agent that sorts my Gmail into Telegram.', '6 agents · Gmail → Telegram',
       'Stack', 'React', 'Next.js', 'TypeScript', 'Vue.js 3', 'React Native', 'Node.js', 'PostgreSQL', 'Claude Code',
       'Open to full-time, contract and freelance remote work.', 'I reply within a day.', 'Email me', 'All contacts', '© 2026 Bohdan Hnidenko',
     ]);
@@ -193,7 +195,7 @@ test.describe('AC-1 сторінки й контент', () => {
     await expect(page.getByTestId('cta-band')).toBeVisible();
     await expect(page.getByTestId('work-title')).toHaveText(/Selected\s*work/i);
     await expectTexts(page, [
-      '4 years of commercial TypeScript — from a cloud POS used by 1,000+ restaurants and stores across Ukraine to my own mobile app.',
+      '3.5+ years of commercial work — from a cloud POS used by 1,000+ restaurants and stores across Ukraine to my own mobile app.',
       'May 2023 – Jun 2026', '10–20 s → <1 s', '100+ orders / day / venue', 'Next.js · 1.5 yrs',
       'Restaurants and stores needed a guest-facing storefront for browsing the catalog and ordering.',
       'Storefront pages, product catalog and guest ordering UI built with Next.js, React and TypeScript, integrated with the Node.js REST API.',
@@ -212,7 +214,7 @@ test.describe('AC-1 сторінки й контент', () => {
     ]);
   });
 
-  test('AC-1 [happy] About: анкета, 2 посади, AI-схема, 3 картки, 7 рядків стеку, банер', async ({ page }) => {
+  test('AC-1 [happy] About: анкета, 2 посади, AI-схема, 3 картки, 8 рядків стеку, банер', async ({ page }) => {
     await open(page, '/about');
     await expect(page.getByTestId('page-about')).toBeVisible();
     await expect(page.getByTestId('profile-row')).toHaveCount(4);
@@ -220,29 +222,29 @@ test.describe('AC-1 сторінки й контент', () => {
     await expect(page.getByTestId('ai-flow')).toBeVisible();
     await expect(page.getByTestId('ai-card')).toHaveCount(3);
     await expect(page.getByTestId('ai-tools')).toBeVisible();
-    await expect(page.getByTestId('stack-row')).toHaveCount(7);
+    await expect(page.getByTestId('stack-row')).toHaveCount(8);
     await expect(page.getByTestId('cta-band')).toBeVisible();
     await expect(page.getByTestId('about-title')).toBeVisible();
     await expectTexts(page, [
       'Now', 'FieldQuote — my own app, live on App Store & Google Play', 'Before', 'SkyService POS · May 2023 – Jun 2026 · deputy team lead',
       'Format', 'Remote · full-time, contract, freelance', 'Languages', 'English B2 · Ukrainian native',
       'Experience', '2025 – Present', 'React / React Native Developer', 'Freelance & Own Products',
-      'Own product FieldQuote — live on the App Store and Google Play.',
-      'Client apps under NDA with React, React Native and TypeScript; Cloudflare (Pages) hosting.',
+      'Shipped FieldQuote solo to the App Store and Google Play',
+      'Client projects (under NDA): built web and mobile apps in React, React Native and TypeScript; set up domains, DNS, SSL and Cloudflare Pages hosting.',
       'May 2023 – Jun 2026', 'Frontend / Full-Stack Developer',
-      'Developed the QR menu / online store with Next.js, React and TypeScript (Jan 2025 – Jun 2026).',
-      'Built the kitchen display system (KDS) in React — realtime order screens over WebSockets, 100+ orders a day per venue.',
-      'Built the admin panel and POS terminal with Vue.js 3, incl. the marketplace module end to end.',
-      'Cut POS catalog render time for 1,000+ items from 10–20 s to under 1 s.',
-      'Deputy team lead in a team of four — covered for the team lead, reviewed code, made day-to-day technical decisions.',
-      'Replaced legacy polling with async/await, eliminating race-condition bugs; implemented Google and Apple OAuth 2.0 sign-in.',
-      'AI Workflow', 'My own team of AI agents in Claude Code: a PM / orchestrator plans the work; backend, frontend and mobile agents implement it; a pre-tester reviews and a QA agent tests.',
+      'Built the guest-facing QR menu and online store on Next.js (App Router, Server Components) and TypeScript (Jan 2025 – Jun 2026)',
+      'Built the realtime kitchen display system (KDS) in React and Zustand', '100+ orders a day per venue',
+      'Built the admin panel and POS terminal in Vue.js 3 (Composition API, Pinia)', 'plus the marketplace module',
+      'Cut POS catalog load for 1,000+ items from 10–20 s to under 1 s',
+      'Acted as deputy team lead in a team of four — covered for the lead, reviewed code, made day-to-day technical calls.',
+      'Removed a recurring class of race-condition bugs', 'added Google and Apple OAuth 2.0 sign-in end to end.',
+      'AI-assisted engineering', 'How I build with AI', 'My own team of AI agents in Claude Code: a PM / orchestrator plans the work; backend, frontend and mobile agents implement it; a pre-tester reviews and a QA agent tests.',
       'Plan', 'Build', 'Review', 'Test', 'Verify', 'PM / Orchestrator', 'Backend agent', 'Frontend agent', 'Mobile agent', 'Pre-tester', 'QA agent',
       'Verified by the QA agent', 'Hooks and dedicated rules keep every agent reliable and token-efficient.',
-      'The agents caught and fixed a real bug: a missing OAuth state / CSRF check.',
-      'A routine-automation agent checks my email and monitors project status.',
-      'FieldQuote’s MVP took ~1 week.', 'Tools', 'Gemini', 'ChatGPT', 'Stack',
-      'Query optimization', 'Indexing', 'Claude Code (agent team, hooks, rules)', 'Webpack', 'Postman', 'Vue Router', 'OAuth 2.0 / JWT', 'Chrome DevTools',
+      'The reviewer caught a missing OAuth state check (CSRF) before release.',
+      'Daily Gmail → Telegram agent',
+      'FieldQuote MVP in ~1 week', 'Tools', 'Gemini', 'ChatGPT', 'Stack',
+      'Query optimization', 'Indexing', 'Claude Code (agents, hooks, rules)', 'Webpack', 'Postman', 'Vue Router', 'OAuth 2.0 / JWT',
       'Download CV', 'All contacts',
     ]);
   });
@@ -284,7 +286,8 @@ test.describe('AC-1 сторінки й контент', () => {
         // Увесь текст сторінки
         const text = await bodyText(page);
         for (const bad of ['undefined', 'null', 'NaN', '[object', 'lorem', 'Your photo', 'Твоє фото', '4:5', '3:4']) {
-          expect(text.toLowerCase(), `${lang} ${p.path} містить ${bad}`).not.toContain(bad.toLowerCase());
+          if (bad === 'NaN') expect(text, `${lang} ${p.path} містить NaN`).not.toMatch(/NaN|\b[Nn][Aa][Nn]\b/);
+          else expect(text.toLowerCase(), `${lang} ${p.path} містить ${bad}`).not.toContain(bad.toLowerCase());
         }
       }
     }
@@ -292,7 +295,7 @@ test.describe('AC-1 сторінки й контент', () => {
 
   test('AC-1 [navigation] клієнтська навігація по всіх сторінках без помилок консолі', async ({ page }) => {
     await open(page, '/');
-    for (const id of ['nav-link-work', 'nav-link-about', 'nav-link-contact']) {
+    for (const id of ['nav-link-work', 'nav-link-about', 'nav-link-ai', 'nav-link-contact']) {
       await page.getByTestId(id).click();
     }
     await page.getByTestId('logo-link').click();
@@ -307,7 +310,8 @@ test.describe('AC-1 сторінки й контент', () => {
     const expected: Record<string, Record<string, number>> = {
       '/': { 'home-stat': 3, 'home-work-tile': 2, 'home-ai-tile': 1, 'home-stack-tile': 1, 'home-cta': 1, 'home-email': 1, 'home-links': 1, 'photo-badge': 1, 'home-photo': 1, 'cv-hero': 1, 'view-work': 1 },
       '/work': { 'work-group': 2, 'case-card': 3, 'case-link': 0, 'apps-card': 1, 'app-own': 1, 'app-nda': 1, 'apps-stage': 1, 'cta-band': 1, 'band-primary': 1, 'band-contacts': 1 },
-      '/about': { 'profile-row': 4, 'job': 2, 'ai-card': 3, 'stack-row': 7, 'about-avatar': 1, 'about-photo': 1, 'section-experience': 1, 'section-ai': 1, 'section-stack': 1, 'ai-flow': 1, 'ai-tools': 1, 'cta-band': 1 },
+      '/about': { 'profile-row': 4, 'job': 2, 'ai-card': 3, 'stack-row': 8, 'about-avatar': 1, 'about-photo': 1, 'section-experience': 1, 'section-ai': 1, 'section-stack': 1, 'ai-flow': 1, 'ai-tools': 1, 'cta-band': 1 },
+      '/ai': { 'page-ai': 1, 'section-agents': 1, 'section-courses': 1, 'agent-team': 1, 'agent-team-repo-link': 1, 'agent-team-fieldquote-link': 1, 'agent-team-built': 1, 'agent-gmail': 1, 'agent-gmail-story': 1, 'agent-gmail-compare': 1, 'agent-gmail-compare-note': 1, 'agent-gmail-safety': 1, 'agent-gmail-repo-link': 1, 'cta-band': 1 },
       '/contact': { 'contact-email': 1, 'contact-linkedin': 1, 'contact-github': 1, 'contact-telegram': 1, 'cv-contact': 1 },
     };
     for (const [path, ids] of Object.entries(expected)) {
@@ -324,7 +328,7 @@ test.describe('AC-1 сторінки й контент', () => {
 test.describe('AC-2 навігація', () => {
   test.use({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark', locale: 'en-US' });
 
-  for (const [slug, path, pageId] of [['work', '/work', 'page-work'], ['about', '/about', 'page-about'], ['contact', '/contact', 'page-contact']] as const) {
+  for (const [slug, path, pageId] of [['work', '/work', 'page-work'], ['about', '/about', 'page-about'], ['ai', '/ai', 'page-ai'], ['contact', '/contact', 'page-contact']] as const) {
     test(`AC-2 [happy] десктопний пункт ${slug}: URL, сторінка, aria-current, real href`, async ({ page }) => {
       await open(page, '/');
       // Посилання меню
@@ -339,29 +343,23 @@ test.describe('AC-2 навігація', () => {
       await expect(page.locator('[data-testid^="nav-link-"][aria-current="page"]')).toHaveCount(1);
     });
 
-    test(`AC-2 [happy] пункт бургер-панелі ${slug}: URL, сторінка, aria-current, панель закривається`, async ({ page }) => {
+    test(`AC-2 [happy] пункт мобільного ряду ${slug}: URL, сторінка, aria-current`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 800 });
       await open(page, '/');
-      // Кнопка-бургер
-      await page.getByTestId('menu-toggle').click();
-      // Посилання панелі
-      const link = page.getByTestId(`mmenu-link-${slug}`);
-      await expect(link).toBeVisible();
+      // Пункт ряду вкладок
+      const link = page.getByTestId(`mnav-link-${slug}`);
       await expect(link).toHaveAttribute('href', path);
       await link.click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect(page.getByTestId(pageId)).toBeVisible();
-      await expect(page.getByTestId('mobile-menu')).toBeHidden();
-      // Після повторного відкриття активний лише поточний пункт
-      await page.getByTestId('menu-toggle').click();
-      await expect(page.getByTestId(`mmenu-link-${slug}`)).toHaveAttribute('aria-current', 'page');
-      await expect(page.locator('[data-testid^="mmenu-link-"][aria-current="page"]')).toHaveCount(1);
+      await expect(link).toHaveAttribute('aria-current', 'page');
+      await expect(page.locator('[data-testid^="mnav-link-"][aria-current="page"]')).toHaveCount(1);
     });
   }
 
   test('AC-2 [happy] на Home активний лише пункт Home (aria-current і клас on); лого веде на /', async ({ page }) => {
     await open(page, '/');
-    // Активні пункти десктопного меню на Home (панель бургера теж містить посилання, тому звужуємо вибірку)
+    // Активні пункти десктопного меню на Home (мобільний ряд теж містить посилання, тому звужуємо вибірку)
     await expect(page.locator('[data-testid^="nav-link-"][aria-current="page"]')).toHaveCount(1);
     await expect(page.getByTestId('nav-link-home')).toHaveAttribute('aria-current', 'page');
     await expect(page.getByTestId('logo-link')).toHaveAttribute('href', '/');
@@ -381,28 +379,52 @@ test.describe('AC-2 навігація', () => {
     // Селектор і очікувана адреса кожного внутрішнього посилання Home
     const cases: [Locator, string][] = [];
     await open(page, '/');
-    cases.push([page.getByTestId('view-work'), '/work'], [page.getByTestId('home-ai-tile'), '/about#ai'], [page.getByTestId('home-stack-tile'), '/about#stack'], [page.getByTestId('home-link-contacts'), '/contact']);
+    cases.push([page.getByTestId('view-work'), '/work'], [page.getByTestId('home-ai-tile'), '/ai'], [page.getByTestId('home-stack-tile'), '/about#stack'], [page.getByTestId('home-link-contacts'), '/contact']);
     // Плитки Work ведуть до своїх блоків (home-tile-anchors AC-1)
-    ['/work#work-sky', '/work#work-apps', '/work#work-own'].forEach((h, i) => cases.push([page.getByTestId('home-work-tile').nth(i), h]));
+    ['/work#work-sky', '/work#work-apps'].forEach((h, i) => cases.push([page.getByTestId('home-work-tile').nth(i), h]));
     for (const [loc, href] of cases) {
       await expect(loc).toHaveAttribute('href', href);
       expect(await loc.evaluate((e) => e.tagName)).toBe('A');
     }
     // Реальний перехід по кожній адресі
-    await page.getByTestId('home-work-tile').nth(2).click();
-    await expect(page).toHaveURL(/\/work#work-own$/);
+    await page.getByTestId('home-work-tile').nth(1).click();
+    await expect(page).toHaveURL(/\/work#work-apps$/);
     await page.goBack();
     await page.getByTestId('home-stack-tile').click();
     await expect(page).toHaveURL(/\/about#stack$/);
     await page.goBack();
     await page.getByTestId('home-ai-tile').click();
-    await expect(page.getByTestId('page-about')).toBeVisible();
+    await expect(page).toHaveURL(/\/ai$/);
+    await expect(page.getByTestId('page-ai')).toBeVisible();
     await page.goBack();
     await page.getByTestId('home-link-contacts').click();
     await expect(page.getByTestId('page-contact')).toBeVisible();
   });
 
+  test('AC-2 [happy] меню: 5 пунктів, AI на місці Courses (десктоп і мобільний ряд)', async ({ page }) => {
+    await open(page, '/');
+    // Очікувані адреси пунктів меню по порядку
+    const hrefs = ['/', '/work', '/about', '/ai', '/contact'];
+    for (const [i, href] of hrefs.entries()) await expect(page.getByTestId('nav-desktop').locator('a').nth(i)).toHaveAttribute('href', href);
+    await expect(page.getByTestId('nav-desktop').locator('a')).toHaveCount(hrefs.length);
+    await expect(page.getByTestId('nav-link-ai')).toHaveText('AI');
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect(page.locator('[data-testid^="mnav-link-"]')).toHaveCount(hrefs.length);
+    await expect(page.getByTestId('mnav-link-ai')).toHaveAttribute('href', '/ai');
+  });
+
+  test('AC-2 [navigation] /courses перенаправляє на /ai#courses і не лишається в історії', async ({ page }) => {
+    await open(page, '/about');
+    await page.goto('/courses');
+    await expect(page).toHaveURL(/\/ai#courses$/);
+    await expect(page.getByTestId('section-courses')).toBeInViewport();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
   test('AC-2 [navigation] банери Work і About: «All contacts» -> /contact', async ({ page }) => {
+    // Вимикаємо анімацію появи, щоб клік не влучав у блок під час руху
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const path of ['/work', '/about']) {
       await open(page, path);
       await expect(page.getByTestId('band-contacts')).toHaveAttribute('href', '/contact');
@@ -593,11 +615,13 @@ test.describe('AC-3 прямі посилання', () => {
   });
 
   test('AC-3 [state] друга вкладка з тією ж адресою: тема і мова спільні', async ({ page, context }) => {
-    await open(page, '/about', { lang: 'ua', theme: 'light' });
+    // Тема, яку сайт має показати: світла лише коли вона увімкнена
+    const theme = LIGHT_THEME_ENABLED ? 'light' : 'dark';
+    await open(page, '/about', { lang: 'ua', theme });
     // Друга вкладка того ж контексту (спільний localStorage)
     const p2 = await context.newPage();
     await p2.goto('/work');
-    await expect(p2.getByTestId('app-root')).toHaveAttribute('data-theme', 'light');
+    await expect(p2.getByTestId('app-root')).toHaveAttribute('data-theme', theme);
     await expect(p2.getByTestId('lang-ua')).toHaveAttribute('aria-pressed', 'true');
     await expect(p2).toHaveTitle(PAGES[1].ua);
   });
@@ -610,13 +634,14 @@ test.describe('AC-4 мова', () => {
 
   /** UA-тексти для перевірки на кожній сторінці. */
   const UA: Record<string, string[]> = {
+    '/ai': ['AI у моїй роботі', 'Роботи', 'Про мене', 'Контакти'],
     '/': [
-      'Роботи', 'Про мене', 'Контакти', 'Завантажити CV', 'Відкритий до віддаленої роботи', 'Богдан', 'Гніденко', 'React / Next.js розробник', 'Vue.js · TypeScript', 'Full-Stack',
-      '4 роки комерційного досвіду з TypeScript. На хмарній POS-платформі, якою користуються 1 000+ ресторанів і магазинів в Україні, я створив QR-меню / онлайн-магазин на Next.js і систему кухонних екранів (KDS) на React. Випускаю продукти від початку до кінця — FieldQuote уже в App Store і Google Play.',
-      'Мої роботи', '4 роки', 'комерційного досвіду з TypeScript', '1 000+', 'ресторанів і магазинів на POS, над яким я працював', '~7 днів', 'MVP FieldQuote з AI-агентами',
+      'Роботи', 'Про мене', 'Контакти', 'CV', 'Відкритий до віддаленої роботи', 'Богдан', 'Гніденко', 'React / Next.js розробник', 'TypeScript', 'Vue.js', 'Node.js',
+      '3,5+ роки комерційної розробки на React, Next.js і Vue.js. Роблю продукти від початку до релізу — від POS для 1 000+ закладів до власного застосунку в обох сторах.',
+      'Мої роботи', '3,5+ роки', 'комерційного досвіду', '1 000+', 'ресторанів і магазинів на POS, над яким я працював', '~7 днів', 'MVP FieldQuote з AI-агентами',
       'POS-термінал', 'Рендер каталогу з 1 000+ позицій у POS-терміналі на Vue.js 3.', '10–20 с → <1 с', 'Власні проєкти', 'FieldQuote',
-      'Офлайн-кошториси, інвойси та підпис клієнта для контракторів.', 'В App Store і Google Play', 'Моя розробка', 'Моя команда AI-агентів',
-      'Оркестратор, розробники, пре-тестер і QA: у кожного одна роль, кожна зміна перевірена й протестована.',
+      'Офлайн-кошториси, інвойси та підпис клієнта для контракторів.', 'В App Store і Google Play', 'Моя розробка', 'Мої власні AI-агенти',
+      'Команда в Claude Code, що планує, пише, перевіряє й тестує, і щоденний агент, що сортує мій Gmail у Telegram.', '6 агентів · Gmail → Telegram',
       'Відкритий до повної зайнятості, контракту та фрилансу', 'віддалено.', 'Відповідаю протягом доби.', 'Написати на email', 'Усі контакти',
     ],
     '/work': [
@@ -649,12 +674,12 @@ test.describe('AC-4 мова', () => {
       for (const en of ['Download CV', 'Skip to content', 'Open to full-time', 'I reply within a day', 'commercial experience', 'Email me', 'All contacts']) {
         expect(text, `англійське «${en}» лишилось`).not.toContain(en);
       }
-      await expect(page.getByTestId('theme-toggle')).toHaveAttribute('aria-label', 'Змінити тему');
+      if (LIGHT_THEME_ENABLED) await expect(page.getByTestId('theme-toggle')).toHaveAttribute('aria-label', 'Змінити тему');
       await expect(page.getByTestId('skip-link')).toHaveText('Перейти до змісту');
       await page.getByTestId('lang-en').click();
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       await expect(page).toHaveTitle(p.en);
-      await expect(page.getByTestId('theme-toggle')).toHaveAttribute('aria-label', 'Toggle color theme');
+      if (LIGHT_THEME_ENABLED) await expect(page.getByTestId('theme-toggle')).toHaveAttribute('aria-label', 'Toggle color theme');
     });
   }
 
@@ -662,7 +687,7 @@ test.describe('AC-4 мова', () => {
     await open(page, '/', { lang: 'ua' });
     await expect(page.getByTestId('home-stat')).toHaveCount(3);
     await expect(page.getByTestId('home-stat').nth(2)).toContainText('~7 днів');
-    await expect(page.getByTestId('home-stat').nth(0)).toContainText('4 роки');
+    await expect(page.getByTestId('home-stat').nth(0)).toContainText('3,5+');
     await expect(page.getByTestId('home-stat').nth(1)).toContainText('1 000+');
     await expect(page.getByTestId('case-title')).toHaveCount(0);
   });
@@ -709,7 +734,7 @@ test.describe('AC-4 мова', () => {
   test('AC-4 [state] стор зберігає лише theme і lang', async ({ page }) => {
     await open(page, '/');
     await page.getByTestId('lang-ua').click();
-    await page.getByTestId('theme-toggle').click();
+    if (LIGHT_THEME_ENABLED) await page.getByTestId('theme-toggle').click();
     // Збережений стан або стилі елемента
     const s = await stored(page);
     expect(Object.keys(s!.state).sort()).toEqual(['lang', 'theme']);
@@ -760,7 +785,7 @@ test.describe('AC-4 мова', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
     await page.getByTestId('nav-link-about').click();
     await expect(page.getByTestId('page-about')).toBeVisible();
-    await page.getByTestId('theme-toggle').click();
+    if (LIGHT_THEME_ENABLED) await page.getByTestId('theme-toggle').click();
   });
 });
 
@@ -771,6 +796,7 @@ test.describe('AC-5 тема', () => {
 
   for (const p of PAGES) {
     test(`AC-5 [happy] ${p.path}: перемикач dark -> light -> dark, data-theme, іконки, фон`, async ({ page }) => {
+      test.skip(!LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
       await open(page, p.path, { theme: 'dark' });
       // Фон body і атрибути в поточний момент
       const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -792,10 +818,11 @@ test.describe('AC-5 тема', () => {
   }
 
   test('AC-5 [navigation] тема зберігається при переходах, Назад і після перезавантаження', async ({ page }) => {
+    test.skip(!LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
     await open(page, '/');
     await page.getByTestId('theme-toggle').click();
     await expect(page.getByTestId('app-root')).toHaveAttribute('data-theme', 'light');
-    for (const id of ['nav-link-work', 'nav-link-about', 'nav-link-contact']) {
+    for (const id of ['nav-link-work', 'nav-link-about', 'nav-link-ai', 'nav-link-contact']) {
       await page.getByTestId(id).click();
       await expect(page.getByTestId('app-root')).toHaveAttribute('data-theme', 'light');
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -809,6 +836,7 @@ test.describe('AC-5 тема', () => {
   });
 
   test('AC-5 [happy] тема й мова незалежні: зміна теми не скидає мову і навпаки', async ({ page }) => {
+    test.skip(!LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
     await open(page, '/work');
     await page.getByTestId('lang-ua').click();
     await page.getByTestId('theme-toggle').click();
@@ -826,13 +854,14 @@ test.describe('AC-5 тема', () => {
       // Сторінка в окремому контексті
       const p = await ctx.newPage();
       await p.goto('/contact');
-      await expect(p.getByTestId('app-root')).toHaveAttribute('data-theme', scheme);
-      await expect(p.locator('html')).toHaveAttribute('data-theme', scheme);
+      await expect(p.getByTestId('app-root')).toHaveAttribute('data-theme', LIGHT_THEME_ENABLED ? scheme : 'dark');
+      await expect(p.locator('html')).toHaveAttribute('data-theme', LIGHT_THEME_ENABLED ? scheme : 'dark');
       await ctx.close();
     }
   });
 
   test('AC-5 [state] збережена тема має пріоритет над системною', async ({ browser }) => {
+    test.skip(!LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
     // Окремий контекст браузера
     const ctx = await browser.newContext({ colorScheme: 'dark' });
     // Сторінка в окремому контексті
@@ -845,6 +874,7 @@ test.describe('AC-5 тема', () => {
 
   for (const theme of ['light', 'dark'] as const) {
     test(`AC-5 [interrupt] без блимання: до запуску React на прямому /about тема ${theme} вже на html і фон правильний`, async ({ page }) => {
+      test.skip(theme === 'light' && !LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
       await open(page, '/about', { theme });
       // Блокуємо JS-бандл: перевіряємо лише inline-скрипт з index.html
       await page.route(/\/src\/main\.tsx|\/assets\/.*\.js/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
@@ -857,6 +887,7 @@ test.describe('AC-5 тема', () => {
   }
 
   test('AC-5 [boundary] швидке багаторазове перемикання теми: стан узгоджений скрізь', async ({ page }) => {
+    test.skip(!LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
     await open(page, '/', { theme: 'dark' });
     for (let i = 0; i < 7; i++) await page.getByTestId('theme-toggle').click();
     // Після 7 кліків із dark має бути light
@@ -867,7 +898,9 @@ test.describe('AC-5 тема', () => {
   });
 
   test('AC-5 [negative] контраст: основний текст не збігається з фоном у обох темах на кожній сторінці', async ({ page }) => {
-    for (const theme of ['dark', 'light'] as const) {
+    // Теми, доступні відвідувачу
+    const themes = LIGHT_THEME_ENABLED ? (['dark', 'light'] as const) : (['dark'] as const);
+    for (const theme of themes) {
       await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [STORAGE_KEY, JSON.stringify({ state: { theme, lang: 'en' }, version: 0 })]);
       for (const p of PAGES) {
         await page.goto(p.path);
@@ -1131,11 +1164,13 @@ test.describe('AC-8 адаптив', () => {
       });
     });
 
-    test(`AC-8 [responsive] ${p.path} UA light на всіх ширинах`, async ({ page }, testInfo) => {
-      await open(page, p.path, { lang: 'ua', theme: 'light' });
+    // Тема для UA-перевірки розкладки
+    const uaTheme = LIGHT_THEME_ENABLED ? 'light' : 'dark';
+    test(`AC-8 [responsive] ${p.path} UA ${uaTheme} на всіх ширинах`, async ({ page }, testInfo) => {
+      await open(page, p.path, { lang: 'ua', theme: uaTheme });
       await eachWidth(page, WIDTHS.deep, async (w) => {
         await settle(page);
-        await checkLayout(page, testInfo, { name: `${p.id}-ua-light-${w}`, ignore: p.path === '/contact' ? IGNORE_STICKY_CONTACT : IGNORE_PHONES });
+        await checkLayout(page, testInfo, { name: `${p.id}-ua-${uaTheme}-${w}`, ignore: p.path === '/contact' ? IGNORE_STICKY_CONTACT : IGNORE_PHONES });
       });
     });
   }
@@ -1165,47 +1200,43 @@ test.describe('AC-8 адаптив', () => {
     await checkLayout(page, testInfo, { name: 'home-hostile-320' });
   });
 
-  test('AC-8 [happy] навігація: ≤900 видно бургер і ховається nav-desktop; >900 навпаки', async ({ page }) => {
+  test('AC-8 [happy] навігація: ≤900 видно ряд вкладок і ховається nav-desktop; >900 навпаки', async ({ page }) => {
     await open(page, '/work');
     for (const w of [320, 390, 720, 768, 900]) {
       await page.setViewportSize({ width: w, height: 800 });
-      await expect(page.getByTestId('menu-toggle'), `@${w}`).toBeVisible();
+      await expect(page.getByTestId('nav-mobile'), `@${w}`).toBeVisible();
       await expect(page.getByTestId('nav-desktop'), `@${w}`).toBeHidden();
     }
     for (const w of [901, 1024, 1440]) {
       await page.setViewportSize({ width: w, height: 800 });
       await expect(page.getByTestId('nav-desktop'), `@${w}`).toBeVisible();
-      await expect(page.getByTestId('menu-toggle'), `@${w}`).toBeHidden();
+      await expect(page.getByTestId('nav-mobile'), `@${w}`).toBeHidden();
     }
   });
 
-  test('AC-8 [happy] CV-кнопка в хедері: «CV» на ≤720, «Download CV» на >720', async ({ page }) => {
+  test('AC-8 [happy] CV-кнопка в хедері: «CV» на всіх ширинах', async ({ page }) => {
     await open(page, '/');
-    for (const [w, text] of [[320, 'CV'], [390, 'CV'], [720, 'CV'], [721, 'Download CV'], [1024, 'Download CV'], [1440, 'Download CV']] as const) {
+    for (const w of [320, 390, 720, 721, 1024, 1440]) {
       await page.setViewportSize({ width: w, height: 800 });
       await expect(page.getByTestId('cv-header'), `@${w}`).toBeVisible();
-      expect((await page.getByTestId('cv-header').innerText()).trim(), `@${w}`).toBe(text);
+      expect((await page.getByTestId('cv-header').innerText()).trim(), `@${w}`).toBe('CV');
     }
   });
 
-  test('AC-8 [navigation] мобільна навігація 390 на кожній сторінці: через бургер досяжні всі пункти, активний виділено', async ({ page }) => {
+  test('AC-8 [navigation] мобільна навігація 390: через ряд вкладок досяжні всі пункти, активний виділено', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await open(page, '/');
-    for (const slug of ['work', 'about', 'contact']) {
-      // Відкриваємо панель і беремо пункт
-      await page.getByTestId('menu-toggle').click();
-      // Пункт панелі
-      const link = page.getByTestId(`mmenu-link-${slug}`);
+    for (const slug of ['work', 'about', 'ai', 'contact']) {
+      // Пункт ряду
+      const link = page.getByTestId(`mnav-link-${slug}`);
+      await link.scrollIntoViewIfNeeded();
       // Розміри цілі натискання
       const b = (await link.boundingBox())!;
       expect(b.height).toBeGreaterThanOrEqual(44);
-      expect(b.x).toBeGreaterThanOrEqual(0);
-      expect(b.x + b.width).toBeLessThanOrEqual(390);
       await link.click();
       await expect(page.getByTestId(`page-${slug}`)).toBeVisible();
-      await page.getByTestId('menu-toggle').click();
-      await expect(page.getByTestId(`mmenu-link-${slug}`)).toHaveAttribute('aria-current', 'page');
-      await page.getByTestId('menu-toggle').click();
+      await expect(link).toHaveAttribute('aria-current', 'page');
+      await expect(link).toBeInViewport({ ratio: 0.99 });
     }
   });
 
@@ -1229,7 +1260,7 @@ test.describe('AC-8 адаптив', () => {
     await open(page, '/');
     // Горизонтальні позиції плиток робіт
     const xs: number[] = [];
-    for (let i = 0; i < 3; i++) xs.push((await page.getByTestId('home-work-tile').nth(i).boundingBox())!.x);
+    for (let i = 0; i < 2; i++) xs.push((await page.getByTestId('home-work-tile').nth(i).boundingBox())!.x);
     expect(new Set(xs.map((x) => Math.round(x))).size).toBe(1);
     expect(await hOverflow(page)).toBeLessThanOrEqual(0);
   });
@@ -1301,7 +1332,7 @@ test.describe('AC-9 анімації й доступність', () => {
 
   test('AC-9 [navigation] після переходу фокус на main або h1', async ({ page }) => {
     await open(page, '/');
-    for (const slug of ['work', 'about', 'contact']) {
+    for (const slug of ['work', 'about', 'ai', 'contact']) {
       await page.getByTestId(`nav-link-${slug}`).click();
       await expect(page.getByTestId(`page-${slug}`)).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.activeElement?.id === 'main' || document.activeElement?.tagName === 'H1'), { message: slug }).toBe(true);
@@ -1310,11 +1341,12 @@ test.describe('AC-9 анімації й доступність', () => {
     await expect.poll(() => page.evaluate(() => document.activeElement?.id === 'main' || document.activeElement?.tagName === 'H1')).toBe(true);
   });
 
-  test('AC-9 [navigation] фокус на main/h1 і після переходу через лого й внутрішні плитки', async ({ page }) => {
+  test('AC-9 [navigation] фокус на секції якоря після плитки стека і на main/h1 після лого', async ({ page }) => {
     await open(page, '/');
     await page.getByTestId('home-stack-tile').click();
     await expect(page.getByTestId('page-about')).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.activeElement?.id === 'main' || document.activeElement?.tagName === 'H1')).toBe(true);
+    // Перехід по якорю ставить фокус на цільову секцію
+    await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('stack');
     await page.getByTestId('logo-link').click();
     await expect(page.getByTestId('page-home')).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.activeElement?.id === 'main' || document.activeElement?.tagName === 'H1')).toBe(true);

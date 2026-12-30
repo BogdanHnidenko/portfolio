@@ -8,5 +8,5 @@
 | AC-3 | Вигляд іконки | happy | 64 і 16 px | відкрити /favicon.svg, скриншот | BH, заокруглений квадрат | auto (+ перегляд скриншота) |
 | AC-4 | Немає 404 | happy | усі сторінки | слухати відповіді/консоль | немає 404 на favicon | auto |
 | AC-5 | Логотип хедера | happy | / | logo-link | текст BH, href / | auto |
-| Сусідній | Заголовок вкладки EN/UA | happy | lang en/ua | відкрити | заголовок не змінився | auto |
+| Сусідній | Заголовок вкладки EN/UA | happy | lang en/ua | відкрити | поточний заголовок із «TypeScript · Vue.js · Node.js» | auto |
 | Responsive | 3 ширини | responsive | 375/768/1280 | checkLayout | без помилок верстки | auto |

@@ -26,7 +26,7 @@ const DROPPED_KEYS = ['featured', 'allWork', 'openCase', 'teaserGo', 'photoBadge
 const REVIEW_KEYS = ['inReview', 'featStatus', 'googlePlaySoon'];
 
 /** Ключі попередньої односторінкової версії, які більше не потрібні. */
-const LEGACY_KEYS = ['docTitle', 'navApps', 'navAi', 'navStack', 'navExp', 'dirs', 'dirsLabel', 'groupNames', 'groupMeta', 'avatarLabel', 'stackHead', 'navSectionsLabel'];
+const LEGACY_KEYS = ['docTitle', 'navApps', 'navCourses', 'navStack', 'navExp', 'dirs', 'dirsLabel', 'groupNames', 'groupMeta', 'avatarLabel', 'stackHead', 'navSectionsLabel'];
 
 /** Ключі картки курсу на About і плитці агентів, прибрані з появою сторінки Courses. */
 const OLD_COURSE_KEYS = ['courseHomeMeta', 'courseLbl', 'courseIssuer', 'courseText', 'courseVerify'];
@@ -48,7 +48,7 @@ describe('словник', () => {
     for (const dict of Object.values(dictionaries)) {
       expect(dict.istats).toHaveLength(3);
       expect(dict.workTiles).toHaveLength(2);
-      expect(dict.stackKey).toHaveLength(8);
+      expect(dict.stackKey).toHaveLength(10);
       expect(dict.cases).toHaveLength(3);
       expect(dict.prof).toHaveLength(4);
       expect(dict.jobs).toHaveLength(2);
@@ -68,20 +68,30 @@ describe('словник', () => {
     }
   });
 
+  it.each([
+    { dict: dictionaries.en, count: '7', word: 'Seven', design: /design agent/i },
+    { dict: dictionaries.ua, count: '7', word: 'Сім', design: /design-агент/i },
+  ])('рахує й перелічує команду однаково всюди: 7 агентів разом із design ($word)', ({ dict, count, word, design }) => {
+    expect(dict.teaserMetric.startsWith(`${count} `)).toBe(true);
+    expect(dict.aiPage.team.title.startsWith(`${word} `)).toBe(true);
+    for (const text of [dict.aiLead, dict.aiPage.team.text, dict.nDesign]) expect(text).toMatch(design);
+    expect(dict.aiCards[0].text).toContain('design');
+  });
+
   it('має тексти плитки агентів з таблиць дизайну обома мовами', () => {
     // Словники обох мов для порівняння з таблицями дизайну
     const { en, ua } = dictionaries;
     expect(en).toMatchObject({
       teaserLbl: 'Built by me',
       teaserTitle: 'My own AI agents',
-      teaserText: 'A Claude Code team that plans, builds, reviews and tests — plus a daily agent that sorts my Gmail into Telegram.',
-      teaserMetric: '6 agents · Gmail → Telegram',
+      teaserText: 'A Claude Code team that plans, designs, builds, reviews and tests — plus a daily agent that sorts my Gmail into Telegram.',
+      teaserMetric: '7 agents · Gmail → Telegram',
     });
     expect(ua).toMatchObject({
       teaserLbl: 'Моя розробка',
       teaserTitle: 'Мої власні AI-агенти',
-      teaserText: 'Команда в Claude Code, що планує, пише, перевіряє й тестує, і щоденний агент, що сортує мій Gmail у Telegram.',
-      teaserMetric: '6 агентів · Gmail → Telegram',
+      teaserText: 'Команда в Claude Code, що планує, робить дизайн, пише, перевіряє й тестує, і щоденний агент, що сортує мій Gmail у Telegram.',
+      teaserMetric: '7 агентів · Gmail → Telegram',
     });
   });
 
@@ -172,17 +182,45 @@ describe('словник', () => {
   it('має заголовок і досвід з резюме без старого стажу «4 роки»', () => {
     // Словники обох мов
     const { en, ua } = dictionaries;
-    expect(en.hl).toEqual(['React / Next.js Developer', 'TypeScript', 'Vue.js', 'Node.js']);
-    expect(ua.hl).toEqual(['React / Next.js розробник', 'TypeScript', 'Vue.js', 'Node.js']);
+    expect(en.hl).toEqual(['AI Automation / AI Agent Developer', 'Python', 'Node.js', 'TypeScript']);
+    expect(ua.hl).toEqual(['AI Automation / AI Agent розробник', 'Python', 'Node.js', 'TypeScript']);
     expect(en.jobs.map((job) => job.period)).toEqual(['Nov 2025 – Present', 'May 2023 – Jun 2026']);
     expect(ua.jobs.map((job) => job.period)).toEqual(['лист. 2025 – дотепер', 'трав. 2023 – черв. 2026']);
     for (const dict of Object.values(dictionaries)) {
-      expect(dict.jobs.map((job) => job.bullets.length)).toEqual([3, 6]);
+      expect(dict.jobs.map((job) => job.bullets.length)).toEqual([3, 8]);
       // Усі тексти словника з нерозривними пробілами, заміненими на звичайні
       const texts = JSON.stringify(dict).replaceAll('\u00a0', ' ');
       expect(texts).not.toMatch(/(?<![\d.,])4 (years|yrs|роки|років)/i);
       expect(texts).toMatch(/3[.,]5\+/);
     }
+  });
+
+  it('доповнений фактами резюме обома мовами, а наявні деталі лишилися', () => {
+    for (const dict of Object.values(dictionaries)) {
+      // Пункти всіх груп стеку
+      const stack = dict.stack.flatMap((group) => group.items);
+      for (const skill of ['Python', 'SQLite', 'Docker', 'MCP', 'Hermes Agent', 'Prompt engineering', 'Telegram Bot API']) {
+        expect(stack).toContain(skill);
+      }
+      // Наявні деталі, яких немає в резюме, не видалені
+      for (const kept of ['ChatGPT', 'Vuex', 'Webpack']) expect(stack).toContain(kept);
+      expect(dict.summary).toContain('Claude Code');
+      expect(dict.jobs[0]?.place).toContain('SkyService');
+      // Пункти досвіду SkyService одним рядком
+      const sky = dict.jobs[1]?.bullets.join(' ');
+      expect(sky).toContain('POS API');
+      expect(sky).toContain('Python');
+      expect(sky).toContain('SSR');
+      expect(dict.aiCards[0].text).toContain('design');
+      expect(dict.aiCards[0].text).toContain('MCP');
+      expect(dict.aiCards[1].text).toContain('AWS');
+      expect(dict.aiCards[1].proof).toContain('SQLite');
+    }
+  });
+
+  it('підпис кнопки мови починається з видимого коду поточної мови', () => {
+    expect(dictionaries.en.langToggle).toBe('EN, switch to Ukrainian');
+    expect(dictionaries.ua.langToggle).toBe('UA, перемкнути на англійську');
   });
 
   it('не містить номера телефону в жодному тексті', () => {
@@ -193,17 +231,17 @@ describe('словник', () => {
 
   it('має заголовки вкладок для кожної сторінки й коди мови html', () => {
     expect(dictionaries.en.titles).toEqual({
-      home: 'Bohdan Hnidenko — React / Next.js Developer · TypeScript · Vue.js · Node.js',
+      home: 'Bohdan Hnidenko — AI Automation / AI Agent Developer · Python · Node.js · TypeScript',
       work: 'Work — Bohdan Hnidenko',
       about: 'About — Bohdan Hnidenko',
-      courses: 'Courses — Bohdan Hnidenko',
+      ai: 'AI — Bohdan Hnidenko',
       contact: 'Contact — Bohdan Hnidenko',
     });
     expect(dictionaries.ua.titles).toEqual({
-      home: 'Богдан Гніденко — React / Next.js розробник · TypeScript · Vue.js · Node.js',
+      home: 'Богдан Гніденко — AI Automation / AI Agent розробник · Python · Node.js · TypeScript',
       work: 'Роботи — Богдан Гніденко',
       about: 'Про мене — Богдан Гніденко',
-      courses: 'Курси — Богдан Гніденко',
+      ai: 'AI — Богдан Гніденко',
       contact: 'Контакти — Богдан Гніденко',
     });
     expect(htmlLang).toEqual({ en: 'en', ua: 'uk' });

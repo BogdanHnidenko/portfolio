@@ -7,6 +7,20 @@ export const FIELDQUOTE_GOOGLE_PLAY_HREF = 'https://play.google.com/store/apps/d
 /** Сайт застосунку FieldQuote. */
 export const FIELDQUOTE_SITE_HREF = 'https://fieldquote.org/';
 
+/** Зовнішня адреса FieldQuote: ідентифікатор майданчика, його назва (однакова для всіх мов) та URL. */
+export interface FieldQuoteLink {
+  id: 'appStore' | 'googlePlay' | 'site';
+  name: string;
+  href: string;
+}
+
+/** Усі зовнішні адреси FieldQuote в порядку показу: App Store → Google Play → сайт. */
+export const FIELDQUOTE_LINKS: readonly FieldQuoteLink[] = [
+  { id: 'appStore', name: 'App Store', href: FIELDQUOTE_APP_STORE_HREF },
+  { id: 'googlePlay', name: 'Google Play', href: FIELDQUOTE_GOOGLE_PLAY_HREF },
+  { id: 'site', name: 'fieldquote.org', href: FIELDQUOTE_SITE_HREF },
+];
+
 /** Позиція телефона в сцені картки застосунків: лівий, центральний або правий. */
 export type AppScreenPosition = 'left' | 'center' | 'right';
 

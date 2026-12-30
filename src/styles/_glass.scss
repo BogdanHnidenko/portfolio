@@ -1,0 +1,113 @@
+// Рецепти «рідкого скла»: картки (без backdrop-filter), капсули з розмиттям і крапля меню.
+// Значення кольорів беруться з токенів теми (_tokens.scss).
+
+// Обідок 1 px, яскравіший у лівому верхньому й правому нижньому кутах, плюс відблиск за курсором
+// (--mx / --my ставить useRimLight). Малюється на ::after маскою, тож не перехоплює кліки
+@mixin rim {
+  // Кастомні властивості успадковуються: без скидання вкладене скло (бейдж на фото) брало б координати
+  // батьківської плитки й показувало хибний відблиск. Inline-стиль від useRimLight це перекриває
+  --mx: initial;
+  --my: initial;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background:
+      radial-gradient(260px circle at var(--mx, -400px) var(--my, -400px), rgba(255, 255, 255, 0.75), transparent 70%),
+      var(--glass-rim);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+}
+
+// Заливка картки: відблиск поверх напівпрозорого тону; $overlay — кольорове тонування між ними.
+// Для reduced-transparency тон стає суцільним
+@mixin glass-fill($overlay: null) {
+  @if $overlay {
+    background:
+      var(--glass-sheen) border-box,
+      #{$overlay} border-box,
+      var(--glass-tint) border-box;
+  } @else {
+    background:
+      var(--glass-sheen) border-box,
+      var(--glass-tint) border-box;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    @if $overlay {
+      background:
+        #{$overlay} border-box,
+        var(--glass-solid) border-box;
+    } @else {
+      background: var(--glass-solid);
+    }
+  }
+}
+
+// Скляна картка. Без backdrop-filter: за нею лише мʼяке світло й тонка сітка фону, розмиття там майже непомітне, а коштувало б кадрів
+@mixin glass($overlay: null) {
+  position: relative;
+  border: 1px solid transparent;
+  box-shadow:
+    var(--glass-shadow),
+    var(--glass-inner);
+  @include glass-fill($overlay);
+  @include rim;
+}
+
+// Скляна капсула над різким вмістом. Розмиття малює ::before, щоб вкладені елементи (крапля, пункти)
+// не опинялися всередині елемента з backdrop-filter і скло бачило всю сторінку
+@mixin chrome($fill: var(--glass-chrome)) {
+  position: relative;
+  z-index: 0;
+  border: 1px solid transparent;
+  box-shadow:
+    var(--glass-shadow),
+    var(--glass-inner);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    z-index: -1;
+    background:
+      var(--glass-sheen),
+      #{$fill};
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  @include rim;
+
+  // Запасний вигляд без backdrop-filter: суцільна заливка, щоб текст читався
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    &::before {
+      background: var(--glass-solid);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    &::before {
+      background: var(--glass-solid);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+// Крапля під активним пунктом меню: нейтральна напівпрозора пігулка з тонкою межею, без власного розмиття
+@mixin droplet {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}

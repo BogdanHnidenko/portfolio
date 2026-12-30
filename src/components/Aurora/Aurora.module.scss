@@ -1,0 +1,168 @@
+// Живий фон: сітка й три плями світла під графітовим склом. Рух лише transform / opacity, без filter: blur,
+// щоб не гальмувати прокрутку. Паралакс сидить на шарі, власний рух — на вкладеному <i>, тож два transform не конфліктують.
+@use '../../styles/breakpoints' as *;
+
+// sticky, а не fixed: .root є контейнером `page` і в частині браузерів захоплює fixed-нащадків.
+// Відʼємний відступ прибирає фон з потоку, тож сторінка не зсувається
+.aurora {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  margin-bottom: -100vh;
+  margin-bottom: -100lvh;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+// Сітка 64 px, що гасне до країв
+.grid {
+  -webkit-mask: radial-gradient(75% 70% at 50% 38%, #000, transparent);
+  mask: radial-gradient(75% 70% at 50% 38%, #000, transparent);
+
+  i {
+    position: absolute;
+    inset: -64px; // запас на один крок сітки, щоб зсув не відкривав краї
+    background:
+      linear-gradient(var(--grid-live) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(90deg, var(--grid-live) 1px, transparent 1px) 0 0 / 64px 64px;
+  }
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.b1 {
+  left: -14vw;
+  top: -22vh;
+  width: 62vw;
+  height: 62vw;
+  background: radial-gradient(closest-side, var(--light-cool), transparent);
+}
+
+// Єдина тепла пляма
+.b2 {
+  right: -16vw;
+  bottom: -30vh;
+  width: 54vw;
+  height: 54vw;
+  background: radial-gradient(closest-side, var(--light-warm), transparent);
+}
+
+.b3 {
+  left: 34vw;
+  top: 30vh;
+  width: 38vw;
+  height: 38vw;
+  // Нерухомий стан (reduced motion) теж тьмяний: на повній яскравості падає контраст тексту
+  opacity: 0.12;
+  background: radial-gradient(closest-side, var(--light-cool), transparent);
+}
+
+@keyframes gridDrift {
+  to {
+    transform: translate3d(64px, 64px, 0);
+  }
+}
+
+@keyframes lightA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(26vw, 12vh, 0) scale(1.12);
+  }
+  66% {
+    transform: translate3d(10vw, 34vh, 0) scale(0.94);
+  }
+}
+
+@keyframes lightB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  40% {
+    transform: translate3d(-30vw, -16vh, 0) scale(1.1);
+  }
+  70% {
+    transform: translate3d(-12vw, -38vh, 0) scale(0.92);
+  }
+}
+
+@keyframes lightC {
+  0%,
+  100% {
+    transform: translate3d(-14vw, 8vh, 0);
+    opacity: 0.12;
+  }
+  50% {
+    transform: translate3d(16vw, -18vh, 0);
+    opacity: 0.4;
+  }
+}
+
+@include motion {
+  .grid i {
+    animation: gridDrift 16s linear infinite;
+  }
+
+  .b1 {
+    animation: lightA 26s ease-in-out infinite;
+  }
+
+  .b2 {
+    animation: lightB 32s ease-in-out infinite;
+  }
+
+  .b3 {
+    animation: lightC 19s ease-in-out infinite;
+  }
+}
+
+// Паралакс за курсором: лише миша / трекпад
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .layer {
+    transform: translate3d(calc(var(--px, 0) * var(--k)), calc(var(--py, 0) * var(--k)), 0);
+    transition: transform 0.7s $ease-out;
+  }
+
+  // Що ближче шар, то далі він зміщується
+  .grid {
+    --k: 10px;
+  }
+
+  .far {
+    --k: 22px;
+  }
+
+  .near {
+    --k: 44px;
+  }
+}
+
+// Телефон і вузький планшет: лишаються дві великі плями, сітка стоїть. Стоїть після `motion`, щоб перекрити його
+@include narrow {
+  .b3 {
+    display: none;
+  }
+
+  .b1,
+  .b2 {
+    width: 110vw;
+    height: 110vw;
+  }
+
+  .grid i {
+    animation: none;
+  }
+}

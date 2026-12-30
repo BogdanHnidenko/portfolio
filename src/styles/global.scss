@@ -1,6 +1,8 @@
 // Глобальні стилі документа: фон html/body за темою і плавний скрол.
 // Усе, що стосується компонентів, живе в SCSS-модулях.
 @use './tokens' as *;
+@use './tilt';
+@use './page-transitions';
 
 html {
   scroll-behavior: smooth;

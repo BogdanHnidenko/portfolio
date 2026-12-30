@@ -22,6 +22,11 @@
   }
 }
 
+// Висота ряду вкладок під хедером на ≤ 900 px (пілюля 44 px + відступи 8 і 12 px); входить у scroll-margin якорів
+$mobile-nav-height: 64px;
+// Ширина затухання краю прокручуваного ряду вкладок
+$mobile-nav-fade: 28px;
+
 // Анімації вмикаються лише коли користувач не просив зменшити рух
 @mixin motion {
   @media (prefers-reduced-motion: no-preference) {
@@ -29,10 +34,22 @@
   }
 }
 
-// Шрифти макета
-$font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+// Шрифти макета; усі три мають кирилицю, тож EN і UA виглядають однаково
+$font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+// Заголовки та великі числа
+$font-head: $font-sans;
 $font-mono: 'Geist Mono', ui-monospace, monospace;
-$font-serif: 'Instrument Serif', 'Playfair Display', Georgia, serif;
+// Курсивний акцент `.em`
+$font-serif: 'Cormorant', Georgia, serif;
 
 // Крива «м'якого виїзду», яку макет використовує для більшості переходів
 $ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+// Рух сторінок убік між сусідніми вкладками: мʼякий старт і довге гальмування
+$ease-travel: cubic-bezier(0.62, 0.02, 0.12, 1);
+
+// 3D-занурення з головної та на неї: швидкий старт, щоб екран не темнів
+$ease-depth: cubic-bezier(0.32, 0, 0.1, 1);
+
+// Крива з легким перельотом: задній край «краплі» меню наздоганяє і пружно стає на місце
+$ease-drop: cubic-bezier(0.3, 1.35, 0.5, 1);

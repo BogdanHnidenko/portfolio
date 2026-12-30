@@ -1,4 +1,4 @@
-import { ABOUT_ANCHORS, PATHS, withAnchor } from './routes';
+import { AI_ANCHORS, PATHS, withAnchor } from './routes';
 
 /**
  * Куди веде посилання з блоку результату: `internal` — сторінка цього сайту (шлях з якорем, та сама вкладка),
@@ -50,7 +50,7 @@ const RECORDS = [
     issuer: 'Claude Academy · Anthropic',
     issuedAt: '2026-12-08',
     certificateUrl: 'https://academy.claude.com/verify/bbaa5bd422356f9752d446b5a9f035d7',
-    resultLink: { kind: 'internal', path: withAnchor(PATHS.about, ABOUT_ANCHORS.ai) },
+    resultLink: { kind: 'internal', path: withAnchor(PATHS.ai, AI_ANCHORS.agents) },
   },
   {
     id: 'openai-ai-foundations',

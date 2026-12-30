@@ -1,32 +1,43 @@
-// Sticky-хедер: лого, навігація з активним пунктом, перемикачі мови й теми, CV; на ≤ 900 px — бургер і панель меню.
+// Sticky-хедер зі скляних капсул: лого, меню з «краплею», мови, тема, CV; на ≤ 900 px — ряд вкладок під хедером.
 @use '../../styles/breakpoints' as *;
+@use '../../styles/glass' as *;
 
+// Без власного фону, межі й backdrop-filter: інакше капсули всередині бачили б лише хедер, а не сторінку
 .top {
   position: sticky;
   top: 0;
   z-index: 30;
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in oklab, var(--bg) 78%, transparent);
-  backdrop-filter: saturate(160%) blur(16px);
-  -webkit-backdrop-filter: saturate(160%) blur(16px);
+
+  // Згасання вмісту під хедером, щоб між капсулами не миготів текст
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -20px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      color-mix(in srgb, var(--bg) 92%, transparent),
+      color-mix(in srgb, var(--bg) 72%, transparent) 60%,
+      transparent
+    );
+  }
 }
 
 .topIn {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   height: 68px;
 }
 
 // Лого «BH» — посилання на Home
 .mark {
+  @include chrome;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid var(--line2);
-  background: var(--surface);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
   font: 600 13px/1 $font-mono;
   letter-spacing: 0.02em;
   text-decoration: none;
@@ -34,17 +45,32 @@
 }
 
 .nav {
-  display: flex;
-  gap: 4px;
-  margin-left: 12px;
+  @include chrome;
+  // Усі пункти мають ширину найширшого: рівні колонки за max-content
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  flex-shrink: 0;
+  width: max-content;
+  align-items: center;
+  height: 48px;
+  padding: 0 3px;
+  border-radius: 24px;
 
   a {
     position: relative;
-    color: var(--muted);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    height: 40px;
+    padding: 0 17px;
+    border-radius: 20px;
+    color: var(--nav-text);
     text-decoration: none;
     font-size: 14.5px;
-    padding: 12px 14px;
-    border-radius: 10px;
+    font-weight: 500;
     transition:
       color 0.2s,
       background 0.2s;
@@ -52,24 +78,48 @@
 
     &:hover {
       color: var(--text);
-      background: var(--surface);
+    }
+
+    &:hover:not(.on) {
+      background: color-mix(in srgb, var(--text) 6%, transparent);
     }
   }
 
-  // Активна сторінка: світлий текст і оранжеве підкреслення
+  // Активна сторінка: світлий текст, під ним стоїть крапля
   a.on {
     color: var(--text);
+  }
+}
 
-    &::after {
-      content: '';
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 6px;
-      height: 2px;
-      border-radius: 2px;
-      background: var(--accent2);
-    }
+// Крапля: left / right ставить useNavDroplet; поки місце невідоме, її не видно
+.drop {
+  @include droplet;
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  right: 0;
+  border-radius: 20px;
+  pointer-events: none;
+  visibility: hidden;
+
+  &[data-on] {
+    visibility: visible;
+  }
+}
+
+// Передній край біжить швидко, задній наздоганяє — крапля розтягується і збирається
+@include motion {
+  .drop[data-go][data-dir='r'] {
+    transition:
+      right 0.28s $ease-out,
+      left 0.52s $ease-drop;
+  }
+
+  .drop[data-go][data-dir='l'] {
+    transition:
+      left 0.28s $ease-out,
+      right 0.52s $ease-drop;
   }
 }
 
@@ -77,196 +127,182 @@
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
-// Сегментований перемикач EN / UA
-.seg {
-  display: flex;
-  padding: 3px;
-  gap: 2px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-
-  button {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    font: 500 12px/1 $font-mono;
-    padding: 0 11px;
-    min-width: 40px;
-    height: 36px;
-    border-radius: 7px;
-    color: var(--faint);
-    transition:
-      color 0.2s,
-      background 0.2s;
-
-    &:hover {
-      color: var(--text);
-    }
-  }
-
-  button.on {
-    background: var(--surface2);
-    color: var(--text);
-    box-shadow: 0 0 0 1px var(--line2) inset;
-  }
+// Компактна CV у хедері — такої ж висоти, як інші капсули; селектор перекриває `.btn.sm`
+.topAct a.cv {
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 24px;
 }
 
-// Квадратна кнопка-іконка (тема)
+// Кругла кнопка (мова, тема)
 .ibtn {
+  @include chrome;
   appearance: none;
   cursor: pointer;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--muted);
-  transition:
-    color 0.2s,
-    border-color 0.2s;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--nav-text);
+  transition: color 0.2s;
 
   &:hover {
     color: var(--text);
-    border-color: var(--line2);
   }
 }
 
-.short {
+// Код поточної мови всередині круглої кнопки
+.lang {
+  font: 500 12px/1 $font-mono;
+}
+
+// Ряд вкладок (лише ≤ 900 px). Обрізає вміст, що їде вгору «під хедер»; overflow: clip не створює
+// прокручуваного блока і не заважає backdrop-filter скла
+.mnav {
   display: none;
+  overflow: hidden;
+  overflow: clip;
 }
 
-// Кнопка-бургер: видно лише на ≤ 900 px
-.burger {
-  display: none;
-}
-
-// Обгортка панелі: стоїть під хедером з відступами `wrap`; сама не перехоплює кліки
-.menuWrap {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  pointer-events: none;
-}
-
-// Панель бургер-меню у стилі карток: фон, межа, радіус і тінь з токенів теми
-.menu {
-  display: none;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 8px;
-  padding: 10px;
-  // Висота екрана мінус хедер і відступи: на низьких екранах (телефон у ландшафті) панель прокручується сама
-  max-height: calc(100dvh - 96px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--line2);
-  border-radius: 22px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  pointer-events: auto;
-}
-
-// Пункти меню — великі рядки на всю ширину панелі
-.menuNav {
+// Рухома частина ряду; разом із відступами має висоту $mobile-nav-height.
+// Подвійний селектор: вертикальні відступи мають перемагати `padding` з `.wrap` за будь-якого порядку CSS у бандлі
+.mnav .mnavSlide {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  justify-content: center;
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+
+.mnav[data-hidden='true'] .mnavSlide {
+  translate: 0 -100%;
+}
+
+// Стрічка пілюль без власної панелі: за шириною пунктів, але не ширша за екран
+.mnavStrip {
+  min-width: 0;
+  max-width: 100%;
+  pointer-events: auto;
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: $mobile-nav-fade;
+  border-radius: 22px;
+  scrollbar-width: none;
+  // Ширини країв, що затухають; ненульові лише з того боку, де є прихований вміст
+  --fade-start: 0px;
+  --fade-end: 0px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &[data-fade-start] {
+    --fade-start: #{$mobile-nav-fade};
+  }
+
+  &[data-fade-end] {
+    --fade-end: #{$mobile-nav-fade};
+  }
+}
+
+// Окремі пілюлі однакової ширини (найширшого)
+.mnavList {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  width: max-content;
 
   a {
+    position: relative;
     display: flex;
     align-items: center;
-    min-height: 52px;
-    padding: 0 16px;
-    border-radius: 14px;
-    font-size: 17px;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 22px;
+    // Суцільна основа без backdrop-filter: маска стрічки не дає йому бачити сторінку, а вміст під пілюлею
+    // не має проступати крізь текст. Зовнішньої тіні немає: стрічка її обрізала б
+    background:
+      var(--glass-sheen) border-box,
+      var(--glass-solid) border-box;
+    box-shadow: var(--glass-inner);
+    @include rim;
+    color: var(--nav-text);
+    font-size: 14.5px;
     font-weight: 500;
-    color: var(--muted);
+    white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
-    transition:
-      color 0.2s,
-      background 0.2s;
 
     &:hover {
       color: var(--text);
-      background: var(--surface2);
+    }
+
+    // Рамка фокусу всередині пункту, щоб стрічка її не обрізала
+    &:focus-visible {
+      outline-offset: -3px;
     }
   }
 
-  // Активна сторінка — оранжева «пігулка», як активний пункт мобільної навігації макета
-  a.on,
-  a.on:hover {
-    color: var(--on-accent2);
-    background: var(--accent2);
-    font-weight: 600;
-  }
-}
-
-// Рядок налаштувань: мова ліворуч, тема праворуч
-.menuSettings {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 6px 2px;
-  border-top: 1px solid var(--line);
-}
-
-@keyframes menuIn {
-  from {
-    opacity: 0;
-    translate: 0 -6px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
+  // Активна сторінка: сильніша підсвітка й помітніша рамка поверх тієї самої суцільної основи
+  a.on {
+    border-color: var(--glass-ctl-line);
+    background:
+      linear-gradient(var(--glass-ctl-hover), var(--glass-ctl-hover)) border-box,
+      var(--glass-solid) border-box;
+    color: var(--text);
   }
 }
 
 @include motion {
-  .menu {
-    animation: menuIn 0.22s $ease-out;
+  .mnavSlide {
+    transition: translate 0.25s $ease-out;
+  }
+
+  .top::before {
+    transition: bottom 0.25s $ease-out;
   }
 }
 
-// 901–1100: пʼять пунктів щільніші, щоб UA-меню з повною кнопкою CV вміщалося в один рядок
+// 901–1100: пʼять пунктів щільніші, щоб UA-меню вміщалося в один рядок
 @include tablet {
-  .nav {
-    margin-left: 4px;
-    gap: 2px;
-
-    a {
-      padding: 12px 10px;
-    }
-
-    a.on::after {
-      left: 10px;
-      right: 10px;
-    }
+  .nav a {
+    padding: 0 12px;
   }
 }
 
 @include narrow {
-  .nav,
-  .wideOnly {
+  .nav {
     display: none;
   }
 
-  .burger {
-    display: grid;
+  .mnav {
+    display: block;
   }
 
-  // Відкрита панель (без `hidden`) показується лише тут; на > 900 px вона не видна ніколи
-  .menu:not([hidden]) {
-    display: flex;
+  // Порожнє місце схованого ряду пропускає кліки на вміст під ним
+  .top {
+    pointer-events: none;
+  }
+
+  .topIn {
+    pointer-events: auto;
+  }
+
+  // Згасання під хедером вкорочується разом зі схованим рядом
+  .top:has(.mnav[data-hidden='true'])::before {
+    bottom: calc(#{$mobile-nav-height} - 20px);
   }
 }
 
@@ -274,13 +310,5 @@
   .topIn {
     height: 64px;
     gap: 10px;
-  }
-
-  .full {
-    display: none;
-  }
-
-  .short {
-    display: inline;
   }
 }

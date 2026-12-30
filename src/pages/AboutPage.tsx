@@ -3,9 +3,10 @@ import { CtaBand } from '../components/CtaBand/CtaBand';
 import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon } from '../components/icons/Icons';
 import { Photo } from '../components/Photo/Photo';
 import { RouteLink } from '../components/RouteLink/RouteLink';
+import { SectionEyebrow } from '../components/SectionEyebrow/SectionEyebrow';
 import { AGENTS_REPO_HREF, CV_FILENAME, CV_HREF, GMAIL_AGENT_REPO_HREF } from '../data/contacts';
 import { COURSES, type CourseLink } from '../data/courses';
-import { ABOUT_ANCHORS, PATHS, WORK_ANCHORS, withAnchor } from '../data/routes';
+import { ABOUT_ANCHORS, AI_ANCHORS, PATHS, WORK_ANCHORS, withAnchor } from '../data/routes';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import { NB } from '../i18n/nb';
@@ -22,7 +23,7 @@ const AI_CARD_LINKS: readonly [CourseLink, CourseLink, CourseLink] = [
   { kind: 'internal', path: withAnchor(PATHS.work, WORK_ANCHORS.apps) },
 ];
 
-/** Номер (з нуля) результату про AI: його ромбик синій, решта — оранжеві. */
+/** Номер (з нуля) результату про AI: його ромбик має окремий клас. */
 const AI_RESULT_INDEX = 3;
 
 /** Скільки найновіших сертифікатів показує блок AI. */
@@ -34,35 +35,13 @@ const PROOF_ICON_SIZE = 16;
 /** Розмір галочки в печатці сертифіката, px. */
 const SEAL_ICON_SIZE = 14;
 
-/** Пропси надзаголовка секції. */
-interface SectionEyebrowProps {
-  /** Номер секції («01») */
-  index: string;
-  /** Назва секції */
-  title: string;
-}
-
-/**
- * Надзаголовок секції About: номер, риска і назва.
- * @param props - номер і назва секції
- */
-function SectionEyebrow({ index, title }: SectionEyebrowProps) {
-  return (
-    <div className={cx(ui.eyebrow, ui.reveal)}>
-      <span className={ui.ix}>{index}</span>
-      <span className={ui.ln} />
-      {title}
-    </div>
-  );
-}
-
 /**
  * Картка ключового результату: лейбл із ромбиком, «було», велике число з одиницею і пояснення.
- * @param props - тексти результату і чи стосується він AI (синій ромбик)
+ * @param props - тексти результату і чи стосується він AI (клас ромбика)
  */
 function ResultCard({ result, isAi }: { result: ResultItem; isAi: boolean }) {
   return (
-    <article className={cx(ui.card, s.res, ui.reveal)} data-testid="result-item">
+    <article className={cx(ui.card, s.res, ui.reveal)} data-testid="result-item" data-glass data-tilt>
       <div className={s.resK}>
         <span className={cx(ui.grpDot, isAi && s.dotAi)} aria-hidden="true" />
         <span className={ui.lbl}>{result.k}</span>
@@ -127,10 +106,10 @@ function AiCardLink({ link, label }: AiCardLinkProps) {
  */
 function AiCard({ card, link }: { card: AiCardItem; link: CourseLink }) {
   return (
-    <article className={cx(ui.card, s.aiCard, ui.reveal)} data-testid="ai-card">
+    <article className={cx(ui.card, s.aiCard, ui.reveal)} data-testid="ai-card" data-glass data-tilt>
       <span className={s.aiK}>
         <span className={cx(ui.grpDot, s.dotAi)} aria-hidden="true" />
-        <span className={cx(ui.lbl, s.aiLbl)}>{card.k}</span>
+        <span className={ui.lbl}>{card.k}</span>
       </span>
       <h3 className={s.aiH}>{card.title}</h3>
       <p className={s.aiP}>{card.text}</p>
@@ -151,7 +130,7 @@ function AiCard({ card, link }: { card: AiCardItem; link: CourseLink }) {
 }
 
 /**
- * Панель під картками AI: інструменти (з групи AI у стеку) і найновіші сертифікати з переходом на /courses.
+ * Панель під картками AI: інструменти (з групи AI у стеку) і найновіші сертифікати з переходом на /ai#courses.
  */
 function AiToolbox() {
   // Тексти активної мови
@@ -162,7 +141,7 @@ function AiToolbox() {
   const certs = COURSES.filter((course) => isRenderableHref(course.certificateUrl)).slice(0, AI_CERTS_LIMIT);
 
   return (
-    <div className={cx(s.toolbox, ui.reveal)}>
+    <div className={cx(s.toolbox, ui.reveal)} data-glass data-tilt>
       <div className={s.tbCol} data-testid="ai-tools">
         <span className={ui.lbl}>{t.tools}</span>
         <div className={cx(ui.tags, s.toolTags)}>
@@ -197,7 +176,7 @@ function AiToolbox() {
             </li>
           ))}
         </ul>
-        <RouteLink className={cx(ui.lnk, s.allCourses)} to={PATHS.courses} data-testid="ai-courses-link">
+        <RouteLink className={cx(ui.lnk, s.allCourses)} to={withAnchor(PATHS.ai, AI_ANCHORS.courses)} data-testid="ai-courses-link">
           {t.allCourses}
           <ArrowRightIcon />
         </RouteLink>
@@ -218,7 +197,6 @@ export function AboutPage() {
   return (
     <div className={ui.pg} data-testid="page-about">
       <section className={ui.pageHead}>
-        <div className={ui.pageGlow} aria-hidden="true" />
         <div className={cx(ui.wrap, ui.relative)}>
           <div className={s.aboutHead} data-testid="about-head">
             <div>

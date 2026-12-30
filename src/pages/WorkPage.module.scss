@@ -16,6 +16,7 @@
 }
 
 .grpT {
+  font-family: $font-head;
   margin: 0;
   font-size: 24px;
   font-weight: 600;
@@ -27,7 +28,7 @@
 .grpC {
   font: 500 11px/1 $font-mono;
   color: var(--muted);
-  background: var(--surface2);
+  background: var(--glass-ctl);
   padding: 5px 7px;
   border-radius: 6px;
 }
@@ -56,7 +57,6 @@
 .appsCard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  overflow: hidden;
 }
 
 .appsTxt {
@@ -77,7 +77,7 @@
   }
 
   & + & {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--line2);
     padding-bottom: 0;
   }
 }
@@ -129,5 +129,30 @@
 
   .appsTxt {
     padding: 24px 20px;
+  }
+}
+
+// Примітка під кнопками FieldQuote: нейтральна, посилання переноситься на новий рядок, коли не вміщується
+.agentsNote {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 14px 8px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line2);
+  font-size: 14px;
+  line-height: 1.45;
+
+  > span {
+    flex: 1 1 220px;
+  }
+
+  // Два класи перекривають фіксовану висоту `.lnk`, щоб довгий підпис міг переноситися
+  .agentsLink {
+    height: auto;
+    min-height: 44px;
+    margin-right: -6px;
   }
 }

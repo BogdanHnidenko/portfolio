@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { CaseCard, type CaseStepLabels } from '../components/CaseCard/CaseCard';
 import { CtaBand } from '../components/CtaBand/CtaBand';
 import { FieldQuoteActions } from '../components/FieldQuoteActions/FieldQuoteActions';
-import { LockIcon } from '../components/icons/Icons';
+import { ArrowRightIcon, LockIcon } from '../components/icons/Icons';
 import { PhonesStage } from '../components/PhonesStage/PhonesStage';
+import { RouteLink } from '../components/RouteLink/RouteLink';
 import { EMAIL_HREF } from '../data/contacts';
-import { WORK_ANCHORS } from '../data/routes';
+import { AI_ANCHORS, PATHS, WORK_ANCHORS, withAnchor } from '../data/routes';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import ui from '../styles/ui.module.scss';
@@ -83,7 +84,6 @@ export function WorkPage() {
   return (
     <div className={ui.pg} data-testid="page-work">
       <section className={ui.pageHead}>
-        <div className={ui.pageGlow} aria-hidden="true" />
         <div className={cx(ui.wrap, ui.relative)}>
           <div className={cx(ui.eyebrow, ui.rise, ui.d1)}>{t.navWork}</div>
           <h1 className={cx(ui.h1, ui.rise, ui.d2)} data-testid="work-title">
@@ -105,7 +105,7 @@ export function WorkPage() {
           </Group>
 
           <Group anchor={WORK_ANCHORS.apps} title={t.g2} count={APPS_COUNT}>
-            <article className={cx(ui.card, s.appsCard, ui.reveal)} data-testid="apps-card">
+            <article className={cx(ui.card, s.appsCard, ui.reveal)} data-testid="apps-card" data-glass data-tilt>
               <div className={s.appsTxt}>
                 <div className={s.appItem} data-testid="app-own">
                   <div className={s.subL}>
@@ -130,6 +130,17 @@ export function WorkPage() {
                     ))}
                   </div>
                   <FieldQuoteActions />
+                  <div className={s.agentsNote}>
+                    <span>{t.workAgentsNote}</span>
+                    <RouteLink
+                      className={cx(ui.lnk, s.agentsLink)}
+                      to={withAnchor(PATHS.ai, AI_ANCHORS.agents)}
+                      data-testid="work-fieldquote-agents-link"
+                    >
+                      {t.workAgentsLink}
+                      <ArrowRightIcon />
+                    </RouteLink>
+                  </div>
                 </div>
                 <div className={s.appItem} data-testid="app-nda">
                   <div className={s.subL}>

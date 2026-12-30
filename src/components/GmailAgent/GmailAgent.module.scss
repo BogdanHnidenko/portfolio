@@ -1,0 +1,312 @@
+// Агент Gmail → Telegram: історія з трьох кроків, графіки порівняння та панель захисту.
+@use '../../styles/breakpoints' as *;
+@use '../../styles/glass' as *;
+
+// Ширина панелі історії, з якої кроки стають у три колонки
+$story-wide: 760px;
+
+// Без overflow: hidden, щоб не обрізати обвідку фокуса
+.panel {
+  @include glass;
+  border-radius: 24px;
+  padding: 32px 36px;
+
+  h4 {
+    font-family: $font-head;
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.028em;
+  }
+}
+
+.story {
+  margin-top: 28px;
+  container: story / inline-size;
+}
+
+.steps {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: var(--line2);
+  }
+}
+
+.step {
+  position: relative;
+  padding-left: 26px;
+
+  // Точка кроку: «було» й «переїзд» — сірий контур, «тепер» — біла заливка
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--glass-solid);
+    box-shadow: 0 0 0 1.5px var(--faint);
+  }
+
+  &:nth-child(3)::before {
+    background: var(--text);
+    box-shadow: 0 0 0 1.5px var(--text);
+  }
+
+  // Два класи перекривають кегль заголовка панелі
+  .steps & h4 {
+    margin-top: 12px;
+    font-size: 18px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 8px 0 0;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  &:nth-child(3) p {
+    color: var(--text);
+  }
+}
+
+.step .stepTags {
+  margin-top: 14px;
+}
+
+@container story (min-width: #{$story-wide}) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+
+    &::before {
+      left: 4px;
+      right: 4px;
+      top: 4px;
+      bottom: auto;
+      width: auto;
+      height: 1px;
+      background: var(--line2);
+    }
+  }
+
+  .step {
+    padding: 26px 0 0;
+
+    &::before {
+      top: 0;
+    }
+  }
+}
+
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.metric {
+  margin: 0;
+
+  & + & {
+    padding-top: 28px;
+    border-top: 1px solid var(--line2);
+  }
+
+  figcaption {
+    font-family: $font-head;
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+}
+
+.rows {
+  margin: 18px 0 0;
+  display: grid;
+  gap: 18px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  row-gap: 8px;
+  align-items: baseline;
+
+  dt {
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font: 500 12px/1.4 $font-mono;
+    color: var(--faint);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.value {
+  font-family: $font-head;
+  text-align: right;
+  white-space: nowrap;
+  font-size: 24px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+// Доріжка без заливки: інакше контраст смуги замалий
+.bar {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 12px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--line2);
+  overflow: hidden;
+}
+
+.solid,
+.range {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  min-width: 4px;
+  border-radius: 4px;
+  background: var(--faint);
+}
+
+.range {
+  opacity: 0.45;
+}
+
+// Поточний варіант: значення акцентне (результат), смуга біла
+.row.now {
+  dt {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .value {
+    color: var(--accent2-text);
+  }
+
+  .solid,
+  .range {
+    background: var(--text);
+  }
+}
+
+// Примітка притиснута донизу панелі
+.note {
+  margin: auto 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line2);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.panel.safety {
+  display: flex;
+  flex-direction: column;
+
+  p {
+    margin: 10px 0 0;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+}
+
+.shield {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line2);
+  color: var(--text);
+  margin-bottom: 20px;
+}
+
+// Список розтягується, щоб заповнити висоту сусідньої панелі
+.checks {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+
+  li {
+    flex: 1 0 auto;
+    align-content: center;
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line2);
+    font-size: 15px;
+    line-height: 1.45;
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+
+  svg {
+    margin-top: 3px;
+    color: var(--text);
+  }
+}
+
+@include narrow {
+  .duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@include phone {
+  .panel {
+    padding: 22px 20px;
+  }
+}

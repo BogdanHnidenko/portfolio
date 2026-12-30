@@ -46,6 +46,9 @@ describe('AiFlow', () => {
     labels.forEach((label, i) => {
       expect(steps[i]).toHaveTextContent(label);
     });
+    // Design-агент працює на етапі планування, поруч з оркестратором
+    expect(steps[0]).toHaveTextContent(t.nPm);
+    expect(steps[0]).toHaveTextContent(t.nDesign);
     expect(steps[1]).toHaveTextContent(t.nBack);
     expect(steps[1]).toHaveTextContent(t.nFront);
     expect(steps[1]).toHaveTextContent(t.nMobile);
@@ -55,7 +58,7 @@ describe('AiFlow', () => {
 
 describe('стилі AiFlow', () => {
   it('кроки не мають фіксованої ширини в px, лише гнучку базу й мінімум', () => {
-    for (const selector of ['.node', '.node.done', '.grp']) {
+    for (const selector of ['.node', '.node.done', '.grp', '.grp.lead']) {
       // Тіло правила кроку верхнього рівня
       const rule = topLevelRule(selector);
       expect(rule, selector).not.toBe('');
