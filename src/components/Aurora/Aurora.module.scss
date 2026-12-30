@@ -1,0 +1,125 @@
+// Фон Aurora: радіальні градієнти без filter: blur, рух лише через transform і лише на > 900 px.
+@use '../../styles/breakpoints' as *;
+
+// sticky, а не fixed: .root є контейнером `page` і в частині браузерів захоплює fixed-нащадків.
+// Відʼємний відступ прибирає фон з потоку, тож сторінка не зсувається
+.aurora {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  margin-bottom: -100vh;
+  margin-bottom: -100lvh;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    border-radius: 50%;
+  }
+}
+
+// Відсотки в color-mix — частки від піку токена, щоб світла тема слабшала пропорційно
+.warm {
+  width: 900px;
+  height: 900px;
+  right: -180px;
+  top: -330px;
+  background: radial-gradient(
+    closest-side,
+    var(--aur-warm),
+    color-mix(in srgb, var(--aur-warm) 77.3%, transparent) 35%,
+    color-mix(in srgb, var(--aur-warm) 29.5%, transparent) 65%,
+    color-mix(in srgb, var(--aur-warm) 6.8%, transparent) 86%,
+    transparent
+  );
+}
+
+.cool {
+  width: 1000px;
+  height: 1000px;
+  left: -360px;
+  top: 60px;
+  background: radial-gradient(
+    closest-side,
+    var(--aur-cool),
+    color-mix(in srgb, var(--aur-cool) 70.8%, transparent) 35%,
+    color-mix(in srgb, var(--aur-cool) 27.1%, transparent) 65%,
+    color-mix(in srgb, var(--aur-cool) 6.3%, transparent) 86%,
+    transparent
+  );
+}
+
+.low {
+  width: 760px;
+  height: 760px;
+  left: 44%;
+  top: 52%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--aur-warm) 77.3%, transparent),
+    color-mix(in srgb, var(--aur-warm) 50%, transparent) 35%,
+    color-mix(in srgb, var(--aur-warm) 18.2%, transparent) 65%,
+    color-mix(in srgb, var(--aur-warm) 4.5%, transparent) 86%,
+    transparent
+  );
+}
+
+@keyframes driftWarm {
+  to {
+    transform: translate3d(-220px, 130px, 0) scale(1.12);
+  }
+}
+
+@keyframes driftCool {
+  to {
+    transform: translate3d(240px, -120px, 0) scale(0.9);
+  }
+}
+
+@keyframes driftLow {
+  to {
+    transform: translate3d(-300px, -150px, 0) scale(1.18);
+  }
+}
+
+// Рух лише на широких екранах: на телефоні фон стоїть і не навантажує прокрутку
+@include motion {
+  @container page (min-width: 901px) {
+    .warm {
+      animation: driftWarm 26s ease-in-out infinite alternate;
+    }
+
+    .cool {
+      animation: driftCool 32s ease-in-out infinite alternate;
+    }
+
+    .low {
+      animation: driftLow 38s ease-in-out infinite alternate;
+    }
+  }
+}
+
+@include narrow {
+  .warm {
+    width: 640px;
+    height: 640px;
+    right: -260px;
+    top: -180px;
+  }
+
+  .cool {
+    width: 680px;
+    height: 680px;
+    left: -380px;
+    top: 34%;
+  }
+
+  .low {
+    width: 520px;
+    height: 520px;
+    left: 38%;
+    top: 66%;
+  }
+}

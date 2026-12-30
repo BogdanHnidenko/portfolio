@@ -1,6 +1,7 @@
 // Сторінка About: шапка з анкетою й фото, Summary, ключові результати, таймлайн досвіду, картки AI-проєктів,
 // панель інструментів і сертифікатів, рядки стеку.
 @use '../styles/breakpoints' as *;
+@use '../styles/glass' as *;
 
 .aboutHead {
   display: grid;
@@ -115,6 +116,7 @@
 }
 
 .resV {
+  font-family: $font-head;
   font-size: 48px;
   line-height: 1;
   font-weight: 600;
@@ -166,6 +168,7 @@
 }
 
 .tlRole {
+  font-family: $font-head;
   font-size: 24px;
   line-height: 1.2;
   letter-spacing: -0.03em;
@@ -235,6 +238,7 @@
 }
 
 .aiH {
+  font-family: $font-head;
   margin: 2px 0 0;
   font-size: 20px;
   line-height: 1.25;
@@ -284,13 +288,11 @@
 
 // Панель «інструменти + сертифікати»: як картка, але без підйому при наведенні
 .toolbox {
+  @include glass;
   margin-top: 16px;
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  border: 1px solid var(--line);
   border-radius: 24px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
 }
 
 .tbCol {
@@ -301,7 +303,7 @@
   min-width: 0;
 
   & + & {
-    border-left: 1px solid var(--line);
+    border-left: 1px solid var(--line2);
   }
 }
 
@@ -313,9 +315,9 @@
   padding: 6px 13px;
   font-size: 13px;
   line-height: 1.3;
+  border-radius: 17px;
   white-space: normal;
   color: var(--text);
-  background: var(--surface);
 }
 
 .certs {
@@ -324,7 +326,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line2);
 }
 
 // Рядок сертифіката: печатка, назва з видавцем, стрілка
@@ -335,13 +337,13 @@
   align-items: center;
   min-height: 56px;
   padding: 8px 8px 8px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line2);
   text-decoration: none;
   color: var(--text);
   transition: background 0.2s;
 
   &:hover {
-    background: var(--surface2);
+    background: var(--glass-ctl);
   }
 
   &:hover .certArr {
@@ -422,9 +424,9 @@
     padding: 6px 13px;
     font-size: 13px;
     line-height: 1.3;
+    border-radius: 17px;
     white-space: normal;
     color: var(--text);
-    background: var(--surface);
   }
 }
 
@@ -442,7 +444,7 @@
   // Колонки одна під одною: розділювач стає горизонтальним
   .tbCol + .tbCol {
     border-left: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--line2);
   }
 
   .aboutPhoto {

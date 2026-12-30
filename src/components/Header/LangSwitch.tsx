@@ -16,14 +16,16 @@ export interface LangSwitchProps {
   testIdPrefix: 'lang' | 'menu-lang';
   /** Додатковий клас обгортки (наприклад, приховування на вузьких екранах) */
   className?: string;
+  /** Чи стоїть перемикач окремою скляною капсулою (хедер); у панелі меню — ні, бо скло в склі не вкладається */
+  glass?: boolean;
 }
 
 /**
  * Сегментований перемикач EN / UA: змінює мову в глобальному сторі, активна кнопка має `aria-pressed`.
  * Той самий контрол стоїть у хедері й у панелі бургер-меню.
- * @param props - префікс data-testid і додатковий клас
+ * @param props - префікс data-testid, додатковий клас і чи це скляна капсула
  */
-export function LangSwitch({ testIdPrefix, className }: LangSwitchProps) {
+export function LangSwitch({ testIdPrefix, className, glass }: LangSwitchProps) {
   // Тексти активної мови: підпис групи кнопок
   const t = useT();
   // Активна мова — для aria-pressed і підсвітки кнопок
@@ -32,7 +34,7 @@ export function LangSwitch({ testIdPrefix, className }: LangSwitchProps) {
   const setLang = useSettings((state) => state.setLang);
 
   return (
-    <div className={cx(s.seg, className)} role="group" aria-label={t.langLabel}>
+    <div className={cx(s.seg, glass && s.segGlass, className)} role="group" aria-label={t.langLabel} data-glass={glass || undefined}>
       {LANG_OPTIONS.map((option) => (
         <button
           key={option.lang}

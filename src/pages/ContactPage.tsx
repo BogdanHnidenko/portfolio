@@ -38,6 +38,7 @@ function ContactCard({ href, label, value, icon, delayClass, testId, download }:
       download={download}
       {...externalLinkProps(href)}
       data-testid={testId}
+      data-glass
     >
       <div className={s.cLinkTop}>
         <span className={ui.lbl}>{label}</span>
@@ -60,7 +61,6 @@ export function ContactPage() {
   return (
     <div className={ui.pg} data-testid="page-contact">
       <section className={cx(ui.pageHead, s.head)}>
-        <div className={s.contactGlow} aria-hidden="true" />
         <div className={cx(ui.wrap, ui.relative)}>
           <div className={cx(ui.eyebrow, ui.rise, ui.d1)}>{t.navContact}</div>
           <h1 className={cx(s.cH, ui.rise, ui.d2)} data-testid="contact-title">

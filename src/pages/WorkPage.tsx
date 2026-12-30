@@ -84,7 +84,6 @@ export function WorkPage() {
   return (
     <div className={ui.pg} data-testid="page-work">
       <section className={ui.pageHead}>
-        <div className={ui.pageGlow} aria-hidden="true" />
         <div className={cx(ui.wrap, ui.relative)}>
           <div className={cx(ui.eyebrow, ui.rise, ui.d1)}>{t.navWork}</div>
           <h1 className={cx(ui.h1, ui.rise, ui.d2)} data-testid="work-title">
@@ -106,7 +105,7 @@ export function WorkPage() {
           </Group>
 
           <Group anchor={WORK_ANCHORS.apps} title={t.g2} count={APPS_COUNT}>
-            <article className={cx(ui.card, s.appsCard, ui.reveal)} data-testid="apps-card">
+            <article className={cx(ui.card, s.appsCard, ui.reveal)} data-testid="apps-card" data-glass>
               <div className={s.appsTxt}>
                 <div className={s.appItem} data-testid="app-own">
                   <div className={s.subL}>

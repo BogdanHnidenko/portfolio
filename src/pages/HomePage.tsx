@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { ArrowRightIcon, ArrowUpRightIcon, DownloadIcon, GlobeIcon, MailIcon } from '../components/icons/Icons';
 import { Photo } from '../components/Photo/Photo';
+import { Refraction } from '../components/Refraction/Refraction';
 import { RouteLink } from '../components/RouteLink/RouteLink';
 import { CV_FILENAME, CV_HREF, EMAIL_HREF, GITHUB_HREF, LINKEDIN_HREF, TELEGRAM_HREF } from '../data/contacts';
 import { ABOUT_ANCHORS, PATHS, WORK_ANCHORS, withAnchor } from '../data/routes';
@@ -46,13 +48,14 @@ export function HomePage() {
   // Тексти активної мови
   const t = useT();
   useDocumentTitle('home');
+  // Бейдж на фото: під його розмір будується фільтр заломлення
+  const badgeRef = useRef<HTMLDivElement>(null);
 
   return (
     <div className={cx(ui.pg, s.home)} data-testid="page-home">
-      <div className={s.homeGlow} aria-hidden="true" />
       <div className={cx(ui.wrap, ui.relative)}>
         <div className={s.bento}>
-          <section className={cx(s.tile, s.tIntro, ui.rise, ui.d1)} data-testid="home-intro">
+          <section className={cx(s.tile, s.tIntro, ui.rise, ui.d1)} data-testid="home-intro" data-glass>
             <div>
               <span className={s.chip} data-testid="hero-status">
                 <span className={s.dot} aria-hidden="true" />
@@ -95,12 +98,13 @@ export function HomePage() {
             </div>
           </section>
 
-          <div className={cx(s.tile, s.tPhoto, ui.rise, ui.d2)} data-testid="home-photo">
+          <div className={cx(s.tile, s.tPhoto, ui.rise, ui.d2)} data-testid="home-photo" data-glass>
             <Photo variant="home">
-              <div className={s.photoBadge} data-testid="photo-badge">
+              <div ref={badgeRef} className={s.photoBadge} data-testid="photo-badge" data-glass>
                 <GlobeIcon />
                 {t.langs}
               </div>
+              <Refraction targetRef={badgeRef} />
             </Photo>
           </div>
 
@@ -110,6 +114,7 @@ export function HomePage() {
               className={cx(s.tile, s.tW, ui.reveal)}
               to={WORK_TILE_HREFS[i] ?? PATHS.work}
               data-testid="home-work-tile"
+              data-glass
             >
               <div className={s.tTop}>
                 <span className={ui.lbl}>{tile.lbl}</span>
@@ -125,6 +130,7 @@ export function HomePage() {
             className={cx(s.tile, s.tW, s.tAi, ui.reveal)}
             to={PATHS.ai}
             data-testid="home-ai-tile"
+            data-glass
           >
             <div className={s.tTop}>
               <span className={cx(ui.lbl, s.ownLbl)}>
@@ -142,6 +148,7 @@ export function HomePage() {
             className={cx(s.tile, s.tStack, ui.reveal)}
             to={withAnchor(PATHS.about, ABOUT_ANCHORS.stack)}
             data-testid="home-stack-tile"
+            data-glass
           >
             <div className={s.tTop}>
               <span className={cx(ui.lbl, s.stackLbl)}>{t.stackTitle}</span>
@@ -156,7 +163,7 @@ export function HomePage() {
             </div>
           </RouteLink>
 
-          <div className={cx(s.tile, s.tCta, ui.reveal)} data-testid="home-cta">
+          <div className={cx(s.tile, s.tCta, ui.reveal)} data-testid="home-cta" data-glass>
             <h2 className={s.ctaH}>
               {t.cHeadA} {t.cHeadB}
             </h2>
@@ -167,7 +174,7 @@ export function HomePage() {
             </a>
           </div>
 
-          <div className={cx(s.tile, s.tLinks, ui.reveal)} data-testid="home-links">
+          <div className={cx(s.tile, s.tLinks, ui.reveal)} data-testid="home-links" data-glass>
             <span className={ui.lbl}>{t.navContact}</span>
             <div className={s.lrows}>
               {EXTERNAL_ROWS.map((row) => (

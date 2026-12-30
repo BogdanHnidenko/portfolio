@@ -27,7 +27,6 @@ export function AiPage() {
   return (
     <div className={ui.pg} data-testid="page-ai">
       <section className={ui.pageHead}>
-        <div className={ui.pageGlow} aria-hidden="true" />
         <div className={cx(ui.wrap, ui.relative)}>
           <div className={cx(ui.eyebrow, ui.rise, ui.d1)}>{t.navAi}</div>
           <h1 className={cx(ui.h1, ui.rise, ui.d2)}>

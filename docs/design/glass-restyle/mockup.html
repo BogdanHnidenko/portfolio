@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="uk" data-font="a" data-lang="ua">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>glass-restyle — макет Liquid Glass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=Unbounded:wght@300..600&family=Manrope:wght@400..700&family=Lora:ital,wght@1,400..500&family=Cormorant:ital,wght@1,500..600&family=Geist+Mono:wght@400;500;600&family=Geist:wght@400..700&family=Instrument+Serif:ital@1&family=Playfair+Display:ital,wght@1,400&display=swap" />
+<style>
+/* ===== Токени: наявні (_tokens.scss, theme-dark) ===== */
+:root{
+  --bg:#08090d;--bg2:#0d0f15;--surface:#121419;--surface2:#191c23;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);
+  --text:#f1f2f5;
+  --accent:#2f7bff;--accent-text:#86b4ff;--accent-soft:rgba(47,123,255,.13);
+  --accent2:#ff7a45;--accent2-text:#ff9466;--accent2-hi:#ffb892;--accent2-soft:rgba(255,122,69,.12);
+  --on-accent2:#1a0a05;--ok:#5bd69b;
+  /* ===== Змінені: світліші, бо під текстом тепер кольорове скло ===== */
+  --muted:#b9bdc8;--faint:#a8acb8;
+  /* ===== НОВІ: скло ===== */
+  --glass-tint:rgba(15,17,25,.56);
+  --glass-sheen:linear-gradient(155deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,.025) 38%,rgba(255,255,255,.015) 62%,rgba(255,255,255,.06) 100%);
+  --glass-chrome:rgba(17,19,27,.62);
+  --glass-panel:rgba(17,19,27,.8);
+  --glass-solid:#14171f;
+  --glass-ctl:rgba(255,255,255,.07);
+  --glass-ctl-hover:rgba(255,255,255,.13);
+  --glass-ctl-line:rgba(255,255,255,.16);
+  --glass-rim:linear-gradient(140deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.14) 22%,rgba(255,255,255,.05) 50%,rgba(255,255,255,.1) 78%,rgba(255,255,255,.36) 100%);
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.14),inset 0 18px 32px -24px rgba(255,255,255,.35),inset 0 -14px 28px -22px rgba(255,255,255,.16);
+  --glass-shadow:0 24px 48px -28px rgba(0,0,0,.8);
+  --glass-blur:blur(18px) saturate(180%) brightness(.8);
+  --aur-warm:rgba(255,122,69,.44);--aur-cool:rgba(47,123,255,.48);
+  --ease-out:cubic-bezier(.2,.7,.2,1);--ease-drop:cubic-bezier(.3,1.35,.5,1);
+}
+/* ===== Шрифтові пари ===== */
+html[data-font=a]{--sans:'Manrope';--bw:450;--head:'Manrope';--hw:600;--ht:-.045em;--k:1;--em:'Cormorant';--ems:italic;--emw:600;--emz:1.2em;--emt:-.015em}
+html[data-font=b]{--sans:'Manrope';--bw:450;--head:'Unbounded';--hw:500;--ht:-.045em;--k:.76;--em:'Unbounded';--ems:normal;--emw:300;--emz:1em;--emt:-.045em}
+html[data-font=c]{--sans:'Onest';--bw:400;--head:'Onest';--hw:600;--ht:-.035em;--k:1;--em:'Lora';--ems:italic;--emw:400;--emz:1.04em;--emt:-.02em}
+html[data-font=now]{--sans:'Geist';--head:'Geist';--hw:600;--ht:-.045em;--k:1;--em:'Instrument Serif','Playfair Display';--ems:italic;--emw:400;--emz:1.1em;--emt:-.01em}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;color:var(--text);font:var(--bw,400) 16px/1.55 var(--sans),system-ui,sans-serif;-webkit-font-smoothing:antialiased;position:relative;isolation:isolate;overflow-x:clip}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}svg{flex:0 0 auto}
+:focus-visible{outline:2px solid var(--accent2-text);outline-offset:3px}
+html[data-lang=ua] [data-en],html[data-lang=en] [data-ua]{display:none!important}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.head{font-family:var(--head);font-weight:var(--hw);letter-spacing:var(--ht)}
+
+/* ===== Фон ===== */
+.aurora{position:sticky;top:0;height:100vh;height:100lvh;margin-bottom:-100vh;margin-bottom:-100lvh;z-index:-1;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;border-radius:50%}
+.aurora .b1{width:900px;height:900px;right:-180px;top:-330px;background:radial-gradient(closest-side,var(--aur-warm),rgba(255,122,69,.34) 35%,rgba(255,122,69,.13) 65%,rgba(255,122,69,.03) 86%,transparent)}
+.aurora .b2{width:1000px;height:1000px;left:-360px;top:60px;background:radial-gradient(closest-side,var(--aur-cool),rgba(47,123,255,.34) 35%,rgba(47,123,255,.13) 65%,rgba(47,123,255,.03) 86%,transparent)}
+.aurora .b3{width:760px;height:760px;left:44%;top:52%;background:radial-gradient(closest-side,rgba(255,122,69,.34),rgba(255,122,69,.22) 35%,rgba(255,122,69,.08) 65%,rgba(255,122,69,.02) 86%,transparent)}
+@keyframes d1{to{transform:translate3d(-220px,130px,0) scale(1.12)}}
+@keyframes d2{to{transform:translate3d(240px,-120px,0) scale(.9)}}
+@keyframes d3{to{transform:translate3d(-300px,-150px,0) scale(1.18)}}
+@media (prefers-reduced-motion:no-preference) and (min-width:901px){
+  html:not([data-bg=still]) .b1{animation:d1 26s ease-in-out infinite alternate}
+  html:not([data-bg=still]) .b2{animation:d2 32s ease-in-out infinite alternate}
+  html:not([data-bg=still]) .b3{animation:d3 38s ease-in-out infinite alternate}
+}
+
+/* ===== Скло ===== */
+.glass,.chrome{position:relative;border:1px solid transparent;box-shadow:var(--glass-shadow),var(--glass-inner)}
+.glass{background:var(--glass-sheen) border-box,var(--glass-tint) border-box}
+/* Скло «хрому» малює ::before, щоб крапля й панель меню не були вкладені в елемент із backdrop-filter */
+.chrome::before{content:'';position:absolute;inset:-1px;border-radius:inherit;z-index:-1;background:var(--glass-sheen),var(--glass-chrome);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+.chrome{z-index:0}
+.glass::after,.chrome::after{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:radial-gradient(260px circle at var(--mx,-400px) var(--my,-400px),rgba(255,255,255,.75),transparent 70%),var(--glass-rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html[data-fallback=on] .chrome::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--glass-solid)}
+html[data-fallback=on] .aurora i{animation:none!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.chrome::before{background:var(--glass-solid)}}
+@media (prefers-reduced-transparency:reduce){.chrome::before,.glass{background:var(--glass-solid)}.chrome::before{-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ===== Хедер ===== */
+.top{position:sticky;top:0;z-index:30}
+/* Згасання контенту під хедером, щоб між капсулами не миготів текст */
+.top>.fade{position:absolute;inset:0 0 -20px;pointer-events:none;background:linear-gradient(rgba(8,9,13,.92),rgba(8,9,13,.72) 60%,transparent)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px;position:relative}
+.topIn{display:flex;align-items:center;gap:12px;height:68px}
+.mark{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 'Geist Mono',monospace;letter-spacing:.02em}
+.nav{display:flex;height:48px;border-radius:24px;padding:0 3px;align-items:center}
+.nav a{position:relative;z-index:1;display:flex;align-items:center;height:40px;padding:0 17px;border-radius:20px;font-size:14.5px;font-weight:500;color:#cdd0d9;transition:color .2s}
+.nav a:hover,.nav a.on{color:var(--text)}
+.nav a:hover:not(.on){background:rgba(255,255,255,.06)}
+.drop{position:absolute;top:3px;bottom:3px;left:0;right:0;border-radius:20px;pointer-events:none;
+  background:radial-gradient(70% 60% at 50% 112%,rgba(255,148,102,.5),transparent 75%),linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.08));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,184,146,.5),inset 0 0 0 1px rgba(255,255,255,.1),0 4px 14px -4px rgba(0,0,0,.5)}
+/* Передній край біжить швидко, задній наздоганяє — крапля розтягується і стискається */
+.drop.go[data-dir=r]{transition:right .28s var(--ease-out),left .52s var(--ease-drop)}
+.drop.go[data-dir=l]{transition:left .28s var(--ease-out),right .52s var(--ease-drop)}
+.act{margin-left:auto;display:flex;gap:10px;align-items:center}
+.seg{display:flex;height:48px;border-radius:24px;padding:3px;gap:2px}
+.seg button{appearance:none;border:0;background:none;height:40px;min-width:44px;padding:0 12px;border-radius:20px;font:500 12px/1 'Geist Mono',monospace;color:#cdd0d9;cursor:pointer}
+.seg button:hover{color:var(--text)}
+.seg button.on{color:var(--text);background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px 1px rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.08)}
+.burger{display:none;width:48px;height:48px;border-radius:50%;place-items:center;cursor:pointer;background:none;padding:0}
+.menuWrap{position:absolute;top:100%;left:0;right:0;padding:0 40px;pointer-events:none}
+.menu{display:none;flex-direction:column;gap:10px;margin-top:8px;padding:10px;border-radius:30px;pointer-events:auto}
+.menu::before{background:var(--glass-sheen),var(--glass-panel)}
+.menu .mi{display:flex;align-items:center;min-height:52px;padding:0 18px;border-radius:26px;font-size:17px;font-weight:500;color:#cdd0d9;position:relative}
+.menu .mi.on{color:var(--text);font-weight:600}
+.menu .mi.on .drop{inset:0;border-radius:26px;z-index:-1}
+.menu .mset{display:flex;justify-content:space-between;padding:10px 4px 0;border-top:1px solid var(--line2)}
+.menu .seg{border:0;background:rgba(255,255,255,.05)}
+
+/* ===== Кнопки, чипи ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:24px;font-size:15px;font-weight:500;white-space:nowrap;cursor:pointer;border:1px solid var(--glass-ctl-line);background:var(--glass-ctl);box-shadow:inset 0 1px 1px rgba(255,255,255,.2);transition:background .2s,border-color .2s,transform .25s var(--ease-out),box-shadow .25s}
+.btn:hover,.btn.h{background:var(--glass-ctl-hover);transform:translateY(-1px)}
+.btn:active,.btn.p{background:rgba(255,255,255,.05);transform:scale(.97)}
+.btn.f{outline:2px solid var(--accent2-text);outline-offset:3px}
+.primary,.primary:active{background:var(--accent2);border-color:transparent;color:var(--on-accent2);font-weight:600;box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -8px 14px -8px rgba(255,220,200,.6),0 10px 28px -12px var(--accent2)}
+.primary:hover,.primary.h{background:var(--accent2);box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -10px 16px -8px rgba(255,220,200,.8),0 14px 34px -12px var(--accent2)}
+.primary.p{background:var(--accent2)}
+.primary.sm{height:48px;padding:0 18px;font-size:14px}
+.tag{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(8,9,13,.34);font:500 12px/1 'Geist Mono',monospace;color:var(--muted);white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.metric{display:inline-flex;align-self:flex-start;min-height:32px;align-items:center;padding:6px 13px;border-radius:16px;border:1px solid var(--glass-ctl-line);background:var(--glass-ctl);font:500 13px/1.2 'Geist Mono',monospace;letter-spacing:-.01em}
+.lbl{font:500 11.5px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.em{font-family:var(--em),Georgia,serif;font-style:var(--ems);font-weight:var(--emw);font-size:var(--emz);letter-spacing:var(--emt);line-height:.9;padding:.15em .08em .25em .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(100deg,var(--accent2-text),var(--accent2-hi));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ===== Bento ===== */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;padding-top:32px}
+.tile{border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:14px;transition:transform .35s var(--ease-out),box-shadow .25s}
+a.tile:hover,a.tile.h{transform:translateY(-3px);box-shadow:0 32px 56px -28px rgba(0,0,0,.9),inset 0 1px 1px rgba(255,255,255,.22),inset 0 22px 40px -24px rgba(255,255,255,.5),inset 0 -14px 28px -22px rgba(255,255,255,.24)}
+a.tile:active{transform:scale(.99)}
+.intro{grid-column:span 7;padding:44px;justify-content:space-between;gap:40px}
+.chip{display:inline-flex;align-items:center;gap:10px;min-height:32px;padding:7px 13px 7px 11px;border-radius:999px;border:1px solid var(--glass-ctl-line);background:var(--glass-ctl);font:500 12.5px/1.35 'Geist Mono',monospace;color:var(--muted)}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.name{font-size:calc(68px*var(--k));line-height:1;margin:22px 0 0;display:flex;flex-wrap:wrap;column-gap:.24em}
+.hl{display:flex;flex-wrap:wrap;row-gap:2px;font-size:21px;line-height:1.3;letter-spacing:-.025em;color:var(--muted);margin:14px 0 0;font-weight:450}
+.hl span{white-space:nowrap}.hl span:not(:last-child)::after{content:'·';margin:0 .4em;color:var(--faint)}
+.pitch{font-size:17px;line-height:1.6;color:var(--muted);max-width:52ch;margin:18px 0 0;text-wrap:pretty}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-top:24px;border-top:1px solid var(--line2)}
+.stats b{display:block;font-size:calc(30px*var(--ks,var(--k)));line-height:1;white-space:nowrap}
+.stats span{display:block;font-size:13.5px;line-height:1.4;color:var(--muted);margin-top:8px}
+.photo{grid-column:span 5;min-height:560px;padding:0;background:#ccc url(../../../public/photo.webp) center 20%/cover}
+.badge2{position:absolute;left:16px;right:16px;bottom:16px;display:flex;align-items:center;gap:10px;padding:13px 16px;border-radius:24px;font:500 12.5px/1.35 'Geist Mono',monospace}
+.w{grid-column:span 4;min-height:250px}.w>:last-child{margin-top:auto}
+.tt{display:flex;align-items:center;justify-content:space-between}
+.arr{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--glass-ctl-line);background:var(--glass-ctl);color:var(--muted);transition:background .25s,color .25s,rotate .35s var(--ease-out)}
+a.tile:hover .arr,a.tile.h .arr{background:var(--accent2);border-color:transparent;color:var(--on-accent2);rotate:45deg}
+.tH{margin:6px 0 0;font-size:calc(22px*var(--kt,1));line-height:1.2;letter-spacing:-.025em}
+html[data-font=b]{--kt:.82}
+.tP{margin:0;font-size:15.5px;line-height:1.55;color:var(--muted);text-wrap:pretty}
+.ai{background:var(--glass-sheen) border-box,radial-gradient(130% 100% at 100% 0%,rgba(47,123,255,.34),transparent 62%) border-box,var(--glass-tint) border-box}
+.ai .lbl{color:var(--accent-text);display:inline-flex;gap:8px;align-items:center}.ai .lbl i{width:7px;height:7px;border-radius:2px;rotate:45deg;background:var(--accent)}
+.stack{grid-column:span 12;flex-direction:row;align-items:center;gap:24px;padding:22px 28px}.stack .tags{flex:1}
+.ctaT{grid-column:span 8;padding:40px;justify-content:center;align-items:flex-start;color:var(--on-accent2);background:radial-gradient(90% 120% at 100% 100%,rgba(255,255,255,.34),transparent 60%) border-box,linear-gradient(120deg,var(--accent2),var(--accent2-hi)) border-box}
+.ctaT h2{margin:0;font-size:calc(36px*var(--k));line-height:1.12;max-width:20ch;text-wrap:balance}
+html[data-font=b] .ctaT h2{max-width:24ch}
+.ctaT p{margin:0;font-size:17px;opacity:.85}
+.ink{margin-top:10px;background:var(--on-accent2);color:#fff4ee;border-color:transparent}.ink:hover{background:#2a140a}
+.links{grid-column:span 4;gap:8px}.links a{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--line2);font-weight:500}.links a:last-child{border:0}.links a:hover{color:var(--accent2-text)}.links svg{color:var(--faint)}
+
+/* ===== Внутрішні сторінки ===== */
+.sech{padding:88px 0 28px}
+.h1{font-size:calc(72px*var(--k));line-height:1.02;margin:20px 0 0;text-wrap:balance}
+.lead{font-size:18px;line-height:1.6;color:var(--muted);max-width:58ch;margin:20px 0 0}
+.eb{display:flex;align-items:center;gap:10px;font:500 12px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}.eb b{color:var(--accent2-text);font-weight:500}.eb i{width:28px;height:1px;background:linear-gradient(90deg,var(--accent2),var(--line2))}
+.case{border-radius:24px;padding:32px 36px;display:flex;flex-direction:column;gap:24px}
+.ch{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.ch h3{margin:0;font-size:calc(26px*var(--kt,1));line-height:1.18}
+.big{font:500 32px/1.05 'Geist Mono',monospace;letter-spacing:-.05em;text-align:right}
+.steps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.steps::before{content:'';position:absolute;left:4px;right:4px;top:4px;height:1px;background:linear-gradient(90deg,var(--line2),var(--accent),var(--accent2))}
+.steps>div{position:relative;padding-top:26px}.steps>div::before{content:'';position:absolute;top:0;left:0;width:9px;height:9px;border-radius:50%;background:var(--glass-solid);box-shadow:0 0 0 1.5px var(--faint)}
+.steps>div:nth-child(2)::before{box-shadow:0 0 0 1.5px var(--accent)}.steps>div:nth-child(3)::before{background:var(--accent2);box-shadow:0 0 0 1.5px var(--accent2)}
+.steps p{margin:8px 0 0;color:var(--muted);text-wrap:pretty}.steps>div:nth-child(3) p{color:var(--text)}.steps>div:nth-child(3) .lbl{color:var(--accent2-text)}
+.band{margin-top:32px;border-radius:28px;padding:56px;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap}
+.band h2{margin:0;font-size:calc(40px*var(--k));line-height:1.12;max-width:22ch;text-wrap:balance}.band p{margin:14px 0 0;font-size:17px;color:var(--muted)}
+.board{margin-top:32px;border-radius:24px;padding:28px;display:grid;grid-template-columns:130px 1fr;gap:20px 24px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.row small{font:500 11.5px/1 'Geist Mono',monospace;color:var(--faint);margin-right:6px}
+footer{margin-top:96px;border-top:1px solid var(--line2);font:400 12.5px/1.5 'Geist Mono',monospace;color:var(--faint)}footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:28px;padding-bottom:120px}
+
+/* ===== Панель макета (не частина дизайну) ===== */
+.kit{position:fixed;z-index:90;left:50%;bottom:14px;translate:-50% 0;display:flex;gap:6px;align-items:center;padding:7px;border-radius:12px;background:#fff;color:#111;font:500 12.5px/1 system-ui;box-shadow:0 10px 40px rgba(0,0,0,.6);max-width:calc(100vw - 20px);overflow-x:auto}
+.kit button{appearance:none;border:0;background:#eee;color:#111;border-radius:8px;height:34px;padding:0 11px;cursor:pointer;white-space:nowrap}.kit button[aria-pressed=true]{background:#111;color:#fff}.kit hr{width:1px;height:22px;border:0;background:#ccc;margin:0 2px;flex:0 0 1px}
+html[data-kit=off] .kit{display:none}
+
+@media (max-width:1100px){.nav a{padding:0 12px}.ctaT{grid-column:span 12;order:1}.stack,.links{grid-column:span 6}.stack{flex-direction:column;align-items:stretch;padding:28px}.stack .arr{display:none}.stack .tags{flex:0}}
+@media (max-width:900px){.nav,.act>.seg{display:none}.burger{display:grid}.menu.open{display:flex}
+  .aurora .b1{width:640px;height:640px;right:-260px;top:-180px}.aurora .b2{width:680px;height:680px;left:-380px;top:34%}.aurora .b3{width:520px;height:520px;left:38%;top:66%}
+  .intro{padding:30px 26px;gap:28px}.name{font-size:calc(46px*var(--k));margin-top:18px}.hl{font-size:18px}.pitch{font-size:15.5px}.stats{gap:12px}.stats b{font-size:calc(22px*var(--k))}.stats span{font-size:12.5px}.w,.stack,.links{padding:22px}.tH{font-size:calc(19px*var(--kt,1))}.tP{font-size:14.5px}}
+@media (max-width:720px){.wrap{padding:0 20px}.menuWrap{padding:0 20px}.topIn{height:64px;gap:10px}.bento{gap:12px;padding-top:16px}.bento>*{grid-column:span 12!important}.tile{border-radius:22px}.intro{padding:26px 22px}
+  .name{font-size:calc(42px*var(--k))}html[data-font=b] .name{font-size:35px}.hl{font-size:19px}.pitch{font-size:16px}.cta{flex-direction:column}.photo{min-height:0;aspect-ratio:4/5}.w{min-height:0}.tH{font-size:calc(22px*var(--kt,1))}.tP{font-size:15.5px}
+  .ctaT{padding:28px 22px}.ctaT h2{font-size:calc(28px*var(--k))}.h1{font-size:calc(44px*var(--k))}.lead{font-size:16px}.sech{padding:56px 0 24px}
+  .case{padding:22px 20px}.ch{flex-direction:column;align-items:flex-start;gap:12px}.big{font-size:24px;text-align:left}.ch h3{font-size:calc(22px*var(--kt,1))}
+  .steps{grid-template-columns:1fr;gap:18px}.steps::before{left:4px;right:auto;top:8px;bottom:8px;width:1px;height:auto;background:linear-gradient(var(--line2),var(--accent),var(--accent2))}.steps>div{padding:0 0 0 26px}.steps>div::before{top:2px}
+  .band{padding:28px 22px;border-radius:22px}.band h2{font-size:calc(28px*var(--k))}.band .cta,.band .btn{width:100%}.board{grid-template-columns:1fr;padding:22px 20px;gap:12px}.kit{left:10px;translate:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
+<symbol id="up" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="rt" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+<symbol id="gl" viewBox="0 0 24 24"><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+<symbol id="bg" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="2"/></symbol>
+</defs></svg>
+<div class="aurora" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+
+<header class="top"><div class="fade"></div>
+<div class="wrap topIn">
+  <a class="mark chrome" href="#">BH</a>
+  <nav class="nav chrome" id="nav"><span class="drop" id="drop" aria-hidden="true"></span>
+    <a class="on" href="#home"><span data-ua>Головна</span><span data-en>Home</span></a><a href="#work"><span data-ua>Роботи</span><span data-en>Work</span></a><a href="#about"><span data-ua>Про мене</span><span data-en>About</span></a><a href="#ai">AI</a><a href="#contact"><span data-ua>Контакти</span><span data-en>Contact</span></a>
+  </nav>
+  <div class="act"><div class="seg chrome"><button data-l="en">EN</button><button data-l="ua" class="on">UA</button></div>
+  <a class="btn primary sm" href="#"><svg width="15" height="15"><use href="#dl"/></svg>CV</a>
+  <button class="burger chrome" id="burger" aria-label="Відкрити меню"><svg width="18" height="18"><use href="#bg"/></svg></button></div>
+</div>
+<div class="menuWrap"><div class="menu chrome" id="menu"><nav id="mnav"></nav><div class="mset"><div class="seg"><button data-l="en">EN</button><button data-l="ua" class="on">UA</button></div></div></div></div>
+</header>
+
+<main class="wrap">
+<div class="bento" id="home">
+  <section class="tile glass intro"><div>
+    <span class="chip"><i></i><span data-ua>Відкритий до віддаленої роботи</span><span data-en>Open to remote work · Worldwide</span></span>
+    <h1 class="name head"><span data-ua>Богдан</span><span data-ua>Гніденко</span><span data-en>Bohdan</span><span data-en>Hnidenko</span></h1>
+    <p class="hl"><span data-ua>React / Next.js розробник</span><span data-en>React / Next.js Developer</span><span>TypeScript</span><span>Vue.js</span><span>Node.js</span></p>
+    <p class="pitch" data-ua>3,5+ роки комерційної розробки на React, Next.js і Vue.js. Роблю продукти від початку до релізу — від POS для 1&nbsp;000+ закладів до власного застосунку в обох сторах.</p>
+    <p class="pitch" data-en>3.5+ years of commercial React, Next.js and Vue.js. I ship products end to end — from a POS used by 1,000+ venues to my own app in both stores.</p>
+    <div class="cta"><a class="btn primary" href="#"><svg width="16" height="16"><use href="#dl"/></svg>CV</a><a class="btn" href="#work"><span data-ua>Мої роботи</span><span data-en>View work</span><svg width="16" height="16"><use href="#rt"/></svg></a></div></div>
+    <div class="stats"><div><b class="head" data-ua>3,5+&nbsp;роки</b><b class="head" data-en>3.5+&nbsp;yrs</b><span data-ua>комерційного досвіду</span><span data-en>commercial experience</span></div><div><b class="head" data-ua>1&nbsp;000+</b><b class="head" data-en>1,000+</b><span data-ua>ресторанів і магазинів на POS, над яким я працював</span><span data-en>restaurants and stores on the POS I worked on</span></div><div><b class="head" data-ua>~7&nbsp;днів</b><b class="head" data-en>~1&nbsp;week</b><span data-ua>MVP FieldQuote з AI-агентами</span><span data-en>FieldQuote MVP with my AI agents</span></div></div>
+  </section>
+  <div class="tile glass photo"><div class="badge2 chrome" id="pb"><svg width="16" height="16"><use href="#gl"/></svg><span data-ua>Англійська B2 · Українська — рідна</span><span data-en>English B2 · Ukrainian native</span></div></div>
+  <a class="tile glass w" href="#work"><div class="tt"><span class="lbl">SkyService POS</span><span class="arr"><svg width="14" height="14"><use href="#up"/></svg></span></div><h2 class="tH head"><span data-ua>POS-термінал</span><span data-en>POS terminal</span></h2><p class="tP" data-ua>Рендер каталогу з 1&nbsp;000+ позицій у POS-терміналі на Vue.js 3.</p><p class="tP" data-en>Catalog render for 1,000+ items in the Vue.js 3 POS terminal.</p><span class="metric"><span data-ua>10–20&nbsp;с → &lt;1&nbsp;с</span><span data-en>10–20&nbsp;s → &lt;1&nbsp;s</span></span></a>
+  <a class="tile glass w" href="#work"><div class="tt"><span class="lbl"><span data-ua>Власні проєкти</span><span data-en>Own projects</span></span><span class="arr"><svg width="14" height="14"><use href="#up"/></svg></span></div><h2 class="tH head">FieldQuote</h2><p class="tP" data-ua>Офлайн-кошториси, інвойси та підпис клієнта для контракторів.</p><p class="tP" data-en>Offline-first quotes, invoices and client signatures for contractors.</p><span class="metric"><span data-ua>В App Store і Google Play</span><span data-en>On App Store &amp; Google Play</span></span></a>
+  <a class="tile glass w ai" id="ai" href="#ai"><div class="tt"><span class="lbl"><i></i><span data-ua>Моя розробка</span><span data-en>Built by me</span></span><span class="arr"><svg width="14" height="14"><use href="#up"/></svg></span></div><h2 class="tH head"><span data-ua>Мої власні AI-агенти</span><span data-en>My own AI agents</span></h2><p class="tP" data-ua>Команда в Claude Code, що планує, пише, перевіряє й тестує, і щоденний агент, що сортує мій Gmail у Telegram.</p><p class="tP" data-en>A Claude Code team that plans, builds, reviews and tests — plus a daily agent that sorts my Gmail into Telegram.</p><span class="metric"><span data-ua>6 агентів · Gmail → Telegram</span><span data-en>6 agents · Gmail → Telegram</span></span></a>
+  <a class="tile glass stack" href="#about"><span class="lbl"><span data-ua>Стек</span><span data-en>Stack</span></span><div class="tags"><span class="tag">React</span><span class="tag">Next.js</span><span class="tag">TypeScript</span><span class="tag">Vue.js 3</span><span class="tag">React Native</span><span class="tag">Node.js</span><span class="tag">PostgreSQL</span><span class="tag">Claude Code</span></div><span class="arr"><svg width="14" height="14"><use href="#up"/></svg></span></a>
+  <div class="tile glass ctaT"><h2 class="head"><span data-ua>Відкритий до повної зайнятості, контракту та фрилансу — віддалено.</span><span data-en>Open to full-time, contract and freelance remote work.</span></h2><p><span data-ua>Відповідаю протягом доби.</span><span data-en>I reply within a day.</span></p><a class="btn ink" href="#"><span data-ua>Написати на email</span><span data-en>Email me</span></a></div>
+  <div class="tile glass links" id="contact"><span class="lbl"><span data-ua>Контакти</span><span data-en>Contact</span></span><div><a href="#">LinkedIn<svg width="14" height="14"><use href="#up"/></svg></a><a href="#">GitHub<svg width="14" height="14"><use href="#up"/></svg></a><a href="#">Telegram<svg width="14" height="14"><use href="#up"/></svg></a><a href="#"><span data-ua>Усі контакти</span><span data-en>All contacts</span><svg width="14" height="14"><use href="#rt"/></svg></a></div></div>
+</div>
+
+<div class="sech" id="work"><div class="eb"><b>01</b><i></i><span data-ua>Роботи</span><span data-en>Work</span></div><h1 class="h1 head"><span data-ua>Вибрані <span class="em">роботи</span></span><span data-en>Selected <span class="em">work</span></span></h1><p class="lead" data-ua>3,5+ роки комерційної розробки — від хмарного POS, яким користуються 1&nbsp;000+ ресторанів і магазинів в Україні, до власного мобільного застосунку.</p><p class="lead" data-en>3.5+ years of commercial development — from a cloud POS used by 1,000+ venues in Ukraine to my own mobile app.</p></div>
+<article class="glass case"><div class="ch"><h3 class="head"><span data-ua>Admin-панель і POS-термінал</span><span data-en>Admin panel and POS terminal</span></h3><div class="big">10–20&nbsp;с → &lt;1&nbsp;с</div></div>
+<div class="steps"><div><span class="lbl">Проблема</span><p>Каталог POS з 1&nbsp;000+ позицій рендерився 10–20&nbsp;с, а в admin-частині потрібен був модуль marketplace.</p></div><div><span class="lbl">Рішення</span><p>Admin-панель і POS-термінал на Vue.js 3 (Composition API, Pinia, Vue Router), зокрема модуль marketplace від початку до кінця — PostgreSQL, REST API, admin UI.</p></div><div><span class="lbl">Результат</span><p>Рендер каталогу з 1&nbsp;000+ позицій скорочено з 10–20&nbsp;с до менш ніж 1&nbsp;с.</p></div></div>
+<div class="tags"><span class="tag">Vue.js 3</span><span class="tag">Pinia</span><span class="tag">Vue Router</span><span class="tag">PostgreSQL</span></div></article>
+<div class="glass band" id="about"><div><h2 class="head"><span data-ua>Відкритий до повної зайнятості, контракту та фрилансу — <span class="em">віддалено.</span></span><span data-en>Open to full-time, contract and freelance <span class="em">remote work.</span></span></h2><p><span data-ua>Відповідаю протягом доби.</span><span data-en>I reply within a day.</span></p></div><div class="cta" style="margin:0"><a class="btn primary" href="#"><span data-ua>Написати на email</span><span data-en>Email me</span></a><a class="btn" href="#"><span data-ua>Усі контакти</span><span data-en>All contacts</span></a></div></div>
+
+<section class="glass board"><span class="lbl">Кнопка</span><div class="row"><a class="btn">Спокій</a><a class="btn h">Наведення</a><a class="btn p">Натиск</a><a class="btn f">Фокус</a></div><span class="lbl">Головна дія</span><div class="row"><a class="btn primary">Спокій</a><a class="btn primary h">Наведення</a><a class="btn primary p">Натиск</a><a class="btn primary f">Фокус</a></div><span class="lbl">Чипи</span><div class="row"><span class="tag">React Native</span><span class="metric">10–20&nbsp;с → &lt;1&nbsp;с</span><span class="chip"><i></i>Відкритий до віддаленої роботи</span></div></section>
+</main>
+<footer><div class="wrap"><span data-ua>© 2026 Богдан Гніденко</span><span data-en>© 2026 Bohdan Hnidenko</span><span data-ua>Англійська B2 · Українська — рідна</span><span data-en>English B2 · Ukrainian native</span></div></footer>
+
+<div class="kit" role="toolbar" aria-label="Панель макета"><button data-f="a">A · Manrope + Cormorant</button><button data-f="b">B · Unbounded + Manrope</button><button data-f="c">C · Onest + Lora</button><button data-f="now">Зараз · Geist</button><hr><button id="tl">EN / UA</button><button id="tb">Фон стоїть</button><button id="tf">Запасний вигляд</button></div>
+
+<script>
+// Корінь документа: на ньому живуть перемикачі макета
+const R=document.documentElement, $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
+// Параметри адреси (?font=b&lang=en&still=1&fallback=1&kit=off&menu=1) — для скриншотів
+const Q=new URLSearchParams(location.search);
+const nav=$('#nav'),drop=$('#drop');
+/** Ставить краплю під активний пункт; animate=false — без руху (перший кадр, зміна мови, ресайз). */
+function place(animate){const a=nav.querySelector('a.on'),l=a.offsetLeft,r=nav.clientWidth-l-a.offsetWidth;
+  drop.dataset.dir=l>(parseFloat(drop.style.left)||0)?'r':'l';drop.classList.toggle('go',animate);drop.style.left=l+'px';drop.style.right=r+'px'}
+nav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;$('#nav a.on').classList.remove('on');a.classList.add('on');place(true);sync()});
+/** Перемальовує пункти мобільного меню з десктопних. */
+function sync(){$('#mnav').innerHTML=$$('#nav a').map(a=>`<a class="mi ${a.className}" href="${a.getAttribute('href')}">${a.className?'<span class="drop"></span>':''}${a.innerHTML}</a>`).join('')}
+$('#burger').onclick=()=>$('#menu').classList.toggle('open');
+
+/** Карта заломлення: у центрі нейтральна, біля краю зсуває фон до середини. Лише Chromium. */
+const canRefract='userAgentData' in navigator&&matchMedia('(min-width:901px)').matches;
+function refract(el,id){const w=el.offsetWidth,h=el.offsetHeight,r=Math.min(h/2,parseFloat(getComputedStyle(el).borderTopLeftRadius)),e=Math.round(h*.24);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><linearGradient id="x"><stop stop-color="#f00"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="y" x2="0" y2="1"><stop stop-color="#00f"/><stop offset="1" stop-color="#000"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="${e/2}"/></filter></defs><rect width="${w}" height="${h}" fill="#000"/><rect width="${w}" height="${h}" rx="${r}" fill="url(#x)"/><rect width="${w}" height="${h}" rx="${r}" fill="url(#y)" style="mix-blend-mode:screen"/><rect x="${e}" y="${e}" width="${w-2*e}" height="${h-2*e}" rx="${Math.max(r-e,4)}" fill="#800080" filter="url(#b)"/></svg>`;
+  let f=document.getElementById(id);if(!f){f=document.createElementNS('http://www.w3.org/2000/svg','filter');f.id=id;$('#defs').append(f)}
+  for(const[k,v]of Object.entries({x:0,y:0,width:w,height:h,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'}))f.setAttribute(k,v);
+  f.innerHTML=`<feImage href="data:image/svg+xml,${encodeURIComponent(svg)}" x="0" y="0" width="${w}" height="${h}" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="-46" xChannelSelector="R" yChannelSelector="B"/>`;
+  let st=document.getElementById(id+'s');if(!st){st=document.createElement('style');st.id=id+'s';document.head.append(st)}
+  st.textContent=`#${el.id}::before{backdrop-filter:blur(5px) url(#${id}) blur(4px) saturate(180%) brightness(.72)}`}
+function measure(){place(false);if(canRefract){refract(nav,'lgn');refract($('#pb'),'lgp')}}
+
+// Відблиск на обідку йде за курсором
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{for(const el of $$('.glass,.chrome')){const b=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-b.left+'px');el.style.setProperty('--my',e.clientY-b.top+'px')}},{passive:true});
+
+function setLang(l){R.dataset.lang=l;R.lang=l==='ua'?'uk':'en';$$('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===l));measure()}
+function setFont(f){R.dataset.font=f;$$('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));requestAnimationFrame(measure)}
+$$('[data-l]').forEach(b=>b.onclick=()=>setLang(b.dataset.l));$$('[data-f]').forEach(b=>b.onclick=()=>setFont(b.dataset.f));
+$('#tl').onclick=()=>setLang(R.dataset.lang==='ua'?'en':'ua');
+$('#tb').onclick=e=>{const s=R.dataset.bg==='still';R.dataset.bg=s?'':'still';e.target.setAttribute('aria-pressed',!s)};
+$('#tf').onclick=e=>{const s=R.dataset.fallback==='on';R.dataset.fallback=s?'':'on';e.target.setAttribute('aria-pressed',!s)};
+if(Q.get('still'))R.dataset.bg='still';if(Q.get('fallback'))R.dataset.fallback='on';if(Q.get('kit'))R.dataset.kit=Q.get('kit');if(Q.get('menu'))$('#menu').classList.add('open');
+sync();setFont(Q.get('font')||'a');setLang(Q.get('lang')||'ua');addEventListener('resize',measure);document.fonts.ready.then(measure);document.fonts.onloadingdone=measure;
+</script>
+</body></html>

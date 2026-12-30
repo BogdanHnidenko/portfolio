@@ -19,7 +19,7 @@ $flow-min: 3 * $node-min + $grp-min + $done-min + 4 * ($conn-min + 2 * $conn-gap
   margin-top: 40px;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: var(--bg2);
+  background: var(--glass-well);
   padding: 48px 40px 32px;
   // Обрізає лише декоративну сітку; вміст схеми завжди вміщується завдяки гнучким крокам і вертикальному режиму
   overflow: hidden;

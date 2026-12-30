@@ -1,6 +1,7 @@
 // Спільні класи макета, які використовують кілька сторінок: контейнер, типографіка, кнопки, картки, теги,
 // шапка сторінки та анімації появи. Значення — з docs/design/portfolio.dc.html разом із блоком «trend refinements».
 @use './breakpoints' as *;
+@use './glass' as *;
 
 .wrap {
   max-width: 1200px;
@@ -12,11 +13,14 @@
 .em {
   font-family: $font-serif;
   font-style: italic;
-  font-weight: 400;
-  font-size: 1.1em;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  font-size: 1.2em;
+  letter-spacing: -0.015em;
   line-height: 0.9;
-  padding-right: 0.08em;
+  // Запас навколо літер: інакше градієнт (background-clip) зрізає хвости на кшталт «р»
+  padding: 0.15em 0.08em 0.25em 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   background: linear-gradient(100deg, var(--accent2-text), var(--accent2-hi));
   -webkit-background-clip: text;
   background-clip: text;
@@ -52,15 +56,17 @@
 }
 
 .h1 {
+  font-family: $font-head;
   font-size: 72px;
-  line-height: 1;
-  letter-spacing: -0.05em;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
   font-weight: 600;
   margin: 20px 0 0;
   text-wrap: balance;
 }
 
 .h2 {
+  font-family: $font-head;
   font-size: 48px;
   line-height: 1.05;
   letter-spacing: -0.045em;
@@ -70,9 +76,10 @@
 }
 
 .h3 {
+  font-family: $font-head;
   font-size: 26px;
   line-height: 1.18;
-  letter-spacing: -0.032em;
+  letter-spacing: -0.045em;
   font-weight: 600;
   margin: 0;
 }
@@ -106,15 +113,16 @@
   justify-content: center;
   gap: 8px;
   height: 48px;
-  padding: 0 20px;
-  border-radius: 12px;
+  padding: 0 22px;
+  border-radius: 24px;
   font-size: 15px;
   font-weight: 500;
   letter-spacing: -0.005em;
   text-decoration: none;
-  border: 1px solid var(--line2);
+  border: 1px solid var(--glass-ctl-line);
   color: var(--text);
-  background: var(--surface);
+  background: var(--glass-ctl);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
   transition:
     background 0.2s,
     border-color 0.2s,
@@ -124,8 +132,13 @@
   cursor: pointer;
 
   &:hover {
-    background: var(--surface2);
+    background: var(--glass-ctl-hover);
     transform: translateY(-1px);
+  }
+
+  &:active {
+    background: var(--glass-ctl-press);
+    transform: scale(0.97);
   }
 }
 
@@ -136,14 +149,21 @@
   color: var(--on-accent2);
   font-weight: 600;
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.18) inset,
+    inset 0 1px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -8px 14px -8px rgba(255, 220, 200, 0.6),
     0 10px 28px -12px var(--accent2);
 
   &:hover {
     background: var(--accent2);
     box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.25) inset,
+      inset 0 1px 1px rgba(255, 255, 255, 0.8),
+      inset 0 -10px 16px -8px rgba(255, 220, 200, 0.8),
       0 14px 34px -12px var(--accent2);
+  }
+
+  // Натиск не міняє колір: лише стискання з `.btn`
+  &:active {
+    background: var(--accent2);
   }
 }
 
@@ -151,7 +171,7 @@
   height: 44px;
   padding: 0 16px;
   font-size: 14px;
-  border-radius: 10px;
+  border-radius: 22px;
 }
 
 .arr {
@@ -169,7 +189,7 @@
   gap: 6px;
   height: 44px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 22px;
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
@@ -187,7 +207,7 @@
   }
 
   &:hover {
-    background: var(--surface2);
+    background: var(--glass-ctl-hover);
     color: var(--accent2-text);
   }
 
@@ -199,17 +219,11 @@
 
 // Картка з легким підйомом при наведенні
 .card {
-  position: relative;
-  border: 1px solid var(--line);
+  @include glass;
   border-radius: 24px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  transition:
-    border-color 0.25s,
-    transform 0.35s $ease-out;
+  transition: transform 0.35s $ease-out;
 
   &:hover {
-    border-color: var(--line2);
     transform: translateY(-2px);
   }
 }
@@ -223,10 +237,10 @@ a.card {
   display: inline-flex;
   align-items: center;
   height: 28px;
-  padding: 0 10px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--bg2);
+  padding: 0 11px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-well-line);
+  background: var(--glass-well);
   font: 500 12px/1 $font-mono;
   color: var(--muted);
   white-space: nowrap;
@@ -244,11 +258,11 @@ a.card {
   align-self: flex-start;
   align-items: center;
   gap: 8px;
-  min-height: 30px;
-  padding: 6px 11px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface2);
+  min-height: 32px;
+  padding: 6px 13px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-ctl-line);
+  background: var(--glass-ctl);
   color: var(--text);
   font: 500 13px/1.2 $font-mono;
   letter-spacing: -0.01em;
@@ -278,8 +292,8 @@ a.card {
 
 .badge.neutral {
   color: var(--muted);
-  background: var(--bg2);
-  border-color: var(--line);
+  background: var(--glass-well);
+  border-color: var(--glass-well-line);
 }
 
 // Ромбик-маркер групи
@@ -309,25 +323,14 @@ a.card {
   }
 }
 
-// Шапка внутрішньої сторінки (Work / About / Contact) зі світінням
+// Шапка внутрішньої сторінки (Work / About / AI / Contact); світло за нею дає Aurora.
+// Без overflow: hidden, щоб не обрізати тіні карток
 .pageHead {
   position: relative;
-  overflow: hidden;
   padding: 96px 0 72px;
 }
 
-.pageGlow {
-  position: absolute;
-  left: 50%;
-  top: -320px;
-  width: 1100px;
-  height: 640px;
-  translate: -50% 0;
-  pointer-events: none;
-  background: radial-gradient(closest-side, var(--accent2-soft), transparent 72%);
-}
-
-// Внутрішній контейнер шапки над світінням
+// Внутрішній контейнер шапки
 .relative {
   position: relative;
 }

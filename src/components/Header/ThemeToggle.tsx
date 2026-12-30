@@ -31,7 +31,7 @@ export function ThemeToggle({ testId, className }: ThemeToggleProps) {
   if (!LIGHT_THEME_ENABLED) return null;
 
   return (
-    <button type="button" className={cx(s.ibtn, className)} aria-label={t.themeLabel} onClick={toggleTheme} data-testid={testId}>
+    <button type="button" className={cx(s.ibtn, className)} aria-label={t.themeLabel} onClick={toggleTheme} data-testid={testId} data-glass>
       {theme === 'dark' ? <SunIcon testId={`${iconPrefix}-sun`} /> : <MoonIcon testId={`${iconPrefix}-moon`} />}
     </button>
   );

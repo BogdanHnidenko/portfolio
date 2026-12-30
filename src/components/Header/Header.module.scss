@@ -1,32 +1,43 @@
-// Sticky-хедер: лого, навігація з активним пунктом, перемикачі мови й теми, CV; на ≤ 900 px — бургер і панель меню.
+// Sticky-хедер зі скляних капсул: лого, меню з «краплею», мови, тема, CV; на ≤ 900 px — бургер і скляна панель меню.
 @use '../../styles/breakpoints' as *;
+@use '../../styles/glass' as *;
 
+// Без власного фону, межі й backdrop-filter: інакше капсули всередині бачили б лише хедер, а не сторінку
 .top {
   position: sticky;
   top: 0;
   z-index: 30;
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in oklab, var(--bg) 78%, transparent);
-  backdrop-filter: saturate(160%) blur(16px);
-  -webkit-backdrop-filter: saturate(160%) blur(16px);
+
+  // Згасання вмісту під хедером, щоб між капсулами не миготів текст
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -20px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      color-mix(in srgb, var(--bg) 92%, transparent),
+      color-mix(in srgb, var(--bg) 72%, transparent) 60%,
+      transparent
+    );
+  }
 }
 
 .topIn {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   height: 68px;
 }
 
 // Лого «BH» — посилання на Home
 .mark {
+  @include chrome;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid var(--line2);
-  background: var(--surface);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
   font: 600 13px/1 $font-mono;
   letter-spacing: 0.02em;
   text-decoration: none;
@@ -34,17 +45,25 @@
 }
 
 .nav {
+  @include chrome;
   display: flex;
-  gap: 4px;
-  margin-left: 12px;
+  align-items: center;
+  height: 48px;
+  padding: 0 3px;
+  border-radius: 24px;
 
   a {
     position: relative;
-    color: var(--muted);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 17px;
+    border-radius: 20px;
+    color: var(--nav-text);
     text-decoration: none;
     font-size: 14.5px;
-    padding: 12px 14px;
-    border-radius: 10px;
+    font-weight: 500;
     transition:
       color 0.2s,
       background 0.2s;
@@ -52,24 +71,48 @@
 
     &:hover {
       color: var(--text);
-      background: var(--surface);
+    }
+
+    &:hover:not(.on) {
+      background: color-mix(in srgb, var(--text) 6%, transparent);
     }
   }
 
-  // Активна сторінка: світлий текст і оранжеве підкреслення
+  // Активна сторінка: світлий текст, під ним стоїть крапля
   a.on {
     color: var(--text);
+  }
+}
 
-    &::after {
-      content: '';
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 6px;
-      height: 2px;
-      border-radius: 2px;
-      background: var(--accent2);
-    }
+// Крапля: left / right ставить useNavDroplet; поки місце невідоме, її не видно
+.drop {
+  @include droplet;
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  right: 0;
+  border-radius: 20px;
+  pointer-events: none;
+  visibility: hidden;
+
+  &[data-on] {
+    visibility: visible;
+  }
+}
+
+// Передній край біжить швидко, задній наздоганяє — крапля розтягується і збирається
+@include motion {
+  .drop[data-go][data-dir='r'] {
+    transition:
+      right 0.28s $ease-out,
+      left 0.52s $ease-drop;
+  }
+
+  .drop[data-go][data-dir='l'] {
+    transition:
+      left 0.28s $ease-out,
+      right 0.52s $ease-drop;
   }
 }
 
@@ -77,17 +120,25 @@
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
-// Сегментований перемикач EN / UA
+// Компактна CV у хедері — такої ж висоти, як інші капсули; селектор перекриває `.btn.sm`
+.topAct a.cv {
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 24px;
+}
+
+// Сегментований перемикач EN / UA; сам по собі — плаский (панель меню)
 .seg {
   display: flex;
+  align-items: center;
   padding: 3px;
   gap: 2px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
+  height: 48px;
+  border-radius: 24px;
+  background: var(--glass-ctl-press);
 
   button {
     appearance: none;
@@ -95,11 +146,11 @@
     background: transparent;
     cursor: pointer;
     font: 500 12px/1 $font-mono;
-    padding: 0 11px;
-    min-width: 40px;
-    height: 36px;
-    border-radius: 7px;
-    color: var(--faint);
+    padding: 0 12px;
+    min-width: 44px;
+    height: 40px;
+    border-radius: 20px;
+    color: var(--nav-text);
     transition:
       color 0.2s,
       background 0.2s;
@@ -109,32 +160,40 @@
     }
   }
 
+  // Активна мова — маленька крапля без оранжевого
   button.on {
-    background: var(--surface2);
     color: var(--text);
-    box-shadow: 0 0 0 1px var(--line2) inset;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07));
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.4),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   }
 }
 
-// Квадратна кнопка-іконка (тема)
+// Той самий перемикач окремою капсулою в хедері; падінг 3px і межа 1px лишають кнопці 40 px у висоті 48
+.segGlass {
+  @include chrome;
+  background: none;
+  padding: 3px;
+}
+
+// Кругла кнопка-іконка (тема, бургер)
 .ibtn {
+  @include chrome;
   appearance: none;
   cursor: pointer;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--muted);
-  transition:
-    color 0.2s,
-    border-color 0.2s;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--nav-text);
+  transition: color 0.2s;
 
   &:hover {
     color: var(--text);
-    border-color: var(--line2);
   }
 }
 
@@ -152,39 +211,43 @@
   pointer-events: none;
 }
 
-// Панель бургер-меню у стилі карток: фон, межа, радіус і тінь з токенів теми
+// Панель бургер-меню: щільніше скло, щоб пункти читалися над будь-яким вмістом
 .menu {
+  @include chrome(var(--glass-panel));
   display: none;
   flex-direction: column;
-  gap: 14px;
   margin-top: 8px;
+  border-radius: 30px;
+  pointer-events: auto;
+}
+
+.menuScroll {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   padding: 10px;
   // Висота екрана мінус хедер і відступи: на низьких екранах (телефон у ландшафті) панель прокручується сама
   max-height: calc(100dvh - 96px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--line2);
-  border-radius: 22px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  pointer-events: auto;
+  border-radius: inherit;
 }
 
 // Пункти меню — великі рядки на всю ширину панелі
 .menuNav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
 
   a {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     min-height: 52px;
-    padding: 0 16px;
-    border-radius: 14px;
+    padding: 0 18px;
+    border-radius: 26px;
     font-size: 17px;
     font-weight: 500;
-    color: var(--muted);
+    color: var(--nav-text);
     text-decoration: none;
     cursor: pointer;
     transition:
@@ -193,15 +256,15 @@
 
     &:hover {
       color: var(--text);
-      background: var(--surface2);
+      background: color-mix(in srgb, var(--text) 6%, transparent);
     }
   }
 
-  // Активна сторінка — оранжева «пігулка», як активний пункт мобільної навігації макета
+  // Активна сторінка — крапля на всю ширину пункту
   a.on,
   a.on:hover {
-    color: var(--on-accent2);
-    background: var(--accent2);
+    @include droplet;
+    color: var(--text);
     font-weight: 600;
   }
 }
@@ -212,17 +275,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 6px 2px;
-  border-top: 1px solid var(--line);
+  padding: 10px 4px 0;
+  border-top: 1px solid var(--line2);
 }
 
+// Лише зсув: анімація opacity зробила б панель коренем backdrop-filter і розмиття зʼявлялося б із запізненням
 @keyframes menuIn {
   from {
-    opacity: 0;
     translate: 0 -6px;
   }
   to {
-    opacity: 1;
     translate: 0 0;
   }
 }
@@ -235,18 +297,8 @@
 
 // 901–1100: пʼять пунктів щільніші, щоб UA-меню вміщалося в один рядок
 @include tablet {
-  .nav {
-    margin-left: 4px;
-    gap: 2px;
-
-    a {
-      padding: 12px 10px;
-    }
-
-    a.on::after {
-      left: 10px;
-      right: 10px;
-    }
+  .nav a {
+    padding: 0 12px;
   }
 }
 

@@ -32,7 +32,7 @@ export function AgentTeam() {
         repoTestId="agent-team-repo-link"
       />
       <AiFlow className={s.flow} />
-      <div className={cx(s.built, ui.reveal)} data-testid="agent-team-built">
+      <div className={cx(s.built, ui.reveal)} data-testid="agent-team-built" data-glass>
         <div className={s.num}>
           <span className={cx(ui.lbl, s.kind)}>{built.k}</span>
           <span className={s.value}>

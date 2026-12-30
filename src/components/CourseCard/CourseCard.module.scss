@@ -111,7 +111,7 @@
   border: 1px solid color-mix(in oklab, var(--accent2) 28%, transparent);
   background:
     linear-gradient(90deg, var(--accent2-soft), transparent 70%),
-    var(--surface);
+    var(--glass-well);
 }
 
 .result .resultLbl {

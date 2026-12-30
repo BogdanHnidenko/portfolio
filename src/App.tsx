@@ -1,10 +1,12 @@
 import { useRef } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { Aurora } from './components/Aurora/Aurora';
 import { Footer } from './components/Footer/Footer';
 import { Header } from './components/Header/Header';
 import { AI_ANCHORS, LEGACY_COURSES_PATH, PATHS, withAnchor } from './data/routes';
 import { useDocumentSettings } from './hooks/useDocumentSettings';
 import { usePageTransition } from './hooks/usePageTransition';
+import { useRimLight } from './hooks/useRimLight';
 import { useT } from './i18n';
 import { AboutPage } from './pages/AboutPage';
 import { AiPage } from './pages/AiPage';
@@ -26,11 +28,15 @@ export function App() {
   const t = useT();
   // <main>, на який переходить фокус після зміни сторінки
   const mainRef = useRef<HTMLElement>(null);
+  // Корінь застосунку: на ньому слухаємо курсор для відблиску скла
+  const rootRef = useRef<HTMLDivElement>(null);
+  useRimLight(rootRef);
   useDocumentSettings();
   usePageTransition(mainRef);
 
   return (
-    <div className={s.root} data-theme={theme} data-testid="app-root">
+    <div ref={rootRef} className={s.root} data-theme={theme} data-testid="app-root">
+      <Aurora />
       <a className={s.skip} href="#main" data-testid="skip-link">
         {t.skip}
       </a>

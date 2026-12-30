@@ -1,0 +1,5 @@
+// Носій SVG-фільтра: не займає місця і не потрапляє в розкладку.
+.defs {
+  position: absolute;
+  pointer-events: none;
+}

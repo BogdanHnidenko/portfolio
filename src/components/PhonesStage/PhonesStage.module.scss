@@ -4,10 +4,12 @@
 .appsStage {
   position: relative;
   min-height: 520px;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--line2);
+  // Кути повторюють картку (24 px мінус межа), бо сама картка вміст не обрізає
+  border-radius: 0 23px 23px 0;
   background:
     radial-gradient(closest-side, color-mix(in oklab, var(--accent2) 18%, transparent), transparent 75%),
-    var(--bg2);
+    var(--glass-well);
   overflow: hidden;
 }
 
@@ -180,7 +182,8 @@
 @include narrow {
   .appsStage {
     border-left: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--line2);
+    border-radius: 0 0 23px 23px;
     min-height: 440px;
   }
 }

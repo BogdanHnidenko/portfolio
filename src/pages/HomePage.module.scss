@@ -1,22 +1,12 @@
 // Головна сторінка: bento-сітка на 12 колонок з плитками інтро, фото, робіт, команди AI-агентів, стеку, CTA і контактів.
 // Значення — з блоків «home hero» / «home bento» макета разом із перекриттями `.t-intro .name` тощо.
 @use '../styles/breakpoints' as *;
+@use '../styles/glass' as *;
 
+// Без overflow: hidden, щоб не обрізати тіні плиток
 .home {
   position: relative;
-  overflow: hidden;
   padding: 32px 0 0;
-}
-
-.homeGlow {
-  position: absolute;
-  left: 62%;
-  top: -260px;
-  width: 1000px;
-  height: 640px;
-  translate: -50% 0;
-  pointer-events: none;
-  background: radial-gradient(closest-side, var(--accent2-soft), transparent 72%);
 }
 
 .bento {
@@ -25,20 +15,17 @@
   gap: 16px;
 }
 
+// Без overflow: hidden, інакше обрізається обідок скла; фото обрізає власна рамка
 .tile {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--line);
+  @include glass;
   border-radius: 28px;
-  background: var(--surface);
   padding: 28px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  box-shadow: var(--shadow);
   transition:
-    border-color 0.25s,
-    transform 0.35s $ease-out;
+    transform 0.35s $ease-out,
+    box-shadow 0.25s;
 }
 
 // Плитки-посилання піднімаються при наведенні
@@ -48,8 +35,12 @@ a.tile {
   color: var(--text);
 
   &:hover {
-    border-color: var(--line2);
     transform: translateY(-3px);
+    box-shadow: var(--glass-lift);
+  }
+
+  &:active {
+    transform: scale(0.99);
   }
 }
 
@@ -59,9 +50,6 @@ a.tile {
   padding: 44px;
   justify-content: space-between;
   gap: 40px;
-  background:
-    radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--surface2) 80%, transparent), transparent 60%),
-    var(--surface);
 }
 
 // Статус «Open to remote work» з пульсуючою точкою
@@ -71,9 +59,9 @@ a.tile {
   gap: 10px;
   min-height: 32px;
   padding: 7px 13px 7px 11px;
-  border: 1px solid var(--line2);
+  border: 1px solid var(--glass-ctl-line);
   border-radius: 999px;
-  background: color-mix(in oklab, var(--surface) 82%, transparent);
+  background: var(--glass-ctl);
   font: 500 12.5px/1.35 $font-mono;
   color: var(--muted);
 }
@@ -97,9 +85,10 @@ a.tile {
 }
 
 .name {
+  font-family: $font-head;
   font-size: 68px;
-  line-height: 0.98;
-  letter-spacing: -0.052em;
+  line-height: 1;
+  letter-spacing: -0.045em;
   font-weight: 600;
   margin: 22px 0 0;
   display: flex;
@@ -113,9 +102,9 @@ a.tile {
 
 // Ролі через «·»; кожна роль не переноситься всередині
 .headline {
-  font-size: 22px;
-  line-height: 1.25;
-  letter-spacing: -0.028em;
+  font-size: 21px;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
   font-weight: 450;
   color: var(--muted);
   margin: 14px 0 0;
@@ -155,10 +144,11 @@ a.tile {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   padding-top: 24px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line2);
 }
 
 .istatV {
+  font-family: $font-head;
   font-size: 30px;
   line-height: 1;
   font-weight: 600;
@@ -180,8 +170,9 @@ a.tile {
   min-height: 560px;
 }
 
-// Бейдж із мовами поверх фото
+// Бейдж із мовами поверх фото: скляна капсула з розмиттям
 .photoBadge {
+  @include chrome;
   position: absolute;
   left: 16px;
   bottom: 16px;
@@ -189,12 +180,8 @@ a.tile {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--line2);
-  background: color-mix(in oklab, var(--surface) 78%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  padding: 13px 16px;
+  border-radius: 24px;
   font: 500 12.5px/1.35 $font-mono;
   color: var(--text);
 }
@@ -221,8 +208,9 @@ a.tile {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  border: 1px solid var(--line2);
-  color: var(--faint);
+  border: 1px solid var(--glass-ctl-line);
+  background: var(--glass-ctl);
+  color: var(--muted);
   transition:
     background 0.25s,
     color 0.25s,
@@ -238,6 +226,7 @@ a.tile:hover .arrC {
 }
 
 .tH {
+  font-family: $font-head;
   margin: 6px 0 0;
   font-size: 22px;
   line-height: 1.2;
@@ -255,14 +244,7 @@ a.tile:hover .arrC {
 
 // Плитка власної команди AI-агентів: розмір і сітка як у робіт (`.tW`), але синя — колір ролі «AI» на сайті
 .tAi {
-  border-color: color-mix(in oklab, var(--accent) 28%, transparent);
-  background:
-    radial-gradient(130% 100% at 100% 0%, var(--accent-soft), transparent 62%),
-    var(--surface);
-}
-
-a.tAi:hover {
-  border-color: color-mix(in oklab, var(--accent) 50%, transparent);
+  @include glass-fill(radial-gradient(130% 100% at 100% 0%, var(--glass-ai), transparent 62%));
 }
 
 // Лейбл «Built by me»; подвійний селектор перекриває колір базового .lbl незалежно від порядку CSS
@@ -311,25 +293,25 @@ a.tAi:hover {
   }
 }
 
-// Оранжева CTA-плитка з темною кнопкою email
+// Оранжева CTA-плитка з темною кнопкою email: непрозорий градієнт, але з обідком і внутрішнім світлом від `.tile`
 .tCta {
   grid-column: span 8;
   padding: 40px;
-  border: 0;
   color: var(--on-accent2);
   background:
-    radial-gradient(90% 120% at 100% 100%, rgba(255, 255, 255, 0.28), transparent 60%),
-    linear-gradient(120deg, var(--accent2), var(--accent2-hi));
+    radial-gradient(90% 120% at 100% 100%, rgba(255, 255, 255, 0.34), transparent 60%) border-box,
+    linear-gradient(120deg, var(--accent2), var(--accent2-hi)) border-box;
   justify-content: center;
   align-items: flex-start;
 }
 
 .ctaH {
+  font-family: $font-head;
   margin: 0;
   font-size: 36px;
-  line-height: 1.08;
+  line-height: 1.12;
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
   max-width: 20ch;
   text-wrap: balance;
 }
@@ -347,7 +329,8 @@ a.tAi:hover {
   color: #fff4ee;
   border-color: transparent;
 
-  &:hover {
+  &:hover,
+  &:active {
     background: #2a140a;
   }
 }
@@ -368,7 +351,7 @@ a.tAi:hover {
   align-items: center;
   justify-content: space-between;
   min-height: 48px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line2);
   font-size: 16px;
   font-weight: 500;
   text-decoration: none;

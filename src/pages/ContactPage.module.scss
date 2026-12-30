@@ -6,21 +6,11 @@
   padding-bottom: 0;
 }
 
-.contactGlow {
-  position: absolute;
-  left: 50%;
-  bottom: -300px;
-  width: 1200px;
-  height: 620px;
-  translate: -50% 0;
-  pointer-events: none;
-  background: radial-gradient(closest-side, var(--accent2-soft), transparent 70%);
-}
-
 .cH {
+  font-family: $font-head;
   font-size: 64px;
   line-height: 1.02;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.045em;
   font-weight: 600;
   margin: 20px 0 0;
   max-width: 18ch;

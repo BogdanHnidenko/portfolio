@@ -36,7 +36,8 @@
   inset: 0;
   aspect-ratio: auto;
   border: 0;
-  border-radius: 0;
+  // Кути повторюють плитку: вона сама фото не обрізає
+  border-radius: inherit;
   box-shadow: none;
 }
 

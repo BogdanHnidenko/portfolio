@@ -29,10 +29,16 @@
   }
 }
 
-// Шрифти макета
-$font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+// Шрифти макета; усі три мають кирилицю, тож EN і UA виглядають однаково
+$font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+// Заголовки та великі числа
+$font-head: $font-sans;
 $font-mono: 'Geist Mono', ui-monospace, monospace;
-$font-serif: 'Instrument Serif', 'Playfair Display', Georgia, serif;
+// Курсивний акцент `.em`
+$font-serif: 'Cormorant', Georgia, serif;
 
 // Крива «м'якого виїзду», яку макет використовує для більшості переходів
 $ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+// Крива з легким перельотом: задній край «краплі» меню наздоганяє і пружно стає на місце
+$ease-drop: cubic-bezier(0.3, 1.35, 0.5, 1);

@@ -81,7 +81,7 @@ export function CourseCard({ course, text }: CourseCardProps) {
   const testId = `course-${course.id}`;
 
   return (
-    <article id={course.id} className={cx(ui.card, s.course, ui.reveal, ui.anchor)} data-testid={testId}>
+    <article id={course.id} className={cx(ui.card, s.course, ui.reveal, ui.anchor)} data-testid={testId} data-glass>
       <div className={cx(s.grid, !hasCertificate && s.noCert)}>
         <span className={s.seal} aria-hidden="true">
           <CheckIcon size={SEAL_ICON_SIZE} />

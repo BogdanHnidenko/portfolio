@@ -29,7 +29,7 @@ export function CtaBand({ primary }: CtaBandProps) {
   const t = useT();
 
   return (
-    <div className={cx(s.band, ui.reveal)} data-testid="cta-band">
+    <div className={cx(s.band, ui.reveal)} data-testid="cta-band" data-glass>
       <div>
         <h2 className={s.bandH}>
           {t.cHeadA} <span className={ui.em}>{t.cHeadB}</span>

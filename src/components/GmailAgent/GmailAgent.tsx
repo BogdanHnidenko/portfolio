@@ -124,7 +124,7 @@ export function GmailAgent() {
         repoHref={GMAIL_AGENT_REPO_HREF}
         repoTestId="agent-gmail-repo-link"
       />
-      <div className={cx(s.panel, s.story, ui.reveal)} data-testid="agent-gmail-story">
+      <div className={cx(s.panel, s.story, ui.reveal)} data-testid="agent-gmail-story" data-glass>
         <ol className={s.steps}>
           {story.map((step, i) => (
             <li key={step.k} className={s.step}>
@@ -143,7 +143,7 @@ export function GmailAgent() {
         </ol>
       </div>
       <div className={s.duo}>
-        <div className={cx(s.panel, s.compare, ui.reveal)} data-testid="agent-gmail-compare">
+        <div className={cx(s.panel, s.compare, ui.reveal)} data-testid="agent-gmail-compare" data-glass>
           <figure className={s.metric}>
             <figcaption>{compare.tokensTitle}</figcaption>
             <dl className={s.rows}>
@@ -185,7 +185,7 @@ export function GmailAgent() {
             {compare.note.replace('{cost}', () => costAfter)}
           </p>
         </div>
-        <div className={cx(s.panel, s.safety, ui.reveal)} data-testid="agent-gmail-safety">
+        <div className={cx(s.panel, s.safety, ui.reveal)} data-testid="agent-gmail-safety" data-glass>
           <span className={s.shield} aria-hidden="true">
             <LockIcon size={LOCK_ICON_SIZE} />
           </span>
