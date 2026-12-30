@@ -9,7 +9,7 @@
          Явний rel="icon" також прибирає запит /favicon.ico (і 404 у консолі) -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!--
-      Ставить тему, мову й стан ефектів на <html> до рендеру React, щоб не блимала неправильна тема.
+      Ставить тему й мову на <html> до рендеру React, щоб не блимала неправильна тема.
       Логіка навмисно дублює src/store/settings.ts (ключ portfolio-settings, формат zustand persist),
       бо цей скрипт виконується до завантаження бандла. Будь-яка помилка — тихо беремо системні значення.
     -->
@@ -47,40 +47,6 @@
             if (String(langs[i] || '').toLowerCase().indexOf('uk') === 0) { lang = 'ua'; break; }
           }
         }
-        // Сенсорний пристрій (телефон, планшет): ефекти вимкнені завжди; запит дублює TOUCH_DEVICE_QUERY з src/fx/media.ts
-        var touch = false;
-        try {
-          touch = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
-        } catch (e) {
-          touch = false;
-        }
-        // Ефекти: вибір користувача, а без нього — вимкнені лише за prefers-reduced-motion
-        var effects = typeof saved.effects === 'boolean' ? saved.effects : null;
-        if (effects === null) {
-          try {
-            effects = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-          } catch (e) {
-            effects = true;
-          }
-        }
-        root.setAttribute('data-effects', !touch && effects ? 'on' : 'off');
-        // Збірка головної гратиме (дублює shouldPlayAssembly з src/fx/assemblySession.ts): тоді з першого кадру тримаємо чорний екран
-        try {
-          // «Менше руху» в системі: збірки немає навіть при ввімкнених ефектах
-          var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-          if (
-            window.location.pathname === '/' &&
-            !touch &&
-            effects &&
-            !reduced &&
-            window.innerWidth >= 560 &&
-            window.sessionStorage.getItem('fx-assembly-seen') === null
-          ) {
-            root.setAttribute('data-asm-boot', '');
-          }
-        } catch (e) {
-          // Сховище недоступне: збірки не буде, чорний екран не потрібен
-        }
         root.setAttribute('data-theme', theme);
         root.setAttribute('lang', lang === 'ua' ? 'uk' : 'en');
         if (lang === 'ua') document.title = 'Богдан Гніденко — React / Next.js розробник · TypeScript · Vue.js · Node.js';
@@ -91,9 +57,6 @@
       html[data-theme='dark'], html[data-theme='dark'] body { background: #08090d; }
       html[data-theme='light'], html[data-theme='light'] body { background: #f6f6f4; }
       body { margin: 0; }
-      /* Збірка головної гратиме: чорний екран без спалаху світлої теми, застосунок схований до її старту (атрибут знімає застосунок) */
-      html[data-asm-boot][data-theme], html[data-asm-boot][data-theme] body { background: #0c0c0c; }
-      html[data-asm-boot] #root { visibility: hidden; }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

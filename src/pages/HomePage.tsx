@@ -1,18 +1,30 @@
-import { lazy, Suspense } from 'react';
 import { ArrowRightIcon, ArrowUpRightIcon, DownloadIcon, GlobeIcon, MailIcon } from '../components/icons/Icons';
 import { Photo } from '../components/Photo/Photo';
 import { RouteLink } from '../components/RouteLink/RouteLink';
-import { CV_FILENAME, CV_HREF, EMAIL_HREF } from '../data/contacts';
-import { EXTERNAL_ROWS, WORK_TILE_HREFS } from '../data/homeLinks';
-import { ABOUT_ANCHORS, PATHS, withAnchor } from '../data/routes';
-import { FxWord } from '../fx/FxWord';
-import { useAssemblyHomeOn } from '../fx/useAssemblyHome';
+import { CV_FILENAME, CV_HREF, EMAIL_HREF, GITHUB_HREF, LINKEDIN_HREF, TELEGRAM_HREF } from '../data/contacts';
+import { ABOUT_ANCHORS, PATHS, WORK_ANCHORS, withAnchor } from '../data/routes';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import ui from '../styles/ui.module.scss';
 import { cx } from '../utils/cx';
 import { externalLinkProps } from '../utils/links';
 import s from './HomePage.module.scss';
+
+/** Зовнішній рядок у плитці контактів: суфікс data-testid, підпис і адреса. */
+const EXTERNAL_ROWS: readonly { id: string; label: string; href: string }[] = [
+  { id: 'linkedin', label: 'LinkedIn', href: LINKEDIN_HREF },
+  { id: 'github', label: 'GitHub', href: GITHUB_HREF },
+  { id: 'telegram', label: 'Telegram', href: TELEGRAM_HREF },
+];
+
+/**
+ * Адреси плиток робіт за їх порядком у `workTiles`: POS-термінал → SkyService POS, FieldQuote → Mobile apps.
+ * Кортеж тієї ж довжини, що й `workTiles`, тож TypeScript не дасть їм розійтися.
+ */
+const WORK_TILE_HREFS: readonly [string, string] = [
+  withAnchor(PATHS.work, WORK_ANCHORS.sky),
+  withAnchor(PATHS.work, WORK_ANCHORS.apps),
+];
 
 /**
  * Кругла стрілка в куті плитки-посилання; при наведенні на плитку стає оранжевою й повертається.
@@ -30,14 +42,13 @@ function TileArrow() {
  * третя в тому ж ряду — плитка власної команди AI-агентів, далі стек (обидві → свої секції
  * на /about), оранжева CTA-плитка з email і плитка контактів.
  */
-function BentoHome() {
+export function HomePage() {
   // Тексти активної мови
   const t = useT();
   useDocumentTitle('home');
 
   return (
     <div className={cx(ui.pg, s.home)} data-testid="page-home">
-      <FxWord page="home" />
       <div className={s.homeGlow} aria-hidden="true" />
       <div className={cx(ui.wrap, ui.relative)}>
         <div className={s.bento}>
@@ -179,24 +190,5 @@ function BentoHome() {
         </div>
       </div>
     </div>
-  );
-}
-
-/** Головна «збирають п'ять агентів»: окремий чанк, щоб шрифти, розкладка й рушій збірки не потрапляли в основний бандл. */
-const AssemblyHome = lazy(() => import('../components/AssemblyHome/AssemblyHome'));
-
-/**
- * Головна: з увімкненими ефектами — темна сторінка, яку на першому візиті збирають п'ять агентів; без них (вимкнено, reduced-motion,
- * сенсорний пристрій) або без Canvas 2D — спокійна bento-сітка. Контент і data-testid основних елементів в обох варіантах збігаються.
- * @returns розмітка головної
- */
-export function HomePage() {
-  // Чи увімкнений режим збірки: перемикаємо одразу, не чекаючи згасання шарів
-  const assembly = useAssemblyHomeOn();
-  if (!assembly) return <BentoHome />;
-  return (
-    <Suspense fallback={<div className={cx(ui.pg, s.home)} data-testid="page-home" />}>
-      <AssemblyHome />
-    </Suspense>
   );
 }

@@ -20,108 +20,6 @@ export interface WorkTileItem {
   metric: string;
 }
 
-/** Рядок галереї робіт вау-головної: мітка, назва, опис і результат (частина результату в курсиві — `resultEm`). */
-export interface WowRow {
-  lbl: string;
-  title: string;
-  text: string;
-  result: string;
-  resultEm: string;
-}
-
-/** Тексти вау-головної (шість сцен макета wow-motion). */
-export interface WowText {
-  /** Підписи розділів 02–06 над заголовками сцен */
-  chapters: [string, string, string, string, string];
-  /** Заголовок сцени «Досвід»: звичайна частина і курсивне закінчення */
-  manifestoA: string;
-  manifestoEm: string;
-  /** Підзаголовок сцени «Досвід» */
-  lead: string;
-  /** Три показники: значення для одометра і підпис */
-  metrics: [StatItem, StatItem, StatItem];
-  /** Підказка над галереєю робіт */
-  worksHint: string;
-  /** Три рядки галереї */
-  rows: [WowRow, WowRow, WowRow];
-  /** Підпис під телефонами FieldQuote */
-  phoneCaption: string;
-  /** Підказка біля сфери стеку */
-  stackHint: string;
-  /** Заголовок фіналу: три рядки і курсивне закінчення останнього */
-  finalLines: [string, string, string];
-  finalEm: string;
-  /** Підтвердження на кнопці CV після кліку */
-  cvDone: string;
-}
-
-/** Агент збірки: імʼя на плашці й у легенді. */
-export type AsmAgentNames = [string, string, string, string, string];
-
-/** Тексти головної «збирають п'ять агентів» (docs/design/agents-assemble.md). */
-export interface AsmText {
-  role: string;
-  first: string;
-  last: string;
-  /** Опис героя: текст до ключового слова, ключове слово (оранжеве), текст після нього */
-  leadA: string;
-  leadKw: string;
-  leadB: string;
-  cv: string;
-  cvFmt: string;
-  work: string;
-  langs: [string, string];
-  /** Три показники: значення й підпис */
-  metrics: [StatItem, StatItem, StatItem];
-  worksA: string;
-  worksEm: string;
-  allWork: string;
-  posP: string;
-  /** Три рядки під описом POS: каса, екран кухні, QR-меню */
-  posRows: [string, string, string];
-  /** Підпис метрики POS */
-  posMetricLbl: string;
-  /** Метрика POS: було, стало, одиниця (разом: «10–20 с → <1 с») */
-  posMetricWas: string;
-  posMetricNow: string;
-  posMetricUnit: string;
-  fqP: string;
-  ownLbl: string;
-  agentsA: string;
-  agentsEm: string;
-  agentsP: string;
-  how: string;
-  stackH: string;
-  /** Рядки стеку: назва групи */
-  stackRows: [string, string, string, string];
-  /** Рядки стеку: технології (4-й рядок мовозалежний) */
-  stackVals: [string, string, string, string];
-  contactH: string;
-  allContacts: string;
-  closeA: string;
-  closeKw: string;
-  email: string;
-  cvClose: string;
-  copy: string;
-  replay: string;
-  up: string;
-  /** Службова панель збірки */
-  barRegion: string;
-  barLive: string;
-  barLiveShort: string;
-  barPaused: string;
-  barSkip: string;
-  barDone: string;
-  pause: string;
-  resume: string;
-  /** Імена п'яти агентів: Форма, Текст, Фото, Проєкти, Контакти */
-  agents: AsmAgentNames;
-  /** Підписи рамок за тактами (22 такти таймлайна) */
-  labels: string[];
-  /** Підпис SVG-портрета */
-  photoAlt: string;
-}
-
 /** Посилання в картці кейсу; порожній `href` означає «ще немає URL» — таке посилання не рендериться. */
 export interface CaseLink {
   label: string;
@@ -200,31 +98,6 @@ export interface AppScreenAlts {
   right: string;
 }
 
-/** Тема меню гіда; порядок оголошення збігається з порядком плиток. */
-export type GuideTopicId = 'experience' | 'ai' | 'projects' | 'skills' | 'courses' | 'contacts';
-
-/** Репліки одного блоку розмови: кожна репліка — масив бульбашок. */
-export type GuideSpeech = string[][];
-
-/** Тексти гіда: інтерфейс панелі, назви тем і репліки. */
-export interface GuideText {
-  trigger: string;
-  title: string;
-  who: string;
-  skip: string;
-  mute: string;
-  unmute: string;
-  close: string;
-  go: string;
-  back: string;
-  loading: string;
-  /** Прощання персонажа після закриття */
-  bye: string;
-  topics: Record<GuideTopicId, string>;
-  /** Розбиття на бульбашки в мовах різне, кількість реплік — однакова */
-  lines: Record<GuideTopicId | 'greeting' | 'back', GuideSpeech>;
-}
-
 /**
  * Повний набір текстів сайту однією мовою.
  * Обидві мови мають реалізувати цей інтерфейс, тож набір ключів у en і ua завжди однаковий.
@@ -241,23 +114,8 @@ export interface Dictionary {
   menuOpen: string;
   menuClose: string;
   langLabel: string;
-  settingsLabel: string;
   cv: string;
   themeLabel: string;
-  effectsLabel: string;
-  effectsOn: string;
-  effectsOff: string;
-  fxSkip: string;
-  /** Підказка прокрутки на першому екрані кіно-режиму */
-  fxScroll: string;
-  /** Три слова сцени з телефоном, по одному на скриншот */
-  fxPhoneWords: [string, string, string];
-  /** Контурні слова фону за сторінками */
-  fxWords: { home: string; work: string; about: string; courses: string; contact: string };
-  /** Тексти сцен вау-головної */
-  wow: WowText;
-  /** Тексти головної зі збіркою агентами */
-  asm: AsmText;
   skip: string;
   status: string;
   name: string;
@@ -346,5 +204,4 @@ export interface Dictionary {
   cvPdf: string;
   copy: string;
   langs: string;
-  guide: GuideText;
 }

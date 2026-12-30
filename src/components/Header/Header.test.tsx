@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -45,7 +45,7 @@ async function openMenu(user: ReturnType<typeof userEvent.setup>) {
 
 beforeEach(() => {
   act(() => {
-    useSettings.setState({ theme: 'dark', lang: 'en', effects: null });
+    useSettings.setState({ theme: 'dark', lang: 'en' });
   });
   errorSpy = vi.spyOn(console, 'error');
 });
@@ -56,48 +56,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   window.localStorage.clear();
   document.documentElement.removeAttribute('style');
-});
-
-describe('Header — меню налаштувань', () => {
-  it('відкриває панель і закриває її клавішею Escape з поверненням фокусу', async () => {
-    const user = userEvent.setup(); // керування як із клавіатури
-    renderHeaderAt('/');
-    const button = screen.getByTestId('header-settings-toggle'); // кнопка панелі
-    const panel = screen.getByTestId('header-settings-menu'); // панель перемикачів
-    expect(panel).not.toBeVisible();
-    await user.click(button);
-    expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(panel).toBeVisible();
-    await user.keyboard('{Escape}');
-    expect(panel).not.toBeVisible();
-    expect(button).toHaveFocus();
-  });
-
-  it('закриває панель при натисканні поза нею', async () => {
-    const user = userEvent.setup(); // імітація вказівника
-    renderHeaderAt('/');
-    await user.click(screen.getByTestId('header-settings-toggle'));
-    await user.click(screen.getByTestId('logo-link'));
-    expect(screen.getByTestId('header-settings-menu')).not.toBeVisible();
-  });
-
-  it('закриває панель, коли десктопна кнопка зникає при зміні ширини', async () => {
-    let notify: ResizeObserverCallback | undefined; // подія зміни розміру кнопки
-    vi.stubGlobal('ResizeObserver', class {
-      /** Зберігає колбек для імітації зміни ширини. */
-      constructor(callback: ResizeObserverCallback) { notify = callback; }
-      /** Починає спостереження. */
-      observe() {}
-      /** Зупиняє спостереження. */
-      disconnect() {}
-    });
-    const user = userEvent.setup(); // відкриття панелі користувачем
-    renderHeaderAt('/');
-    await user.click(screen.getByTestId('header-settings-toggle'));
-    act(() => notify?.([{ contentRect: { width: 0 } } as ResizeObserverEntry], {} as ResizeObserver));
-    expect(screen.getByTestId('header-settings-menu')).not.toBeVisible();
-    expect(screen.getByTestId('header-settings-toggle')).toHaveAttribute('aria-expanded', 'false');
-  });
 });
 
 describe('Header — пункт Home', () => {
@@ -270,31 +228,14 @@ describe('Header — бургер-меню', () => {
     await openMenu(user);
     // Бургер
     const toggle = screen.getByTestId('menu-toggle');
-    screen.getByTestId('menu-effects-toggle').focus();
-    await user.tab();
-    expect(document.activeElement).toBe(toggle);
-    await user.tab({ shift: true });
-    expect(document.activeElement).toBe(screen.getByTestId('menu-effects-toggle'));
-    toggle.focus();
-    await user.tab();
-    expect(document.activeElement).toBe(screen.getByTestId('mmenu-link-home'));
-  });
-
-  it('на сенсорному пристрої кнопок ефектів немає, а коло Tab замикається на темі', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('pointer: coarse') }));
-    // Імітація користувача
-    const user = userEvent.setup();
-    renderHeaderAt('/');
-    await openMenu(user);
-    expect(screen.queryByTestId('effects-toggle')).toBeNull();
-    expect(screen.queryByTestId('menu-effects-toggle')).toBeNull();
-    // Бургер
-    const toggle = screen.getByTestId('menu-toggle');
     screen.getByTestId('menu-theme-toggle').focus();
     await user.tab();
     expect(document.activeElement).toBe(toggle);
     await user.tab({ shift: true });
     expect(document.activeElement).toBe(screen.getByTestId('menu-theme-toggle'));
+    toggle.focus();
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByTestId('mmenu-link-home'));
   });
 
   it('поки панель відкрита, сторінка не прокручується; після закриття стилі повертаються', async () => {
@@ -339,156 +280,5 @@ describe('Header — бургер-меню', () => {
     });
     expect(screen.getByTestId('mobile-menu')).not.toBeVisible();
     expect(document.documentElement.style.overflow).toBe('');
-  });
-});
-
-describe('Header — панель налаштувань (вау-режим)', () => {
-  it('має обгортку header-settings-panel навколо header-settings-menu; обидві закриті за замовчуванням', async () => {
-    const user = userEvent.setup(); // керування користувачем
-    renderHeaderAt('/');
-    // Обгортка, що розкривається clip-path, і рядок перемикачів усередині неї
-    const panel = screen.getByTestId('header-settings-panel');
-    expect(panel).toContainElement(screen.getByTestId('header-settings-menu'));
-    expect(panel).not.toBeVisible();
-    await user.click(screen.getByTestId('header-settings-toggle'));
-    expect(panel).toBeVisible();
-    expect(screen.getByTestId('header-settings-toggle')).toHaveAttribute('aria-controls', panel.id);
-  });
-
-  it('зберігає всі функції: мова, тема й ефекти працюють з панелі', async () => {
-    const user = userEvent.setup(); // керування користувачем
-    renderHeaderAt('/');
-    await user.click(screen.getByTestId('header-settings-toggle'));
-    await user.click(screen.getByTestId('lang-ua'));
-    expect(useSettings.getState().lang).toBe('ua');
-    expect(screen.getByTestId('lang-ua')).toHaveAttribute('aria-pressed', 'true');
-    await user.click(screen.getByTestId('theme-toggle'));
-    expect(useSettings.getState().theme).toBe('light');
-    await user.click(screen.getByTestId('effects-toggle'));
-    expect(useSettings.getState().effects).toBe(false);
-  });
-
-  it('скляний індикатор мови стоїть під активною кнопкою (змінні --seg-x і --seg-w)', async () => {
-    // Розмір і позиція кнопок, яких jsdom не рахує
-    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(48);
-    vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockReturnValue(52);
-    renderHeaderAt('/');
-    // Перемикач мови в панелі
-    const group = screen.getAllByRole('group', { name: 'Language', hidden: true })[0];
-    expect(group.style.getPropertyValue('--seg-x')).toBe('52px');
-    expect(group.style.getPropertyValue('--seg-w')).toBe('48px');
-  });
-});
-
-describe('Header — логотип, скло навігації, CV', () => {
-  it('логотип має крапку з шлейфом і запускає орбіту при наведенні (Web Animations)', () => {
-    // Підроблений animate: повертає анімацію, що завершується вручну
-    const animate = vi.fn(() => ({ onfinish: null, oncancel: null }));
-    Object.defineProperty(HTMLElement.prototype, 'animate', { value: animate, configurable: true, writable: true });
-    renderHeaderAt('/');
-    // Логотип і його крапка
-    const logo = screen.getByTestId('logo-link');
-    expect(logo).toHaveTextContent('BH');
-    expect(logo.querySelectorAll('[data-orbit="tr"]')).toHaveLength(3);
-    expect(logo.querySelector('[data-orbit="d"]')).not.toBeNull();
-    fireEvent.pointerEnter(logo);
-    // Голова крапки + три частинки шлейфу
-    expect(animate).toHaveBeenCalledTimes(4);
-    // Повторне наведення в польоті не запускає другий оберт
-    fireEvent.pointerEnter(logo);
-    expect(animate).toHaveBeenCalledTimes(4);
-    delete (HTMLElement.prototype as { animate?: unknown }).animate;
-  });
-
-  it('без ефектів орбіта не запускається', () => {
-    // Підроблений animate, який повертає анімацію без завершення
-    const animate = vi.fn(() => ({ onfinish: null, oncancel: null }));
-    Object.defineProperty(HTMLElement.prototype, 'animate', { value: animate, configurable: true, writable: true });
-    useSettings.setState({ effects: false });
-    renderHeaderAt('/');
-    fireEvent.pointerEnter(screen.getByTestId('logo-link'));
-    expect(animate).not.toHaveBeenCalled();
-    delete (HTMLElement.prototype as { animate?: unknown }).animate;
-  });
-
-  it('скляна таблетка стає під активний пункт навігації', async () => {
-    // Розміри пунктів, яких jsdom не рахує
-    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(90);
-    vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockReturnValue(120);
-    renderHeaderAt('/work');
-    // Скляна таблетка всередині навігації
-    const glass = screen.getByTestId('nav-desktop').querySelector<HTMLElement>('span[aria-hidden="true"]')!;
-    await waitFor(() => expect(glass.style.opacity).toBe('1'));
-    expect(glass.style.width).toBe('90px');
-    expect(glass.style.transform).toContain('translateX(120px)');
-  });
-
-  it('CV: після кліку показує «Готово» з галочкою і лишається посиланням на файл', () => {
-    vi.useFakeTimers();
-    renderHeaderAt('/');
-    // Кнопка CV
-    const cv = screen.getByTestId('cv-header');
-    expect(cv).toHaveAttribute('href', '/cv.pdf');
-    expect(cv).toHaveAttribute('download');
-    expect(cv).not.toHaveAttribute('data-done');
-    fireEvent.click(cv);
-    expect(cv).toHaveAttribute('data-done');
-    expect(cv).toHaveTextContent('✓ Saved');
-    act(() => {
-      vi.advanceTimersByTime(1800);
-    });
-    expect(cv).not.toHaveAttribute('data-done');
-    expect(cv).not.toHaveTextContent('✓');
-    vi.useRealTimers();
-  });
-});
-
-describe('Header — бургер і меню колом', () => {
-  it('центр кола розкриття — точка дотику відносно панелі', async () => {
-    renderHeaderAt('/');
-    // Бургер і панель меню
-    fireEvent.click(screen.getByTestId('menu-toggle'), { clientX: 300, clientY: 40, detail: 1 });
-    // Панель меню отримала координати центра кола
-    const panel = screen.getByTestId('mobile-menu');
-    expect(panel.style.getPropertyValue('--ox')).toBe('300px');
-    expect(panel.style.getPropertyValue('--oy')).toBe('32px');
-    expect(panel).toBeVisible();
-  });
-
-  it('бургер змінюється на «X» і назад', async () => {
-    const user = userEvent.setup(); // керування користувачем
-    renderHeaderAt('/');
-    expect(screen.getByTestId('menu-icon-open')).toBeInTheDocument();
-    await user.click(screen.getByTestId('menu-toggle'));
-    expect(screen.getByTestId('menu-icon-close')).toBeInTheDocument();
-    expect(screen.queryByTestId('menu-icon-open')).toBeNull();
-  });
-});
-
-describe('Header — зміна теми хвилею', () => {
-  it('з ефектами малює хвилю theme-wave і міняє тему до її кінця', () => {
-    vi.useFakeTimers();
-    // Підроблений animate: завершення не настає, тож тему міняє таймер фолбека
-    const finished = new Promise<void>(() => {});
-    Object.defineProperty(Element.prototype, 'animate', { value: vi.fn(() => ({ finished })), configurable: true, writable: true });
-    renderHeaderAt('/');
-    fireEvent.click(screen.getByTestId('theme-toggle'));
-    expect(document.querySelector('[data-testid="theme-wave"]')).not.toBeNull();
-    expect(useSettings.getState().theme).toBe('dark');
-    act(() => {
-      vi.advanceTimersByTime(720);
-    });
-    expect(useSettings.getState().theme).toBe('light');
-    delete (Element.prototype as { animate?: unknown }).animate;
-    document.querySelectorAll('[data-testid^="theme-wave"]').forEach((n) => n.remove());
-    vi.useRealTimers();
-  });
-
-  it('без ефектів тема міняється одразу, без хвилі', () => {
-    useSettings.setState({ effects: false });
-    renderHeaderAt('/');
-    fireEvent.click(screen.getByTestId('theme-toggle'));
-    expect(useSettings.getState().theme).toBe('light');
-    expect(document.querySelector('[data-testid="theme-wave"]')).toBeNull();
   });
 });

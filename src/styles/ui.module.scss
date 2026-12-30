@@ -122,22 +122,10 @@
     box-shadow 0.25s;
   white-space: nowrap;
   cursor: pointer;
-  position: relative;
 
   &:hover {
     background: var(--surface2);
     transform: translateY(-1px);
-  }
-
-  // Невидима зона під кнопкою на висоту підйому: без неї курсор біля нижнього краю
-  // втрачає hover після підйому і кнопка мерехтить
-  &:hover::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    height: 2px;
   }
 }
 
@@ -223,16 +211,6 @@
   &:hover {
     border-color: var(--line2);
     transform: translateY(-2px);
-  }
-
-  // Невидима зона під карткою на висоту підйому — щоб hover не губився на нижньому краї
-  &:hover::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    height: 3px;
   }
 }
 
@@ -453,35 +431,4 @@ a.card {
   .lead {
     font-size: 16px;
   }
-}
-
-// Режим ефектів: CSS-появу замінює fx-поява (useFxReveal), щоб блоки не анімувалися двічі
-:global([data-effects='on']) .rise,
-:global([data-effects='on']) .reveal {
-  animation: none;
-}
-
-// Паралакс світіння шапки; --fx-y пише useFxParallax
-:global([data-effects='on']) .pageGlow {
-  translate: -50% calc(var(--fx-y, 0) * 0.3px);
-}
-
-// «Хромований» відблиск: заливка прозора лише під час проходу, тож після нього колір знову чистий --text
-@keyframes fxChrome {
-  from {
-    background-position: 100% 0;
-    -webkit-text-fill-color: transparent;
-  }
-  to {
-    background-position: 0% 0;
-    -webkit-text-fill-color: transparent;
-  }
-}
-
-:global([data-effects='on']) .h1 {
-  background-image: linear-gradient(100deg, var(--text) 0 38%, var(--accent2-hi) 50%, var(--text) 62% 100%);
-  background-size: 260% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: fxChrome 1.6s $ease-out 0.3s backwards;
 }

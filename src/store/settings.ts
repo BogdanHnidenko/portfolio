@@ -9,18 +9,12 @@ export type Theme = 'dark' | 'light';
 export interface PersistedSettings {
   theme: Theme;
   lang: Lang;
-  /** Вибір користувача щодо ефектів; null — кнопку ще не натискали, тож діє системне налаштування */
-  effects: boolean | null;
-  /** Чи вимкнув користувач звук гіда */
-  guideMuted: boolean;
 }
 
-/** Глобальний стан налаштувань: тема, мова, ефекти та дії для їх зміни. */
+/** Глобальний стан налаштувань: тема, мова та дії для їх зміни. */
 export interface SettingsState extends PersistedSettings {
   toggleTheme: () => void;
   setLang: (lang: Lang) => void;
-  setEffects: (effects: boolean) => void;
-  toggleGuideMuted: () => void;
 }
 
 /** Ключ у localStorage; той самий читає inline-скрипт в index.html до рендеру React. */
@@ -113,12 +107,6 @@ export const safeSettingsStorage: PersistStorage<Partial<PersistedSettings>> = {
       const lang = (state as { lang?: unknown }).lang;
       if (isTheme(theme)) valid.theme = theme;
       if (isLang(lang)) valid.lang = lang;
-      // Збережений вибір ефектів до перевірки
-      const effects = (state as { effects?: unknown }).effects;
-      if (typeof effects === 'boolean') valid.effects = effects;
-      // Збережений вимкнений звук гіда до перевірки
-      const guideMuted = (state as { guideMuted?: unknown }).guideMuted;
-      if (typeof guideMuted === 'boolean') valid.guideMuted = guideMuted;
       // Версію завжди ставимо поточну: інакше persist без migrate пише помилку в консоль
       const value: StorageValue<Partial<PersistedSettings>> = { state: valid, version: STORE_VERSION };
       return value;
@@ -154,7 +142,7 @@ export const safeSettingsStorage: PersistStorage<Partial<PersistedSettings>> = {
 /**
  * Створює стор налаштувань із початковими значеннями від системи та збереженням у localStorage.
  * Окрема фабрика потрібна тестам, щоб перевіряти перший візит із різним оточенням.
- * @returns хук zustand зі станом теми, мови та ефектів
+ * @returns хук zustand зі станом теми й мови
  */
 export function createSettingsStore() {
   return create<SettingsState>()(
@@ -162,10 +150,6 @@ export function createSettingsStore() {
       (set) => ({
         theme: detectSystemTheme(),
         lang: detectBrowserLang(),
-        effects: null,
-        guideMuted: false,
-        toggleGuideMuted: () => set((state) => ({ guideMuted: !state.guideMuted })),
-        setEffects: (effects) => set({ effects }),
         toggleTheme: () => set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
         setLang: (lang) => {
           if (isLang(lang)) set({ lang });
@@ -175,18 +159,11 @@ export function createSettingsStore() {
         name: SETTINGS_STORAGE_KEY,
         version: STORE_VERSION,
         storage: safeSettingsStorage,
-        // Поки вибору ефектів немає, поле не пишемо: інакше системне налаштування перестало б діяти
-        partialize: (state) => ({
-          theme: state.theme,
-          lang: state.lang,
-          ...(state.effects === null ? {} : { effects: state.effects }),
-          // Типове значення false не пишемо
-          ...(state.guideMuted ? { guideMuted: true } : {}),
-        }),
+        partialize: (state) => ({ theme: state.theme, lang: state.lang }),
       },
     ),
   );
 }
 
-/** Єдиний стор налаштувань застосунку (тема, мова й ефекти). */
+/** Єдиний стор налаштувань застосунку (тема й мова). */
 export const useSettings = createSettingsStore();

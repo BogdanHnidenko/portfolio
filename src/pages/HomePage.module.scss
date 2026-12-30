@@ -43,8 +43,6 @@
 
 // Плитки-посилання піднімаються при наведенні
 a.tile {
-  overflow: clip;
-  overflow-clip-margin: 4px;
   text-decoration: none;
   cursor: pointer;
   color: var(--text);
@@ -52,17 +50,6 @@ a.tile {
   &:hover {
     border-color: var(--line2);
     transform: translateY(-3px);
-  }
-
-  // Невидима зона під плиткою на висоту підйому; overflow-clip-margin не дає її обрізати,
-  // тож hover не губиться на нижньому краї
-  &:hover::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    height: 4px;
   }
 }
 
@@ -613,9 +600,4 @@ a.tAi:hover {
   .ctaH {
     font-size: 28px;
   }
-}
-
-// Режим ефектів: паралакс світіння (--fx-y пише useFxParallax)
-:global([data-effects='on']) .homeGlow {
-  translate: -50% calc(var(--fx-y, 0) * 0.3px);
 }

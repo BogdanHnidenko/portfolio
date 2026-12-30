@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react';
 import { ArrowUpRightIcon, DownloadIcon, MailIcon } from '../components/icons/Icons';
 import { CV_FILENAME, CV_HREF, EMAIL, EMAIL_HREF, GITHUB_HREF, LINKEDIN_HREF, TELEGRAM_HREF } from '../data/contacts';
-import { FxSplit } from '../fx/FxSplit';
-import { FxWord } from '../fx/FxWord';
-import { useEffectsOn } from '../fx/useEffectsOn';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import ui from '../styles/ui.module.scss';
@@ -59,21 +56,15 @@ export function ContactPage() {
   // Тексти активної мови
   const t = useT();
   useDocumentTitle('contact');
-  // Чи увімкнені ефекти: тоді заголовок розбитий на літери
-  const fx = useEffectsOn();
 
   return (
     <div className={ui.pg} data-testid="page-contact">
-      <FxWord page="contact" />
       <section className={cx(ui.pageHead, s.head)}>
         <div className={s.contactGlow} aria-hidden="true" />
         <div className={cx(ui.wrap, ui.relative)}>
           <div className={cx(ui.eyebrow, ui.rise, ui.d1)}>{t.navContact}</div>
-          <h1 className={cx(s.cH, ui.rise, ui.d2)} aria-label={fx ? `${t.cHeadA} ${t.cHeadB}` : undefined} data-testid="contact-title">
-            <FxSplit text={t.cHeadA} by="letter" />{' '}
-            <span className={ui.em}>
-              <FxSplit text={t.cHeadB} by="letter" from={t.cHeadA.length} accent />
-            </span>
+          <h1 className={cx(s.cH, ui.rise, ui.d2)} data-testid="contact-title">
+            {t.cHeadA} <span className={ui.em}>{t.cHeadB}</span>
           </h1>
           <p className={cx(s.cSub, ui.rise, ui.d3)}>{t.cSub}</p>
           <a className={cx(s.mail, ui.rise, ui.d4)} href={EMAIL_HREF} data-testid="contact-email">
