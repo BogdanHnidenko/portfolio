@@ -130,6 +130,7 @@ export interface AiPageText {
     after: string;
     cached: string;
     inputOnly: string;
+    /** Примітка під графіками; `{cost}` — вартість після переїзду */
     note: string;
   };
   safety: { title: string; text: string; items: [string, string, string, string] };

@@ -26,8 +26,7 @@ const test = base.extend<{ errors: string[] }>({
 const TILES = [
   { id: 'home-work-tile', nth: 0, href: '/work#work-sky', target: 'work-sky', page: 'page-work' },
   { id: 'home-work-tile', nth: 1, href: '/work#work-apps', target: 'work-apps', page: 'page-work' },
-  { id: 'home-work-tile', nth: 2, href: '/work#work-own', target: 'work-own', page: 'page-work' },
-  { id: 'home-ai-tile', nth: 0, href: '/about#ai', target: 'ai', page: 'page-about' },
+  { id: 'home-ai-tile', nth: 0, href: '/ai', target: '', page: 'page-ai' },
   { id: 'home-stack-tile', nth: 0, href: '/about#stack', target: 'stack', page: 'page-about' },
 ];
 
@@ -86,7 +85,9 @@ for (const t of TILES) {
     await page.getByTestId(t.id).nth(t.nth).click();
     await expect(page).toHaveURL(new RegExp(t.href.replace('#', '#') + '$'));
     await expect(page.getByTestId(t.page)).toBeVisible();
-    await expectBlockVisible(page, t.target);
+    // Плитка без якоря відкриває сторінку з початку, з якорем — біля свого блоку
+    if (t.target) await expectBlockVisible(page, t.target);
+    else await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   });
 }
 

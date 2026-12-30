@@ -1,4 +1,4 @@
-import { FIELDQUOTE_APP_STORE_HREF, FIELDQUOTE_GOOGLE_PLAY_HREF, FIELDQUOTE_SITE_HREF } from '../../data/apps';
+import { FIELDQUOTE_LINKS } from '../../data/apps';
 import { AGENTS_REPO_HREF } from '../../data/contacts';
 import { PATHS, WORK_ANCHORS, withAnchor } from '../../data/routes';
 import { useT } from '../../i18n';
@@ -11,13 +11,6 @@ import { AiFlow } from '../AiFlow/AiFlow';
 import { ArrowRightIcon, ArrowUpRightIcon } from '../icons/Icons';
 import { RouteLink } from '../RouteLink/RouteLink';
 import s from './AgentTeam.module.scss';
-
-/** Посилання на застосунок FieldQuote: власні назви, однакові для всіх мов. */
-const APP_LINKS: readonly { label: string; href: string }[] = [
-  { label: 'App Store', href: FIELDQUOTE_APP_STORE_HREF },
-  { label: 'Google Play', href: FIELDQUOTE_GOOGLE_PLAY_HREF },
-  { label: 'fieldquote.org', href: FIELDQUOTE_SITE_HREF },
-];
 
 /**
  * Команда розробки на сторінці AI: шапка з репозиторієм, схема процесу і панель «Зроблено з цими агентами»
@@ -51,16 +44,16 @@ export function AgentTeam() {
           <h4 className={s.title}>{built.title}</h4>
           <p className={s.text}>{built.text}</p>
           <div className={s.links}>
-            {APP_LINKS.map((link) => (
+            {FIELDQUOTE_LINKS.map((link) => (
               <a
-                key={link.label}
+                key={link.id}
                 className={ui.lnk}
                 href={link.href}
                 {...externalLinkProps(link.href)}
-                aria-label={t.newTabAria.replace('{label}', () => `FieldQuote: ${link.label}`)}
+                aria-label={t.newTabAria.replace('{label}', () => `FieldQuote: ${link.name}`)}
                 data-testid="agent-team-app-link"
               >
-                {link.label}
+                {link.name}
                 <ArrowUpRightIcon />
               </a>
             ))}

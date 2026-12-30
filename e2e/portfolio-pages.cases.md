@@ -6,9 +6,9 @@
 ## AC-1 Сторінки й контент
 | # | кейс | категорія | дані | кроки | очікується | режим |
 |---|---|---|---|---|---|---|
-| 1 | Home: кількості й EN-тексти | happy | `/` | відкрити | 3 показники, 3 плитки, 5 кроків AI, 8 тегів, CTA, 4 рядки контактів; тексти COPY.en | auto |
-| 2 | Work | happy | `/work` | відкрити | групи 3/2/1, 4 кейси, apps-card, банер, тексти | auto |
-| 3 | About | happy | `/about` | відкрити | 4 рядки анкети, 2 посади, схема, 3 картки, 6 рядків стеку, банер | auto |
+| 1 | Home: кількості й EN-тексти | happy | `/` | відкрити | 3 показники, 2 плитки робіт, AI-плитка, 8 тегів, CTA, 4 рядки контактів; тексти COPY.en | auto |
+| 2 | Work | happy | `/work` | відкрити | групи 3/2, 3 кейси, apps-card, банер, тексти | auto |
+| 3 | About | happy | `/about` | відкрити | 4 рядки анкети, 2 посади, схема, 3 картки, 8 рядків стеку, банер | auto |
 | 4 | Contact | happy | `/contact` | відкрити | email + 4 картки | auto |
 | 5 | header/footer на кожній сторінці (x4) | happy | 4 шляхи | відкрити | header, footer, один `page-*` | auto |
 | 6 | Немає undefined/null/lorem/«Your photo» (EN, UA) | negative | 4 сторінки x 2 мови | відкрити | таких слів у тексті немає | auto |
@@ -22,7 +22,7 @@
 | 4-6 | мобільний пункт (390 px) | happy | те саме | auto |
 | 7 | Home без активного пункту, лого -> `/` | happy | немає `aria-current` | auto |
 | 8 | Внутрішні посилання Home | navigation | `<a href>` на правильні адреси | auto |
-| 9 | Банери Work/About -> `/contact` | navigation | перехід | auto |
+| 9 | Банери Work/About -> `/contact` (reduced motion) | navigation | перехід | auto |
 | 10 | Scroll top після переходу | navigation | scrollY = 0 | auto |
 | 11 | Назад/Вперед | navigation | правильні сторінки й aria-current | auto |
 | 12 | Швидкі послідовні кліки | interrupt | фінальна сторінка = останній клік | auto |
@@ -88,6 +88,13 @@ CV на 4 сторінках (happy x4), mailto на 3 (happy x3), соцмер�
 
 ## AC-9 Анімації й доступність
 reduced-motion x4 (happy), прокрутка без opacity 0 x4 (boundary), rise при переході (navigation), skip-link (happy), фокус на main/h1 (navigation x2), плитки Home — `<a>` (happy), клавіатура й видимий фокус x4 (negative), Enter на меню (interrupt), CV без анімації (happy).
+
+## Вкладка AI (ai-tab-polish)
+- `/ai` входить у список сторінок: header/footer, title EN/UA, мова, тема, адаптив, меню, testid.
+- Меню: 5 пунктів, AI на місці Courses (happy, auto).
+- `/courses` перенаправляє (replace) на `/ai#courses` (navigation, auto).
+- `home-ai-tile` веде на `/ai` (navigation, auto).
+- Після `home-stack-tile` фокус на секції `#stack` (a11y, auto).
 
 ## Не застосовується
 - `partial`: на сайті немає форм і чернеток.

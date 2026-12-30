@@ -578,6 +578,15 @@ describe('App — сторінка AI', () => {
       expect(within(screen.getByTestId('agent-gmail-compare')).getByText(value)).toBeInTheDocument();
     }
     expect(screen.getByTestId('agent-gmail-compare-note')).toHaveTextContent('$0.0007');
+    expect(screen.getByTestId('agent-gmail-compare-note')).not.toHaveTextContent('{cost}');
+    // Ширини смуг у порядку DOM, %: діапазон і суцільна частина кожного рядка
+    const widths = [...screen.getByTestId('agent-gmail-compare').querySelectorAll<HTMLElement>('dd span')].map((bar) =>
+      parseFloat(bar.style.width),
+    );
+    // Очікувані частки від найбільшого значення кожного графіка
+    const expected = [100, 83.33, 3.33, 2.33, 100, 0.14];
+    expect(widths).toHaveLength(expected.length);
+    expected.forEach((value, i) => expect(widths[i]).toBeCloseTo(value, 2));
     expect(within(screen.getByTestId('agent-gmail-safety')).getAllByRole('listitem')).toHaveLength(4);
     expect(screen.getByTestId('cta-band')).toBeInTheDocument();
   });

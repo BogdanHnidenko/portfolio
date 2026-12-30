@@ -15,6 +15,56 @@ const LOCK_ICON_SIZE = 22;
 /** Розмір галочки пункту захисту, px. */
 const CHECK_ICON_SIZE = 16;
 
+/**
+ * Оцінки з моїх запусків агента: вхідні токени за запуск (діапазони) і вартість API за запуск у доларах.
+ * Єдине джерело і чисел на екрані, і ширин смуг.
+ */
+const RUN_ESTIMATES = {
+  tokens: { before: { min: 250_000, max: 300_000 }, after: { min: 7_000, max: 10_000 } },
+  costUsd: { before: 0.5, after: 0.0007 },
+} as const;
+
+/** Найбільше значення графіка токенів — воно займає всю ширину доріжки. */
+const TOKENS_SCALE = RUN_ESTIMATES.tokens.before.max;
+
+/** Найбільше значення графіка вартості — воно займає всю ширину доріжки. */
+const COST_SCALE = RUN_ESTIMATES.costUsd.before;
+
+/** Скільки токенів у тисячі, позначеній літерою K. */
+const TOKENS_PER_K = 1000;
+
+/** Знаків після коми у вартості: звичайній і частках цента. */
+const COST_DIGITS = { before: 2, after: 4 } as const;
+
+/**
+ * Ширина смуги відносно найбільшого значення графіка.
+ * @param value - значення варіанта
+ * @param scale - найбільше значення графіка
+ * @returns ширина у відсотках
+ */
+function barWidth(value: number, scale: number): number {
+  return (value / scale) * 100;
+}
+
+/**
+ * Пише діапазон токенів у тисячах, наприклад «7K–10K».
+ * @param range - межі діапазону в токенах
+ * @returns текст діапазону
+ */
+function formatTokens({ min, max }: { min: number; max: number }): string {
+  return `${min / TOKENS_PER_K}K–${max / TOKENS_PER_K}K`;
+}
+
+/**
+ * Пише вартість у доларах із заданою точністю.
+ * @param value - вартість, USD
+ * @param digits - знаків після коми
+ * @returns текст на кшталт «$0.50»
+ */
+function formatUsd(value: number, digits: number): string {
+  return `$${value.toFixed(digits)}`;
+}
+
 /** Рядок графіка: значення текстом і ширини смуг у відсотках від найбільшого значення графіка. */
 interface MetricRowProps {
   /** Назва варіанта */
@@ -60,6 +110,10 @@ export function GmailAgent() {
   const t = useT();
   // Тексти цієї частини
   const { gmail, story, compare, safety } = t.aiPage;
+  // Числа порівняння
+  const { tokens, costUsd } = RUN_ESTIMATES;
+  // Вартість після переїзду: і в графіку, і в примітці
+  const costAfter = formatUsd(costUsd.after, COST_DIGITS.after);
 
   return (
     <div data-testid="agent-gmail">
@@ -93,20 +147,42 @@ export function GmailAgent() {
           <figure className={s.metric}>
             <figcaption>{compare.tokensTitle}</figcaption>
             <dl className={s.rows}>
-              <MetricRow name={compare.before} detail={compare.cached} value="250K–300K" width={83.3} rangeWidth={100} />
-              <MetricRow name={compare.after} value="7K–10K" width={2.3} rangeWidth={3.3} current />
+              <MetricRow
+                name={compare.before}
+                detail={compare.cached}
+                value={formatTokens(tokens.before)}
+                width={barWidth(tokens.before.min, TOKENS_SCALE)}
+                rangeWidth={barWidth(tokens.before.max, TOKENS_SCALE)}
+              />
+              <MetricRow
+                name={compare.after}
+                value={formatTokens(tokens.after)}
+                width={barWidth(tokens.after.min, TOKENS_SCALE)}
+                rangeWidth={barWidth(tokens.after.max, TOKENS_SCALE)}
+                current
+              />
             </dl>
           </figure>
           <figure className={s.metric}>
             <figcaption>{compare.costTitle}</figcaption>
             <dl className={s.rows}>
-              <MetricRow name={compare.before} value="$0.50" width={100} />
+              <MetricRow
+                name={compare.before}
+                value={formatUsd(costUsd.before, COST_DIGITS.before)}
+                width={barWidth(costUsd.before, COST_SCALE)}
+              />
               {/* Мінімальна ширина в CSS свідомо більша за масштаб, інакше смуги не видно */}
-              <MetricRow name={compare.after} detail={compare.inputOnly} value="$0.0007" width={0.14} current />
+              <MetricRow
+                name={compare.after}
+                detail={compare.inputOnly}
+                value={costAfter}
+                width={barWidth(costUsd.after, COST_SCALE)}
+                current
+              />
             </dl>
           </figure>
           <p className={s.note} data-testid="agent-gmail-compare-note">
-            {compare.note}
+            {compare.note.replace('{cost}', () => costAfter)}
           </p>
         </div>
         <div className={cx(s.panel, s.safety, ui.reveal)} data-testid="agent-gmail-safety">

@@ -228,14 +228,16 @@ test.describe('AC-3 рівна сітка Home', () => {
       expect(cta.y).toBeGreaterThanOrEqual(Math.max(stack.y + stack.height, links.y + links.height) - 2);
       // Ширина CTA збігається з шириною ряду Stack + Contact
       expect(cta.width).toBeGreaterThanOrEqual(stack.width + links.width - 2);
-      // Межі AI-плитки
-      const ai = await box(page, 'home-ai-tile');
-      expect(ai.width).toBeGreaterThanOrEqual(cta.width - 2);
       // Плитки робіт в одному ряду
       const t0 = await box(page, 'home-work-tile', 0);
-      // Межі третьої плитки робіт
-      const t2 = await box(page, 'home-work-tile', 2);
-      expect(Math.abs(t0.y - t2.y)).toBeLessThan(3);
+      // Межі AI-плитки: вона стоїть третьою в ряду робіт
+      const ai = await box(page, 'home-ai-tile');
+      // Межі другої плитки робіт
+      const t1 = await box(page, 'home-work-tile', 1);
+      expect(Math.abs(t0.y - t1.y)).toBeLessThan(3);
+      expect(Math.abs(t0.y - ai.y)).toBeLessThan(3);
+      // Ряд робіт разом з AI-плиткою заповнює всю ширину сітки
+      expect(ai.x + ai.width - t0.x).toBeGreaterThanOrEqual(cta.width - 2);
       await checkLayout(page, testInfo, { name: `home-${w}` });
     });
   }
@@ -247,7 +249,7 @@ test.describe('AC-3 рівна сітка Home', () => {
     for (const id of ['home-intro', 'home-photo', 'home-ai-tile', 'home-stack-tile', 'home-links']) {
       expect(Math.abs((await box(page, id)).width - full), id).toBeLessThan(3);
     }
-    for (let i = 0; i < 3; i++) expect(Math.abs((await box(page, 'home-work-tile', i)).width - full)).toBeLessThan(3);
+    for (let i = 0; i < 2; i++) expect(Math.abs((await box(page, 'home-work-tile', i)).width - full)).toBeLessThan(3);
   });
 
   for (const w of [320, 390, 800, 1024, 1440]) {

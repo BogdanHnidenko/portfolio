@@ -146,7 +146,7 @@ test('AC-3 [happy] EN: Home плитка, About Now і досвід', async ({ p
   await expect(tile).toContainText('On App Store & Google Play');
   await page.goto('/about');
   await expect(page.getByTestId('page-about')).toContainText('FieldQuote — my own app, live on App Store & Google Play');
-  await expect(page.getByTestId('page-about')).toContainText('Own product FieldQuote — live on the App Store and Google Play.');
+  await expect(page.getByTestId('page-about')).toContainText('Shipped FieldQuote solo to the App Store and Google Play');
 });
 
 test('AC-3 [happy] UA: Home плитка, About Now і досвід', async ({ page }) => {
@@ -158,7 +158,7 @@ test('AC-3 [happy] UA: Home плитка, About Now і досвід', async ({ p
   await expect(tile).toContainText('В App Store і Google Play');
   await page.goto('/about');
   await expect(page.getByTestId('page-about')).toContainText('FieldQuote — мій застосунок, уже в App Store і Google Play');
-  await expect(page.getByTestId('page-about')).toContainText('Власний продукт FieldQuote — уже в App Store і Google Play.');
+  await expect(page.getByTestId('page-about')).toContainText('Самостійно випустив FieldQuote в App Store і Google Play');
 });
 
 test('AC-3 [negative] жодна сторінка не містить старих фраз про рев\'ю', async ({ page }) => {

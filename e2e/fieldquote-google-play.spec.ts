@@ -74,7 +74,7 @@ test('AC-3 [happy] EN: Home і About', async ({ page }) => {
   await expect(page.getByTestId('home-work-tile').nth(1)).toContainText('On App Store & Google Play');
   await page.goto('/about');
   await expect(page.getByTestId('page-about')).toContainText('FieldQuote — my own app, live on App Store & Google Play');
-  await expect(page.getByTestId('page-about')).toContainText('Own product FieldQuote — live on the App Store and Google Play.');
+  await expect(page.getByTestId('page-about')).toContainText('Shipped FieldQuote solo to the App Store and Google Play');
 });
 
 test('AC-3 [happy] UA: Home і About', async ({ page }) => {
@@ -82,7 +82,7 @@ test('AC-3 [happy] UA: Home і About', async ({ page }) => {
   await expect(page.getByTestId('home-work-tile').nth(1)).toContainText('В App Store і Google Play');
   await page.goto('/about');
   await expect(page.getByTestId('page-about')).toContainText('FieldQuote — мій застосунок, уже в App Store і Google Play');
-  await expect(page.getByTestId('page-about')).toContainText('Власний продукт FieldQuote — уже в App Store і Google Play.');
+  await expect(page.getByTestId('page-about')).toContainText('Самостійно випустив FieldQuote в App Store і Google Play');
 });
 
 test('AC-3 [negative] немає «coming soon» / «незабаром» на жодній сторінці', async ({ page }) => {

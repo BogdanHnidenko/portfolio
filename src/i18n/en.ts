@@ -312,7 +312,7 @@ export const en = {
       after: 'Python + Luna',
       cached: 'mostly cached',
       inputOnly: 'input tokens only',
-      note: 'Rough estimates from my own runs, not a benchmark: the models and input lengths differ. The $0.0007 counts input tokens only.',
+      note: 'Rough estimates from my own runs, not a benchmark: the models and input lengths differ. The {cost} counts input tokens only.',
     },
     safety: {
       title: 'Emails can’t give it orders',
