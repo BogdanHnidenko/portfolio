@@ -11,8 +11,8 @@ import { useHideOnScroll } from './useHideOnScroll';
 import { useScrollStrip } from './useScrollStrip';
 
 /**
- * Ряд вкладок під хедером (≤ 900 px): 5 пунктів Home · Work · About · AI · Contact однакової ширини,
- * з горизонтальною прокруткою, коли не вміщаються. Ховається при прокрутці сторінки вниз (`data-hidden`),
+ * Ряд вкладок під хедером (≤ 900 px): 5 окремих пілюль Home · Work · About · AI · Contact однакової ширини,
+ * без спільної панелі, з горизонтальною прокруткою, коли не вміщаються. Ховається при прокрутці сторінки вниз (`data-hidden`),
  * повертається при прокрутці вгору; місце в потоці лишається, тож вміст не стрибає.
  */
 export function MobileNav() {
@@ -31,15 +31,13 @@ export function MobileNav() {
   return (
     <nav ref={rowRef} className={s.mnav} aria-label={t.navPrimaryLabel} onFocus={show} data-testid="nav-mobile" data-hidden={hidden}>
       <div className={cx(ui.wrap, s.mnavSlide)}>
-        <div className={s.mnavBar} data-glass>
-          <div ref={stripRef} className={s.mnavStrip}>
-            <div ref={listRef} className={s.mnavList}>
-              {NAV_ITEMS.map((item) => (
-                <RouteNavLink key={item.id} to={PATHS[item.id]} end={item.end} className={navClass} data-testid={`mnav-link-${item.id}`}>
-                  {navLabel(t, item)}
-                </RouteNavLink>
-              ))}
-            </div>
+        <div ref={stripRef} className={s.mnavStrip}>
+          <div ref={listRef} className={s.mnavList}>
+            {NAV_ITEMS.map((item) => (
+              <RouteNavLink key={item.id} to={PATHS[item.id]} end={item.end} className={navClass} data-testid={`mnav-link-${item.id}`} data-glass>
+                {navLabel(t, item)}
+              </RouteNavLink>
+            ))}
           </div>
         </div>
       </div>

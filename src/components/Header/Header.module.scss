@@ -175,25 +175,19 @@
 .mnav .mnavSlide {
   display: flex;
   justify-content: center;
-  padding-top: 4px;
-  padding-bottom: 8px;
+  padding-top: 8px;
+  padding-bottom: 12px;
 }
 
 .mnav[data-hidden='true'] .mnavSlide {
   translate: 0 -100%;
 }
 
-// Скляна капсула: за шириною пунктів, але не ширша за екран
-.mnavBar {
-  @include chrome;
+// Стрічка пілюль без власної панелі: за шириною пунктів, але не ширша за екран
+.mnavStrip {
   min-width: 0;
   max-width: 100%;
-  padding: 3px;
-  border-radius: 26px;
   pointer-events: auto;
-}
-
-.mnavStrip {
   position: relative;
   overflow-x: auto;
   overflow-y: hidden;
@@ -220,21 +214,30 @@
   }
 }
 
-// Пункти однакової ширини (найширшого)
+// Окремі пілюлі однакової ширини (найширшого)
 .mnavList {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  gap: 2px;
+  gap: 8px;
   width: max-content;
 
   a {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 44px;
     padding: 0 18px;
+    border: 1px solid transparent;
     border-radius: 22px;
+    // Суцільна основа без backdrop-filter: маска стрічки не дає йому бачити сторінку, а вміст під пілюлею
+    // не має проступати крізь текст. Зовнішньої тіні немає: стрічка її обрізала б
+    background:
+      var(--glass-sheen) border-box,
+      var(--glass-solid) border-box;
+    box-shadow: var(--glass-inner);
+    @include rim;
     color: var(--nav-text);
     font-size: 14.5px;
     font-weight: 500;
@@ -252,9 +255,12 @@
     }
   }
 
-  // Активна сторінка — та сама крапля, що й у десктопному меню
+  // Активна сторінка: сильніша підсвітка й помітніша рамка поверх тієї самої суцільної основи
   a.on {
-    @include droplet;
+    border-color: var(--glass-ctl-line);
+    background:
+      linear-gradient(var(--glass-ctl-hover), var(--glass-ctl-hover)) border-box,
+      var(--glass-solid) border-box;
     color: var(--text);
   }
 }

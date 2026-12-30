@@ -243,6 +243,15 @@ describe('Header — ховання ряду при прокрутці', () => {
 });
 
 describe('Header — горизонтальна стрічка ряду', () => {
+  it('кожна пілюля скляна сама, а спільної скляної панелі навколо ряду немає', () => {
+    renderHeaderAt('/');
+    // Усі пілюлі мобільного ряду
+    const pills = screen.getAllByTestId(/^mnav-link-/);
+    expect(pills).toHaveLength(5);
+    pills.forEach((pill) => expect(pill).toHaveAttribute('data-glass'));
+    expect(screen.getByTestId('nav-mobile').querySelectorAll('[data-glass]')).toHaveLength(5);
+  });
+
   afterEach(() => {
     Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
     Reflect.deleteProperty(HTMLElement.prototype, 'scrollWidth');

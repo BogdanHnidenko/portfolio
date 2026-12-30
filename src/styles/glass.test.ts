@@ -35,6 +35,17 @@ describe('Liquid Glass', () => {
     expect(read('src/components/Header/Header.module.scss')).toMatch(/\n\.ibtn \{[^}]*place-items: center;/);
   });
 
+  it('мобільні вкладки — окремі пілюлі з суцільною основою, без спільної панелі', () => {
+    // Стилі хедера без коментарів
+    const css = read('src/components/Header/Header.module.scss').replace(/\/\/.*$/gm, '');
+    // Правила списку пілюль
+    const list = css.slice(css.indexOf('.mnavList {'), css.indexOf('@include motion {\n  .mnavSlide'));
+    expect(css).not.toContain('.mnavBar');
+    expect(list).toContain('gap: 8px;');
+    expect(list).toMatch(/a \{[^}]*var\(--glass-solid\) border-box;[^}]*@include rim;/);
+    expect(list).toMatch(/a\.on \{\s*border-color: var\(--glass-ctl-line\);[^}]*var\(--glass-solid\) border-box;/);
+  });
+
   it('капсули мають суцільний запасний вигляд без backdrop-filter', () => {
     expect(glass).toMatch(/@supports not \(\(backdrop-filter[\s\S]*?background: var\(--glass-solid\)/);
   });
