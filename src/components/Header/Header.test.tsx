@@ -5,6 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSettings } from '../../store/settings';
 import { Header } from './Header';
 
+// Тести цього файлу перевіряють поведінку з увімкненою світлою темою
+vi.mock('../../store/themeFlag', () => ({ LIGHT_THEME_ENABLED: true }));
+
 // Шпигун console.error: компоненти не мають писати помилок під час рендеру й взаємодії
 let errorSpy: ReturnType<typeof vi.spyOn>;
 

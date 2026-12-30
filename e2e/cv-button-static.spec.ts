@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON } from './_helpers/theme';
 
 /** Ключ localStorage зі збереженими налаштуваннями (тема/мова). */
 const STORAGE_KEY = 'portfolio-settings';
@@ -31,6 +32,7 @@ async function open(page: Page, theme: string): Promise<string[]> {
 for (const theme of THEMES) {
   for (const id of BUTTONS) {
     test(`AC-1 [happy] ${id} без анімацій у спокої (${theme})`, async ({ page }) => {
+      test.skip(theme === 'light' && !LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
       // Відкриваємо сторінку й чекаємо кнопку
       const errors = await open(page, theme);
       // Локатор кнопки CV
@@ -60,6 +62,7 @@ for (const theme of THEMES) {
     });
 
     test(`AC-2 [happy] ${id} оранжевий фон (${theme})`, async ({ page }) => {
+      test.skip(theme === 'light' && !LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
       // Відкриваємо сторінку
       const errors = await open(page, theme);
       // Локатор кнопки CV

@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SETTINGS_STORAGE_KEY, createSettingsStore, detectBrowserLang, detectSystemTheme } from './settings';
 
+// Тести цього файлу перевіряють поведінку з увімкненою світлою темою
+vi.mock('./themeFlag', () => ({ LIGHT_THEME_ENABLED: true }));
+
 /**
  * Підміняє `window.matchMedia`, імітуючи системну тему.
  * @param prefersLight - чи система просить світлу тему

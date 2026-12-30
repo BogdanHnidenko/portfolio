@@ -11,12 +11,14 @@
     <!--
       Ставить тему й мову на <html> до рендеру React, щоб не блимала неправильна тема.
       Логіка навмисно дублює src/store/settings.ts (ключ portfolio-settings, формат zustand persist),
-      бо цей скрипт виконується до завантаження бандла. Будь-яка помилка — тихо беремо системні значення.
+      бо цей скрипт виконується до завантаження бандла. Будь-яка помилка — тихо беремо значення за замовчуванням.
     -->
     <script>
       (function () {
         // Корінь документа, на який ставимо data-theme і lang
         var root = document.documentElement;
+        // Чи доступна світла тема; тримати однаковим із LIGHT_THEME_ENABLED у src/store/themeFlag.ts
+        var LIGHT_THEME_ENABLED = false;
         // Збережені тема й мова (якщо валідні)
         var saved = {};
         try {
@@ -28,8 +30,8 @@
         } catch (e) {
           saved = {};
         }
-        // Підсумкова тема: збережена або системна
-        var theme = saved.theme === 'light' || saved.theme === 'dark' ? saved.theme : null;
+        // Підсумкова тема: без світлої — завжди dark, інакше збережена або системна
+        var theme = !LIGHT_THEME_ENABLED ? 'dark' : saved.theme === 'light' || saved.theme === 'dark' ? saved.theme : null;
         if (!theme) {
           try {
             theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';

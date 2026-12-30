@@ -6,6 +6,9 @@ import { App } from './App';
 import { COURSES } from './data/courses';
 import { useSettings } from './store/settings';
 
+// Тести цього файлу перевіряють поведінку з увімкненою світлою темою
+vi.mock('./store/themeFlag', () => ({ LIGHT_THEME_ENABLED: true }));
+
 // Шпигун console.error: React і React Router не мають писати помилок під час рендеру
 let errorSpy: ReturnType<typeof vi.spyOn>;
 // Шпигун console.warn: попередження React Router (future flags тощо) теж заборонені

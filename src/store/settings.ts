@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware';
 import type { Lang } from '../i18n/types';
+import { LIGHT_THEME_ENABLED } from './themeFlag';
 
 /** Колірна тема сайту. */
 export type Theme = 'dark' | 'light';
@@ -105,7 +106,8 @@ export const safeSettingsStorage: PersistStorage<Partial<PersistedSettings>> = {
       const theme = (state as { theme?: unknown }).theme;
       // Збережена мова до перевірки
       const lang = (state as { lang?: unknown }).lang;
-      if (isTheme(theme)) valid.theme = theme;
+      // Поки світла тема вимкнена, збережену тему не відновлюємо: лишається початкова `dark`
+      if (LIGHT_THEME_ENABLED && isTheme(theme)) valid.theme = theme;
       if (isLang(lang)) valid.lang = lang;
       // Версію завжди ставимо поточну: інакше persist без migrate пише помилку в консоль
       const value: StorageValue<Partial<PersistedSettings>> = { state: valid, version: STORE_VERSION };
@@ -141,6 +143,7 @@ export const safeSettingsStorage: PersistStorage<Partial<PersistedSettings>> = {
 
 /**
  * Створює стор налаштувань із початковими значеннями від системи та збереженням у localStorage.
+ * Коли `LIGHT_THEME_ENABLED` вимкнений, тема завжди `dark`, а `toggleTheme` нічого не робить.
  * Окрема фабрика потрібна тестам, щоб перевіряти перший візит із різним оточенням.
  * @returns хук zustand зі станом теми й мови
  */
@@ -148,9 +151,11 @@ export function createSettingsStore() {
   return create<SettingsState>()(
     persist(
       (set) => ({
-        theme: detectSystemTheme(),
+        theme: LIGHT_THEME_ENABLED ? detectSystemTheme() : 'dark',
         lang: detectBrowserLang(),
-        toggleTheme: () => set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
+        toggleTheme: () => {
+          if (LIGHT_THEME_ENABLED) set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' }));
+        },
         setLang: (lang) => {
           if (isLang(lang)) set({ lang });
         },

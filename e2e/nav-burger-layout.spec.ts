@@ -1,5 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test';
 import { eachWidth, checkLayout } from './_helpers/layout-checks';
+import { LIGHT_THEME_ENABLED } from './_helpers/theme';
 
 // Ключ localStorage зі стором налаштувань
 const STORAGE_KEY = 'portfolio-settings';
@@ -171,9 +172,12 @@ test.describe('AC-2 бургер', () => {
     await expect(page.getByTestId('mmenu-link-home')).toHaveText('Головна');
     await expect(page.getByTestId('menu-toggle')).toHaveAttribute('aria-label', 'Закрити меню');
     await expect(page.getByTestId('menu-lang-ua')).toHaveAttribute('aria-pressed', 'true');
-    await page.getByTestId('menu-theme-toggle').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(page.getByTestId('mobile-menu')).toBeVisible();
+    // Перемикач теми є в панелі лише коли світла тема увімкнена
+    if (LIGHT_THEME_ENABLED) {
+      await page.getByTestId('menu-theme-toggle').click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+      await expect(page.getByTestId('mobile-menu')).toBeVisible();
+    }
   });
 
   test('AC-2 [interrupt] відкрита панель + розширення вікна до 1440 закриває її', async ({ page }) => {

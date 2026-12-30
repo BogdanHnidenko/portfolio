@@ -1,5 +1,6 @@
 import { test as base, expect, type Page, type Locator } from '@playwright/test';
 import { WIDTHS, eachWidth, checkLayout } from './_helpers/layout-checks';
+import { LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON } from './_helpers/theme';
 
 /** Ключ localStorage, під яким стор зберігає тему і мову. */
 const STORAGE_KEY = 'portfolio-settings';
@@ -621,11 +622,13 @@ test.describe('AC-3 прямі посилання', () => {
   });
 
   test('AC-3 [state] друга вкладка з тією ж адресою: тема і мова спільні', async ({ page, context }) => {
-    await open(page, '/about', { lang: 'ua', theme: 'light' });
+    // Тема, яку сайт має показати: світла лише коли вона увімкнена
+    const theme = LIGHT_THEME_ENABLED ? 'light' : 'dark';
+    await open(page, '/about', { lang: 'ua', theme });
     // Друга вкладка того ж контексту (спільний localStorage)
     const p2 = await context.newPage();
     await p2.goto('/work');
-    await expect(p2.getByTestId('app-root')).toHaveAttribute('data-theme', 'light');
+    await expect(p2.getByTestId('app-root')).toHaveAttribute('data-theme', theme);
     await expect(p2.getByTestId('lang-ua')).toHaveAttribute('aria-pressed', 'true');
     await expect(p2).toHaveTitle(PAGES[1].ua);
   });
@@ -678,12 +681,12 @@ test.describe('AC-4 мова', () => {
       for (const en of ['Download CV', 'Skip to content', 'Open to full-time', 'I reply within a day', 'commercial experience', 'Email me', 'All contacts']) {
         expect(text, `англійське «${en}» лишилось`).not.toContain(en);
       }
-      await expect(page.getByTestId('theme-toggle')).toHaveAttribute('aria-label', 'Змінити тему');
+      if (LIGHT_THEME_ENABLED) await expect(page.getByTestId('theme-toggle')).toHaveAttribute('aria-label', 'Змінити тему');
       await expect(page.getByTestId('skip-link')).toHaveText('Перейти до змісту');
       await page.getByTestId('lang-en').click();
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       await expect(page).toHaveTitle(p.en);
-      await expect(page.getByTestId('theme-toggle')).toHaveAttribute('aria-label', 'Toggle color theme');
+      if (LIGHT_THEME_ENABLED) await expect(page.getByTestId('theme-toggle')).toHaveAttribute('aria-label', 'Toggle color theme');
     });
   }
 
@@ -738,7 +741,7 @@ test.describe('AC-4 мова', () => {
   test('AC-4 [state] стор зберігає лише theme і lang', async ({ page }) => {
     await open(page, '/');
     await page.getByTestId('lang-ua').click();
-    await page.getByTestId('theme-toggle').click();
+    if (LIGHT_THEME_ENABLED) await page.getByTestId('theme-toggle').click();
     // Збережений стан або стилі елемента
     const s = await stored(page);
     expect(Object.keys(s!.state).sort()).toEqual(['lang', 'theme']);
@@ -789,7 +792,7 @@ test.describe('AC-4 мова', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
     await page.getByTestId('nav-link-about').click();
     await expect(page.getByTestId('page-about')).toBeVisible();
-    await page.getByTestId('theme-toggle').click();
+    if (LIGHT_THEME_ENABLED) await page.getByTestId('theme-toggle').click();
   });
 });
 
@@ -800,6 +803,7 @@ test.describe('AC-5 тема', () => {
 
   for (const p of PAGES) {
     test(`AC-5 [happy] ${p.path}: перемикач dark -> light -> dark, data-theme, іконки, фон`, async ({ page }) => {
+      test.skip(!LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
       await open(page, p.path, { theme: 'dark' });
       // Фон body і атрибути в поточний момент
       const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -821,6 +825,7 @@ test.describe('AC-5 тема', () => {
   }
 
   test('AC-5 [navigation] тема зберігається при переходах, Назад і після перезавантаження', async ({ page }) => {
+    test.skip(!LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
     await open(page, '/');
     await page.getByTestId('theme-toggle').click();
     await expect(page.getByTestId('app-root')).toHaveAttribute('data-theme', 'light');
@@ -838,6 +843,7 @@ test.describe('AC-5 тема', () => {
   });
 
   test('AC-5 [happy] тема й мова незалежні: зміна теми не скидає мову і навпаки', async ({ page }) => {
+    test.skip(!LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
     await open(page, '/work');
     await page.getByTestId('lang-ua').click();
     await page.getByTestId('theme-toggle').click();
@@ -855,13 +861,14 @@ test.describe('AC-5 тема', () => {
       // Сторінка в окремому контексті
       const p = await ctx.newPage();
       await p.goto('/contact');
-      await expect(p.getByTestId('app-root')).toHaveAttribute('data-theme', scheme);
-      await expect(p.locator('html')).toHaveAttribute('data-theme', scheme);
+      await expect(p.getByTestId('app-root')).toHaveAttribute('data-theme', LIGHT_THEME_ENABLED ? scheme : 'dark');
+      await expect(p.locator('html')).toHaveAttribute('data-theme', LIGHT_THEME_ENABLED ? scheme : 'dark');
       await ctx.close();
     }
   });
 
   test('AC-5 [state] збережена тема має пріоритет над системною', async ({ browser }) => {
+    test.skip(!LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
     // Окремий контекст браузера
     const ctx = await browser.newContext({ colorScheme: 'dark' });
     // Сторінка в окремому контексті
@@ -874,6 +881,7 @@ test.describe('AC-5 тема', () => {
 
   for (const theme of ['light', 'dark'] as const) {
     test(`AC-5 [interrupt] без блимання: до запуску React на прямому /about тема ${theme} вже на html і фон правильний`, async ({ page }) => {
+      test.skip(theme === 'light' && !LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
       await open(page, '/about', { theme });
       // Блокуємо JS-бандл: перевіряємо лише inline-скрипт з index.html
       await page.route(/\/src\/main\.tsx|\/assets\/.*\.js/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
@@ -886,6 +894,7 @@ test.describe('AC-5 тема', () => {
   }
 
   test('AC-5 [boundary] швидке багаторазове перемикання теми: стан узгоджений скрізь', async ({ page }) => {
+    test.skip(!LIGHT_THEME_ENABLED, LIGHT_SKIP_REASON);
     await open(page, '/', { theme: 'dark' });
     for (let i = 0; i < 7; i++) await page.getByTestId('theme-toggle').click();
     // Після 7 кліків із dark має бути light
@@ -896,7 +905,9 @@ test.describe('AC-5 тема', () => {
   });
 
   test('AC-5 [negative] контраст: основний текст не збігається з фоном у обох темах на кожній сторінці', async ({ page }) => {
-    for (const theme of ['dark', 'light'] as const) {
+    // Теми, доступні відвідувачу
+    const themes = LIGHT_THEME_ENABLED ? (['dark', 'light'] as const) : (['dark'] as const);
+    for (const theme of themes) {
       await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [STORAGE_KEY, JSON.stringify({ state: { theme, lang: 'en' }, version: 0 })]);
       for (const p of PAGES) {
         await page.goto(p.path);
@@ -1160,11 +1171,13 @@ test.describe('AC-8 адаптив', () => {
       });
     });
 
-    test(`AC-8 [responsive] ${p.path} UA light на всіх ширинах`, async ({ page }, testInfo) => {
-      await open(page, p.path, { lang: 'ua', theme: 'light' });
+    // Тема для UA-перевірки розкладки
+    const uaTheme = LIGHT_THEME_ENABLED ? 'light' : 'dark';
+    test(`AC-8 [responsive] ${p.path} UA ${uaTheme} на всіх ширинах`, async ({ page }, testInfo) => {
+      await open(page, p.path, { lang: 'ua', theme: uaTheme });
       await eachWidth(page, WIDTHS.deep, async (w) => {
         await settle(page);
-        await checkLayout(page, testInfo, { name: `${p.id}-ua-light-${w}`, ignore: p.path === '/contact' ? IGNORE_STICKY_CONTACT : IGNORE_PHONES });
+        await checkLayout(page, testInfo, { name: `${p.id}-ua-${uaTheme}-${w}`, ignore: p.path === '/contact' ? IGNORE_STICKY_CONTACT : IGNORE_PHONES });
       });
     });
   }
