@@ -247,6 +247,15 @@ describe('App — контент сторінок', () => {
     expect(screen.queryByTestId('google-play-soon')).toBeNull();
     expect(screen.getByTestId('app-own')).toHaveTextContent('iOS & Android');
     expect(screen.getByTestId('app-nda')).toHaveTextContent('NDA');
+    // Скляна рамка лише навколо тексту: телефони поруч, без рамки й нахилу за курсором
+    const frame = screen.getByTestId('apps-frame'); // рамка тексту
+    expect(frame).toHaveAttribute('data-glass');
+    expect(frame).toContainElement(screen.getByTestId('app-own'));
+    expect(frame).toContainElement(screen.getByTestId('app-nda'));
+    expect(frame).not.toContainElement(screen.getByTestId('apps-stage'));
+    expect(screen.getByTestId('apps-card')).not.toHaveAttribute('data-glass');
+    expect(screen.getByTestId('apps-card')).not.toHaveAttribute('data-tilt');
+    expect(frame).not.toHaveAttribute('data-tilt');
     expect(screen.getByTestId('apps-stage')).not.toHaveAttribute('aria-hidden');
     expect(within(screen.getByTestId('apps-stage')).getAllByRole('img')).toHaveLength(3);
     expect(screen.getByTestId('cta-band')).toBeInTheDocument();

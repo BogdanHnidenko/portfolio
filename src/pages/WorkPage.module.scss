@@ -53,41 +53,20 @@
   gap: 16px;
 }
 
-// Картка застосунків: текст ліворуч, сцена з телефоном праворуч
+// Блок застосунків: рамка з текстом ліворуч, віяло телефонів без рамки праворуч
 .appsCard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
+  gap: 24px;
+  align-items: center;
 
-// Тримання блоку, поки телефон перемикає екрани. --hold читає JS: card — стоїть уся картка, stage — лише сцена
-.track {
-  --hold: none;
-  --step-len: 240px;
-}
-
-.cardPin {
-  position: relative;
-}
-
-@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
-  .track {
-    --hold: card;
-
-    &::after {
-      content: '';
-      display: block;
-      height: calc(var(--step-len) * 2);
-    }
-  }
-
-  // --card-h ставить ResizeObserver: картка, вища за вікно, тримається за низ
-  .cardPin {
-    position: sticky;
-    top: min(92px, calc(100svh - var(--card-h, 668px) - 24px));
+  // Рамка тексту стоїть на місці: два класи перекривають підйом `.card:hover` незалежно від порядку CSS
+  .appsFrame:hover {
+    transform: none;
   }
 }
 
-.appsTxt {
+.appsFrame {
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -144,25 +123,16 @@
   color: var(--muted);
 }
 
+@include tablet {
+  .appsFrame {
+    padding: 28px;
+  }
+}
+
 @include narrow {
   .appsCard {
-    grid-template-columns: 1fr;
-  }
-
-  @media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
-    .track {
-      --hold: stage;
-      --step-len: 80svh;
-
-      &::after {
-        content: none;
-      }
-    }
-
-    .cardPin {
-      position: relative;
-      top: auto;
-    }
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
   }
 }
 
@@ -171,7 +141,11 @@
     gap: 56px;
   }
 
-  .appsTxt {
+  .appsCard {
+    gap: 32px;
+  }
+
+  .appsFrame {
     padding: 24px 20px;
   }
 }

@@ -72,7 +72,7 @@ function Group({ anchor, children, ...head }: GroupProps) {
 
 /**
  * Сторінка Work: шапка «Selected work», групи SkyService POS (3 кейси), Mobile apps (картка FieldQuote
- * з посиланнями і 3D-телефоном зі скриншотами, клієнтські застосунки під NDA), банер з «Email me».
+ * з посиланнями і скриншотами в телефонах, клієнтські застосунки під NDA), банер з «Email me».
  */
 export function WorkPage() {
   // Тексти активної мови
@@ -107,65 +107,61 @@ export function WorkPage() {
           </Group>
 
           <Group anchor={WORK_ANCHORS.apps} title={t.g2} count={APPS_COUNT}>
-            {/* Трек дає запас висоти, поки картка стоїть і телефон перемикає екрани */}
-            <div className={s.track} data-phone-track>
-              <div className={s.cardPin} data-phone-pin="card">
-                <article className={cx(ui.card, s.appsCard, ui.reveal)} data-testid="apps-card" data-glass data-tilt>
-                  <div className={s.appsTxt}>
-                    <div className={s.appItem} data-testid="app-own">
-                      <div className={s.subL}>
-                        <span className={ui.grpDot} aria-hidden="true" />
-                        {t.appsOwn}
-                      </div>
-                      <div className={s.appRow}>
-                        <h3 className={ui.h3} data-testid="app-title">
-                          {t.featTitle}
-                        </h3>
-                        <span className={ui.badge} data-testid="app-live-badge">
-                          <span className={ui.bd} aria-hidden="true" />
-                          {t.appLive}
-                        </span>
-                      </div>
-                      <p className={ui.p}>{t.featBody}</p>
-                      <div className={ui.tags}>
-                        {OWN_APP_TAGS.map((tag) => (
-                          <span key={tag} className={ui.tag}>
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                      <FieldQuoteActions />
-                      <div className={s.agentsNote}>
-                        <span>{t.workAgentsNote}</span>
-                        <RouteLink
-                          className={cx(ui.lnk, s.agentsLink)}
-                          to={withAnchor(PATHS.ai, AI_ANCHORS.agents)}
-                          data-testid="work-fieldquote-agents-link"
-                        >
-                          {t.workAgentsLink}
-                          <ArrowRightIcon />
-                        </RouteLink>
-                      </div>
-                    </div>
-                    <div className={s.appItem} data-testid="app-nda">
-                      <div className={s.subL}>
-                        <span className={ui.grpDot} aria-hidden="true" />
-                        {t.appsClient}
-                      </div>
-                      <div className={s.appRow}>
-                        <div className={s.ndaIco} aria-hidden="true">
-                          <LockIcon />
-                        </div>
-                        <h3 className={cx(ui.h3, ui.sm)}>{t.ndaTitle}</h3>
-                        <span className={cx(ui.badge, ui.neutral)}>NDA</span>
-                      </div>
-                      <p className={ui.p}>{t.ndaBody}</p>
-                    </div>
+            <article className={cx(s.appsCard, ui.reveal)} data-testid="apps-card">
+              {/* Скляна рамка лише навколо тексту; телефони стоять поруч без рамки */}
+              <div className={cx(ui.card, s.appsFrame)} data-testid="apps-frame" data-glass>
+                <div className={s.appItem} data-testid="app-own">
+                  <div className={s.subL}>
+                    <span className={ui.grpDot} aria-hidden="true" />
+                    {t.appsOwn}
                   </div>
-                  <PhonesStage />
-                </article>
+                  <div className={s.appRow}>
+                    <h3 className={ui.h3} data-testid="app-title">
+                      {t.featTitle}
+                    </h3>
+                    <span className={ui.badge} data-testid="app-live-badge">
+                      <span className={ui.bd} aria-hidden="true" />
+                      {t.appLive}
+                    </span>
+                  </div>
+                  <p className={ui.p}>{t.featBody}</p>
+                  <div className={ui.tags}>
+                    {OWN_APP_TAGS.map((tag) => (
+                      <span key={tag} className={ui.tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <FieldQuoteActions />
+                  <div className={s.agentsNote}>
+                    <span>{t.workAgentsNote}</span>
+                    <RouteLink
+                      className={cx(ui.lnk, s.agentsLink)}
+                      to={withAnchor(PATHS.ai, AI_ANCHORS.agents)}
+                      data-testid="work-fieldquote-agents-link"
+                    >
+                      {t.workAgentsLink}
+                      <ArrowRightIcon />
+                    </RouteLink>
+                  </div>
+                </div>
+                <div className={s.appItem} data-testid="app-nda">
+                  <div className={s.subL}>
+                    <span className={ui.grpDot} aria-hidden="true" />
+                    {t.appsClient}
+                  </div>
+                  <div className={s.appRow}>
+                    <div className={s.ndaIco} aria-hidden="true">
+                      <LockIcon />
+                    </div>
+                    <h3 className={cx(ui.h3, ui.sm)}>{t.ndaTitle}</h3>
+                    <span className={cx(ui.badge, ui.neutral)}>NDA</span>
+                  </div>
+                  <p className={ui.p}>{t.ndaBody}</p>
+                </div>
               </div>
-            </div>
+              <PhonesStage />
+            </article>
           </Group>
         </div>
 

@@ -2,8 +2,11 @@
 import type { BuildBlockId, PageId } from '../i18n/types';
 import { MAX_STEPS } from './timeline';
 
-/** Опис блоку: іменник статусу, селектор частин і чи кожен знайдений елемент є окремим блоком. */
-type BlockSpec = readonly [BuildBlockId, string, boolean?];
+/**
+ * Опис блоку: іменник статусу, селектор частин, чи кожен знайдений елемент є окремим блоком і селектор
+ * елемента всередині частини, за яким малюється рамка (коли вона менша за все, що ставиться).
+ */
+type BlockSpec = readonly [BuildBlockId, string, boolean?, string?];
 
 /** Нижній запас екрана на телефоні: там лежить капсула. */
 const PHONE_BOTTOM = 92;
@@ -80,7 +83,7 @@ const SPECS: Readonly<Record<PageId, readonly BlockSpec[]>> = {
     ['intro', tid('work-lead')],
     ['section', part('group-head'), true],
     ['card', tid('case-card'), true],
-    ['card', tid('apps-card')],
+    ['card', tid('apps-card'), false, tid('apps-frame')],
     ['card', tid('cta-band')],
   ],
   about: [['title', `${part('chiprow')},${tid('about-title')}`], ['intro', inside('about-head', 'lead')], ...ABOUT_REST],
@@ -201,12 +204,12 @@ function measure(els: HTMLElement[], phone: boolean): { box: Box; top: number; b
  */
 export function collectBlocks(main: HTMLElement, page: PageId, phone: boolean): { blocks: Block[]; tail: HTMLElement[] } {
   // Кандидати: кожен — набір елементів з іменником
-  const candidates: { noun: BuildBlockId; els: HTMLElement[] }[] = [];
-  for (const [noun, selector, each] of (phone ? PHONE_SPECS : SPECS)[page]) {
+  const candidates: { noun: BuildBlockId; els: HTMLElement[]; outline?: string }[] = [];
+  for (const [noun, selector, each, outline] of (phone ? PHONE_SPECS : SPECS)[page]) {
     // Знайдені елементи блоку
     const els = Array.from(main.querySelectorAll<HTMLElement>(selector));
     if (!els.length) continue;
-    for (const group of each ? els.map((el) => [el]) : [els]) candidates.push({ noun, els: group });
+    for (const group of each ? els.map((el) => [el]) : [els]) candidates.push({ noun, els: group, outline });
   }
   // Спершу вимикаємо власні появи в усіх, щоб виміри не містили зсуву анімації
   for (const { els } of candidates) claim(els);
@@ -215,9 +218,11 @@ export function collectBlocks(main: HTMLElement, page: PageId, phone: boolean): 
   const limit = phone ? height - PHONE_BOTTOM : height; // нижня межа зони кроків
   const blocks: Block[] = []; // кроки
   const tail: HTMLElement[] = []; // краєчки
-  for (const { noun, els } of candidates) {
+  for (const { noun, els, outline } of candidates) {
+    // Елементи, за якими міряється рамка; без окремого селектора це самі частини
+    const outlined = outline ? els.flatMap((el) => Array.from(el.querySelectorAll<HTMLElement>(outline))) : els;
     // Виміри блоку
-    const measured = measure(els, phone);
+    const measured = measure(outlined, phone);
     // Чи достатньо видно для власного кроку
     const visible =
       measured !== null &&

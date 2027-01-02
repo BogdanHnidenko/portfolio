@@ -2,7 +2,6 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { resetBuildMemory } from '../agentBuild/memory';
-import { clearAppScroll } from '../utils/appScroll';
 import { clearScrollPositions } from '../utils/scrollPositions';
 
 // jsdom не реалізує window.scrollTo і пише про це помилку в консоль; застосунок викликає його при зміні сторінки
@@ -14,6 +13,5 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   clearScrollPositions();
-  clearAppScroll();
   resetBuildMemory();
 });

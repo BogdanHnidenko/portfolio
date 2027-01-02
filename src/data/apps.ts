@@ -21,21 +21,18 @@ export const FIELDQUOTE_LINKS: readonly FieldQuoteLink[] = [
   { id: 'site', name: 'fieldquote.org', href: FIELDQUOTE_SITE_HREF },
 ];
 
-/** Екран застосунку в сцені картки; назва збігається з файлом скриншота. */
+/** Позиція телефона в сцені картки застосунків: лівий, центральний або правий. */
 export type AppScreenPosition = 'left' | 'center' | 'right';
 
 /**
- * Скриншоти FieldQuote для телефона сцени (файли в `public/app/`): left — кошторис #EST-030,
- * center — головний екран «Needs attention», right — Preview & Sign.
+ * Скриншоти FieldQuote у телефонах сцени (файли в `public/app/`): лівий — кошторис #EST-030,
+ * центральний — головний екран «Needs attention», правий — Preview & Sign.
  */
 export const FIELDQUOTE_SCREENS: Readonly<Record<AppScreenPosition, string>> = {
   left: '/app/screen-left.webp',
   center: '/app/screen-center.webp',
   right: '/app/screen-right.webp',
 };
-
-/** Порядок екранів 3D-телефона: головна → кошторис → перегляд і підпис. */
-export const SCREEN_ORDER: readonly AppScreenPosition[] = ['center', 'left', 'right'];
 
 /** Ширина файлів скриншотів у px; явні розміри в `<img>` тримають пропорції, поки файл вантажиться. */
 export const FIELDQUOTE_SCREEN_WIDTH = 720;

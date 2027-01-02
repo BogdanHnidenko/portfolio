@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSettings } from '../../store/settings';
-import { markAppScroll } from '../../utils/appScroll';
 import { Header } from './Header';
 
 // Тести цього файлу перевіряють поведінку з увімкненою світлою темою
@@ -210,17 +209,6 @@ describe('Header — ховання ряду при прокрутці', () => {
     });
     scrollTo(600);
     expectHidden(true);
-  });
-
-  it('вирівнювання прокрутки самим застосунком не повертає схований ряд', () => {
-    renderSettled();
-    scrollTo(400);
-    expectHidden(true);
-    markAppScroll(300);
-    scrollTo(300);
-    expectHidden(true);
-    scrollTo(280);
-    expectHidden(false);
   });
 
   it('після зміни маршруту ряд видимий', async () => {

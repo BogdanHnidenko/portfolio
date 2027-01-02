@@ -206,8 +206,6 @@ export interface Dictionary {
   appStoreCta: string;
   googlePlayCta: string;
   appScreenAlts: AppScreenAlts;
-  /** Назва групи точок-перемикачів екранів (aria-label) */
-  appScreensNav: string;
   ndaTitle: string;
   ndaBody: string;
   lProblem: string;

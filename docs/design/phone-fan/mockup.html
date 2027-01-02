@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>phone-fan: віяло FieldQuote без рамки</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&family=Geist+Mono:wght@400;500;600&display=swap" />
+<style>
+/* Токени з src/styles/_tokens.scss */
+:root{--bg:#0f1012;--bg2:#131417;--surface:#191a1d;--surface2:#212226;--line2:rgba(255,255,255,.12);--text:#f2f3f4;--muted:#b5b7bc;--faint:#9ea2a9;--accent2:#ff7a45;--glass-tint:rgba(28,29,32,.72);--glass-ctl:rgba(255,255,255,.07);--glass-ctl-line:rgba(255,255,255,.16);--glass-well:rgba(8,8,10,.3);--glass-well-line:rgba(255,255,255,.1);--glass-shadow:0 24px 48px -28px rgba(0,0,0,.8);--sheen:linear-gradient(180deg,rgba(255,255,255,.035),transparent 60%);--mono:'Geist Mono',ui-monospace,monospace;--ease-out:cubic-bezier(.2,.7,.2,1)}
+.light{--bg:#f6f6f4;--bg2:#eeeeeb;--surface:#fff;--surface2:#f4f4f2;--line2:rgba(14,15,20,.15);--text:#111318;--muted:#4d515c;--faint:#61656f;--accent2:#f2683a;background:var(--bg);color:var(--text)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;container:page/inline-size}
+.wrap{max-width:1200px;margin:0 auto;padding:40px}
+.cap{font:500 11.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:72px 0 24px}
+.cap:first-child{margin-top:0}
+
+/* ---- Блок: розкладка ---- */
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.frame{border:1px solid var(--line2);border-radius:24px;padding:36px;background:var(--sheen),var(--glass-tint);box-shadow:var(--glass-shadow)}
+.stage{container:stage/inline-size;min-width:0}
+
+/* ---- Блок: віяло; --w = ширина центрального телефона ---- */
+.fan{--w:min(42cqw,256px);--x:.62;--a:8deg;--dim:.18;position:relative;isolation:isolate;height:calc(var(--w)*2.3)}
+.fan::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--w)*2.6);height:calc(var(--w)*2.6);translate:-50% -50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent2) 26%,transparent),color-mix(in srgb,var(--accent2) 13%,transparent) 50%,transparent);pointer-events:none}
+.phone{position:absolute;left:50%;top:50%;width:var(--w);height:calc(var(--w)*2.14);padding:calc(var(--w)*.026);border-radius:calc(var(--w)*.15);border:1px solid var(--line2);background:var(--surface);box-shadow:0 32px 56px -24px rgba(0,0,0,.7);transform:translate(-50%,-50%);transition:transform .5s var(--ease-out)}
+.scr{position:relative;height:100%;border-radius:calc(var(--w)*.124);overflow:hidden;background:var(--bg2)}
+.scr img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.c{z-index:2}
+.l,.r{z-index:1}
+.l{transform:translate(calc(-50% - var(--w)*var(--x)),calc(-50% + var(--w)*.05)) rotate(calc(-1*var(--a))) scale(.86)}
+.r{transform:translate(calc(-50% + var(--w)*var(--x)),calc(-50% + var(--w)*.05)) rotate(var(--a)) scale(.86)}
+.l .scr::after,.r .scr::after{content:'';position:absolute;inset:0;background:#0f1012;opacity:var(--dim);transition:opacity .5s var(--ease-out)}
+.fan.hover{--x:.68;--a:10deg;--dim:0}
+.fan.hover .c{transform:translate(-50%,calc(-50% - 6px))}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+.stage:hover .fan{--x:.68;--a:10deg;--dim:0}
+.stage:hover .c{transform:translate(-50%,calc(-50% - 6px))}
+}
+@media (prefers-reduced-motion:reduce){.phone,.scr::after{transition:none!important}}
+
+/* ---- Заглушка помилки ---- */
+.blur{position:absolute;inset:0;padding:22px 13px 13px;display:flex;flex-direction:column;gap:9px;filter:blur(4.5px)}
+.blur i{display:block;border-radius:10px;background:var(--surface2);border:1px solid var(--line2);height:40px}
+.blur i:first-child{height:12px;width:58%;background:var(--line2)}
+.blur i.h{height:118px}
+
+/* ---- Наявний вміст картки, без змін ---- */
+.item{display:flex;flex-direction:column;gap:14px;padding-bottom:28px}
+.item+.item{border-top:1px solid var(--line2);padding:28px 0 0}
+.sub{font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.row,.tags,.acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.tags{gap:6px}.acts{gap:10px}
+h3{font-size:26px;line-height:1.18;letter-spacing:-.045em;font-weight:600;margin:0}h3.sm{font-size:20px}
+p{font-size:16px;line-height:1.6;color:var(--muted);margin:0;max-width:52ch}
+.tag,.badge{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--glass-well-line);background:var(--glass-well);font:500 12px/1 var(--mono);color:var(--muted)}
+.badge{color:var(--text);background:var(--glass-ctl)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--glass-ctl-line);background:var(--glass-ctl);font-size:14px;font-weight:500}
+.note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px 16px;min-height:60px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.05);font-size:14px}
+
+@container page (max-width:1100px){.frame{padding:28px}}
+@container page (max-width:900px){.card{grid-template-columns:minmax(0,1fr);gap:40px}}
+@container page (max-width:720px){.wrap{padding:24px 20px}.frame{padding:24px 20px}.card{gap:32px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="root"></div>
+<script>
+// Тексти зі словника src/i18n
+const T={
+en:['Own projects','On App Store & Google Play','Quote on site. Get paid before you leave. An offline-first iOS & Android app for solo contractors: estimates, invoices, PDFs and client signatures right on the job.','Download on the App Store','Get it on Google Play','Built with my own team of AI agents.','Meet the agents','Client products','Client apps under NDA','Client apps built with React, React Native and TypeScript: features, API integration, delivery; domains, DNS, SSL and hosting on Cloudflare (Pages).'],
+ua:['Власні проєкти','В App Store і Google Play','Кошторис на обʼєкті — оплата ще до відʼїзду. Офлайн-застосунок для iOS та Android для контракторів-одинаків: кошториси, інвойси, PDF і підпис клієнта просто на місці.','Завантажити в App Store','Завантажити з Google Play','Зроблено з моєю командою AI-агентів.','Познайомитися з агентами','Клієнтські продукти','Клієнтські застосунки під NDA','Клієнтські застосунки на React, React Native і TypeScript: функціонал, інтеграція з API, доставка; домени, DNS, SSL і хостинг на Cloudflare (Pages).']};
+// Один телефон: скриншот або заглушка
+const ph=(k,n,bad)=>`<div class="phone ${k}"><div class="scr">${bad?'<div class="blur"><i></i><i class="h"></i><i></i><i></i><i></i></div>':`<img src="../../../public/app/screen-${n}.webp" alt="FieldQuote ${n}">`}</div></div>`;
+// Сцена без рамки
+const stage=(cls='',bad)=>`<div class="stage"><div class="fan ${cls}">${ph('l','left',bad)}${ph('r','right')}${ph('c','center')}</div></div>`;
+// Повний блок
+const block=(l,cls)=>{const t=T[l];return `<article class="card"><div class="frame"><div class="item"><div class="sub">${t[0]}</div><div class="row"><h3>FieldQuote</h3><span class="badge">${t[1]}</span></div><p>${t[2]}</p><div class="tags">${['React Native','Expo','TypeScript','Offline-first'].map(x=>`<span class="tag">${x}</span>`).join('')}</div><div class="acts"><span class="btn">${t[3]} ↗</span><span class="btn">${t[4]} ↗</span><span class="btn">fieldquote.org ↗</span></div><div class="note"><span>${t[5]}</span><b>${t[6]} →</b></div></div><div class="item"><div class="sub">${t[7]}</div><div class="row"><h3 class="sm">${t[8]}</h3><span class="tag">NDA</span></div><p>${t[9]}</p></div></div>${stage(cls)}</article>`};
+root.innerHTML=`<div class="cap">EN / спокій</div>${block('en')}<div class="cap">UA (найдовший текст) / наведення</div>${block('ua','hover')}<div class="cap">Помилка лівого скриншота | світла тема</div><div class="card">${stage('',1)}<div class="light" style="border-radius:24px;padding:24px 0">${stage()}</div></div>`;
+</script>
+</body>
+</html>

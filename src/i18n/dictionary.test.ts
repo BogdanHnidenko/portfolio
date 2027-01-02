@@ -160,8 +160,6 @@ describe('словник', () => {
     expect(ua.prof[0]).toEqual({ k: 'Зараз', v: 'FieldQuote — мій застосунок, уже в App Store і Google Play' });
     expect(en.jobs[0]?.bullets[0]).toContain('Shipped FieldQuote solo to the App Store and Google Play');
     expect(ua.jobs[0]?.bullets[0]).toContain('Самостійно випустив FieldQuote в App Store і Google Play');
-    expect(en.appScreensNav).toBe('App screens');
-    expect(ua.appScreensNav).toBe('Екрани застосунку');
     expect(en.appScreenAlts).toEqual({
       left: 'FieldQuote — estimate screen',
       center: 'FieldQuote — home screen',

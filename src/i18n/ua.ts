@@ -91,7 +91,6 @@ export const ua = {
     center: 'FieldQuote — головний екран',
     right: 'FieldQuote — перегляд і підпис клієнта',
   },
-  appScreensNav: 'Екрани застосунку',
   ndaTitle: 'Клієнтські застосунки під NDA',
   ndaBody:
     'Клієнтські застосунки на React, React Native і TypeScript: функціонал, інтеграція з API, доставка; домени, DNS, SSL і хостинг на Cloudflare (Pages).',
