@@ -17,7 +17,7 @@ import { ThemeToggle } from './ThemeToggle';
 import { useNavDroplet } from './useNavDroplet';
 
 /**
- * Sticky-хедер: лого (→ Home), десктопна навігація Home · Work · About · AI · Contact, кнопка мови,
+ * Sticky-хедер: лого (→ Home), десктопна навігація Home · Work · AI · About · Contact, кнопка мови,
  * кнопка теми (лише коли світла тема ввімкнена), компактна кнопка CV (іконка + «CV»). На ≤ 900 px десктопна
  * навігація ховається, а під хедером стоїть ряд вкладок (MobileNav). Мова, тема й CV видимі на всіх ширинах.
  */

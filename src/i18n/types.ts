@@ -52,16 +52,17 @@ export interface JobItem {
   bullets: string[];
 }
 
-/** Картка AI-проєкту: лейбл, назва, опис, доказ, технології та підпис посилання (адреса — у компоненті). */
-export interface AiCardItem {
+/** Коротка AI-теза на About: лейбл із ромбиком, висновок і одне речення пояснення. */
+export interface TakeawayItem {
   k: string;
   title: string;
   text: string;
-  /** Конкретний факт, що підтверджує роботу проєкту; показується окремою плашкою */
-  proof: string;
-  /** Власні назви технологій, однакові для всіх мов */
-  tags: string[];
-  link: string;
+}
+
+/** Факт про команду агентів на сторінці AI: короткий підпис і пояснення. */
+export interface ProofItem {
+  title: string;
+  text: string;
 }
 
 /** Картка ключового результату: лейбл, значення «було» (необовʼязкове), число, одиниця та пояснення. */
@@ -79,7 +80,7 @@ export interface ResultItem {
 export interface StackGroup {
   name: string;
   items: string[];
-  /** Позначає групу AI-інструментів: її пункти показує ще й блок інструментів у секції AI */
+  /** Позначає групу AI-інструментів: її назву й пункти показує ще й рядок інструментів на сторінці AI */
   id?: 'ai';
 }
 
@@ -119,6 +120,8 @@ export interface AiPageText {
   /** Підпис кнопки репозиторію, спільний для обох агентів */
   repo: string;
   team: { k: string; title: string; text: string };
+  /** Панель «Як це влаштовано» з фактами про команду */
+  proof: { title: string; items: [ProofItem, ProofItem, ProofItem, ProofItem, ProofItem, ProofItem] };
   /** Панель «Зроблено з цими агентами»: число й одиниця показуються великим шрифтом */
   built: { k: string; value: string; unit: string; title: string; text: string; more: string };
   gmail: { k: string; title: string; text: string };
@@ -221,10 +224,13 @@ export interface Dictionary {
   results: [ResultItem, ResultItem, ResultItem, ResultItem];
   expTitle: string;
   jobs: JobItem[];
+  /** Підписи кнопок-вказівників About: на кейси, на всі проєкти та на вкладку AI */
+  aboutCasesLink: string;
+  aboutProjectsLink: string;
+  aboutAiLink: string;
   aiEyebrow: string;
   aiTitleA: string;
   aiTitleB: string;
-  aiLead: string;
   stPlan: string;
   stBuild: string;
   stReview: string;
@@ -239,10 +245,7 @@ export interface Dictionary {
   nQa: string;
   nDone: string;
   rail: string;
-  aiCards: [AiCardItem, AiCardItem, AiCardItem];
-  tools: string;
-  certsTitle: string;
-  allCourses: string;
+  aiTakeaways: [TakeawayItem, TakeawayItem, TakeawayItem];
   /** `{label}` замінюється на підпис зовнішнього посилання, щоб скрінрідер попереджав про нову вкладку */
   newTabAria: string;
   coursesTitleA: string;

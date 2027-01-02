@@ -6,7 +6,7 @@ import { useSettings } from '../../store/settings';
 import { Header } from './Header';
 
 // Порядок пунктів меню: з нього рахуємо штучні координати (jsdom не має розкладки)
-const HREFS = ['/', '/work', '/about', '/ai', '/contact'];
+const HREFS = ['/', '/work', '/ai', '/about', '/contact'];
 // Ширина пункту й меню у штучній розкладці, px
 const ITEM = 100;
 const NAV_WIDTH = 500; // пʼять пунктів
@@ -95,7 +95,7 @@ describe('крапля меню', () => {
     // Крапля на головній
     const drop = renderAt('/');
     await user.click(screen.getByTestId('nav-link-ai'));
-    expect(drop.style.left).toBe('300px');
+    expect(drop.style.left).toBe('200px');
     expect(drop).toHaveAttribute('data-go');
     expect(drop).toHaveAttribute('data-dir', 'r');
     await user.click(screen.getByTestId('nav-link-work'));

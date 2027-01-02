@@ -214,14 +214,17 @@ test.describe('AC-1 сторінки й контент', () => {
     ]);
   });
 
-  test('AC-1 [happy] About: анкета, 2 посади, AI-схема, 3 картки, 8 рядків стеку, банер', async ({ page }) => {
+  test('AC-1 [happy] About: анкета, 2 посади по 2 пункти, 3 AI-тези, кнопки на вкладки, 8 рядків стеку, банер', async ({ page }) => {
     await open(page, '/about');
     await expect(page.getByTestId('page-about')).toBeVisible();
     await expect(page.getByTestId('profile-row')).toHaveCount(4);
     await expect(page.getByTestId('job')).toHaveCount(2);
-    await expect(page.getByTestId('ai-flow')).toBeVisible();
-    await expect(page.getByTestId('ai-card')).toHaveCount(3);
-    await expect(page.getByTestId('ai-tools')).toBeVisible();
+    for (const i of [0, 1]) await expect(page.getByTestId('job').nth(i).locator('li')).toHaveCount(2);
+    await expect(page.getByTestId('about-ai-takeaway')).toHaveCount(3);
+    await expect(page.getByTestId('about-results-link')).toHaveAttribute('href', '/work');
+    await expect(page.getByTestId('about-experience-link')).toHaveAttribute('href', '/work');
+    await expect(page.getByTestId('about-ai-link')).toHaveAttribute('href', '/ai');
+    for (const id of ['ai-flow', 'ai-card', 'ai-tools', 'ai-certs']) await expect(page.getByTestId(id)).toHaveCount(0);
     await expect(page.getByTestId('stack-row')).toHaveCount(8);
     await expect(page.getByTestId('cta-band')).toBeVisible();
     await expect(page.getByTestId('about-title')).toBeVisible();
@@ -233,17 +236,11 @@ test.describe('AC-1 сторінки й контент', () => {
       'Client projects (under NDA): built web and mobile apps in React, React Native and TypeScript; set up domains, DNS, SSL and Cloudflare Pages hosting.',
       'May 2023 – Jun 2026', 'Frontend / Full-Stack Developer',
       'Built the guest-facing QR menu and online store on Next.js (App Router, Server Components) and TypeScript (Jan 2025 – Jun 2026)',
-      'Built the realtime kitchen display system (KDS) in React and Zustand', '100+ orders a day per venue',
       'Built the admin panel and POS terminal in Vue.js 3 (Composition API, Pinia)', 'plus the marketplace module',
-      'Cut POS catalog load for 1,000+ items from 10–20 s to under 1 s',
-      'Acted as deputy team lead in a team of four — covered for the lead, reviewed code, made day-to-day technical calls.',
-      'Removed a recurring class of race-condition bugs', 'added Google and Apple OAuth 2.0 sign-in end to end.',
-      'AI-assisted engineering', 'How I build with AI', 'My own team of AI agents in Claude Code: a PM / orchestrator plans the work; backend, frontend and mobile agents implement it; a pre-tester reviews and a QA agent tests.',
-      'Plan', 'Build', 'Review', 'Test', 'Verify', 'PM / Orchestrator', 'Backend agent', 'Frontend agent', 'Mobile agent', 'Pre-tester', 'QA agent',
-      'Verified by the QA agent', 'Hooks and dedicated rules keep every agent reliable and token-efficient.',
-      'The reviewer caught a missing OAuth state check (CSRF) before release.',
-      'Daily Gmail → Telegram agent',
-      'FieldQuote MVP in ~1 week', 'Tools', 'Gemini', 'ChatGPT', 'Stack',
+      'See the case studies', 'All projects',
+      'AI-assisted engineering', 'How I build with AI',
+      'Seven agents in Claude Code', 'Daily Gmail → Telegram digest', 'FieldQuote MVP in ~1 week', 'More on my agents and courses',
+      'Stack', 'Gemini', 'ChatGPT',
       'Query optimization', 'Indexing', 'Claude Code (agents, hooks, rules)', 'Webpack', 'Postman', 'Vue Router', 'OAuth 2.0 / JWT',
       'Download CV', 'All contacts',
     ]);
@@ -310,8 +307,8 @@ test.describe('AC-1 сторінки й контент', () => {
     const expected: Record<string, Record<string, number>> = {
       '/': { 'home-stat': 3, 'home-work-tile': 2, 'home-ai-tile': 1, 'home-stack-tile': 1, 'home-cta': 1, 'home-email': 1, 'home-links': 1, 'photo-badge': 1, 'home-photo': 1, 'cv-hero': 1, 'view-work': 1 },
       '/work': { 'work-group': 2, 'case-card': 3, 'case-link': 0, 'apps-card': 1, 'app-own': 1, 'app-nda': 1, 'apps-stage': 1, 'cta-band': 1, 'band-primary': 1, 'band-contacts': 1 },
-      '/about': { 'profile-row': 4, 'job': 2, 'ai-card': 3, 'stack-row': 8, 'about-avatar': 1, 'about-photo': 1, 'section-experience': 1, 'section-ai': 1, 'section-stack': 1, 'ai-flow': 1, 'ai-tools': 1, 'cta-band': 1 },
-      '/ai': { 'page-ai': 1, 'section-agents': 1, 'section-courses': 1, 'agent-team': 1, 'agent-team-repo-link': 1, 'agent-team-fieldquote-link': 1, 'agent-team-built': 1, 'agent-gmail': 1, 'agent-gmail-story': 1, 'agent-gmail-compare': 1, 'agent-gmail-compare-note': 1, 'agent-gmail-safety': 1, 'agent-gmail-repo-link': 1, 'cta-band': 1 },
+      '/about': { 'profile-row': 4, 'job': 2, 'about-ai-takeaway': 3, 'about-results-link': 1, 'about-experience-link': 1, 'about-ai-link': 1, 'stack-row': 8, 'about-avatar': 1, 'about-photo': 1, 'section-experience': 1, 'section-ai': 1, 'section-stack': 1, 'ai-flow': 0, 'ai-tools': 0, 'cta-band': 1 },
+      '/ai': { 'page-ai': 1, 'section-agents': 1, 'section-courses': 1, 'agent-team': 1, 'agent-team-repo-link': 1, 'agent-team-fieldquote-link': 1, 'agent-team-built': 1, 'agent-team-proof': 1, 'ai-flow': 1, 'ai-tools': 1, 'agent-gmail': 1, 'agent-gmail-story': 1, 'agent-gmail-compare': 1, 'agent-gmail-compare-note': 1, 'agent-gmail-safety': 1, 'agent-gmail-repo-link': 1, 'cta-band': 1 },
       '/contact': { 'contact-email': 1, 'contact-linkedin': 1, 'contact-github': 1, 'contact-telegram': 1, 'cv-contact': 1 },
     };
     for (const [path, ids] of Object.entries(expected)) {
@@ -404,7 +401,7 @@ test.describe('AC-2 навігація', () => {
   test('AC-2 [happy] меню: 5 пунктів, AI на місці Courses (десктоп і мобільний ряд)', async ({ page }) => {
     await open(page, '/');
     // Очікувані адреси пунктів меню по порядку
-    const hrefs = ['/', '/work', '/about', '/ai', '/contact'];
+    const hrefs = ['/', '/work', '/ai', '/about', '/contact'];
     for (const [i, href] of hrefs.entries()) await expect(page.getByTestId('nav-desktop').locator('a').nth(i)).toHaveAttribute('href', href);
     await expect(page.getByTestId('nav-desktop').locator('a')).toHaveCount(hrefs.length);
     await expect(page.getByTestId('nav-link-ai')).toHaveText('AI');

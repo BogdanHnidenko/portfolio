@@ -6,7 +6,6 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
-import { COURSES } from './data/courses';
 import { dictionaries } from './i18n';
 import { useSettings } from './store/settings';
 
@@ -124,7 +123,7 @@ describe('App — маршрутизація', () => {
     renderAt('/work');
     // Пункти десктопного меню в порядку DOM
     const items = within(screen.getByTestId('nav-desktop')).getAllByRole('link');
-    expect(items.map((item) => item.textContent)).toEqual(['Home', 'Work', 'About', 'AI', 'Contact']);
+    expect(items.map((item) => item.textContent)).toEqual(['Home', 'Work', 'AI', 'About', 'Contact']);
     expect(screen.getByTestId('nav-link-home')).toHaveAttribute('href', '/');
     fireEvent.click(screen.getByTestId('nav-link-home'));
     expect(screen.getByTestId('page-home')).toBeInTheDocument();
@@ -262,13 +261,18 @@ describe('App — контент сторінок', () => {
     expect(screen.getByTestId('work-title')).toHaveTextContent('Selected work');
   });
 
-  it('About: анкета з 4 рядків, 2 посади, AI-схема, 3 AI-картки, 8 рядків стеку, банер', () => {
+  it('About: анкета з 4 рядків, 2 посади по 2 пункти, 3 AI-тези, 8 рядків стеку, банер', () => {
     renderAt('/about');
     expect(screen.getAllByTestId('profile-row')).toHaveLength(4);
     expect(screen.getAllByTestId('job')).toHaveLength(2);
-    expect(screen.getByTestId('ai-flow')).toBeInTheDocument();
-    expect(screen.getAllByTestId('ai-card')).toHaveLength(3);
-    expect(screen.getByTestId('ai-tools')).toHaveTextContent('Claude Code');
+    for (const job of screen.getAllByTestId('job')) {
+      expect(within(job).getAllByRole('listitem')).toHaveLength(2);
+    }
+    expect(screen.getAllByTestId('about-ai-takeaway')).toHaveLength(3);
+    // Усе детальне про AI живе лише на сторінці AI
+    for (const id of ['ai-flow', 'ai-card', 'ai-card-link', 'ai-tools', 'ai-certs', 'ai-cert-link', 'ai-courses-link']) {
+      expect(screen.queryByTestId(id)).not.toBeInTheDocument();
+    }
     expect(screen.getAllByTestId('stack-row')).toHaveLength(8);
     expect(screen.getByTestId('cta-band')).toBeInTheDocument();
     for (const id of ['section-experience', 'section-ai', 'section-stack']) {
@@ -285,17 +289,15 @@ describe('App — контент сторінок', () => {
       lang: 'en',
       titles: ['01Summary', '02Key results', '03Experience', '04AI-Assisted Engineering', '05Stack'],
       results: ['10–20 s →<1 s', '100+', '1,000+', '~1 week'],
-      certs: 'Certificates',
-      all: 'All courses & certificates',
+      links: ['See the case studies', 'All projects', 'More on my agents and courses'],
     },
     {
       lang: 'ua',
       titles: ['01Коротко', '02Ключові результати', '03Досвід', '04Розробка з AI', '05Стек'],
       results: ['10–20 с →<1 с', '100+', '1 000+', '~1 тиждень'],
-      certs: 'Сертифікати',
-      all: 'Усі курси й сертифікати',
+      links: ['Переглянути кейси', 'Усі проєкти', 'Більше про моїх агентів і курси'],
     },
-  ] as const)('About: секції 01–05 по порядку, 4 результати, інструменти й сертифікати (мова $lang)', (copy) => {
+  ] as const)('About: секції 01–05 по порядку, 4 результати, тези й кнопки на вкладки (мова $lang)', (copy) => {
     act(() => {
       useSettings.setState({ lang: copy.lang });
     });
@@ -322,32 +324,21 @@ describe('App — контент сторінок', () => {
     // Лише четвертий результат (AI) має синій ромбик
     expect(results.map((item) => item.querySelector('[class~="dotAi"]') !== null)).toEqual([false, false, false, true]);
 
-    // Інструменти з групи AI стеку
-    const tools = [...screen.getByTestId('ai-tools').querySelectorAll('span[class~="tag"]')];
-    expect(tools.map((tool) => tool.textContent)).toEqual([
-      'Claude Code (agents, hooks, rules)',
-      'Gemini API (Vertex AI)',
-      'ChatGPT',
-      ...(copy.lang === 'en'
-        ? ['AI agents', 'Multi-agent workflows', 'LLM integration (OpenAI, Claude)', 'Prompt engineering', 'MCP', 'Hermes Agent', 'Prompt-injection protection', 'Telegram Bot API']
-        : ['AI-агенти', 'Мультиагентні процеси', 'Інтеграція LLM (OpenAI, Claude)', 'Prompt engineering', 'MCP', 'Hermes Agent', 'Захист від prompt injection', 'Telegram Bot API']),
-    ]);
-    expect(screen.getByTestId('ai-certs')).toHaveTextContent(copy.certs);
-    // Посилання на перевірку сертифікатів: новіші першими
-    const certs = screen.getAllByTestId('ai-cert-link');
-    // Панель показує лише три найновіші сертифікати, решта — на /ai
-    expect(certs.map((link) => link.getAttribute('href'))).toEqual(COURSES.slice(0, 3).map((course) => course.certificateUrl));
-    for (const [i, link] of certs.entries()) {
-      expect(link).toHaveAttribute('target', '_blank');
-      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-      expect(link.getAttribute('aria-label')).toContain(COURSES[i]?.title);
+    // Кнопки-вказівники: підпис, адреса й перехід на вкладку
+    const targets = [
+      ['about-results-link', '/work', 'page-work'],
+      ['about-experience-link', '/work', 'page-work'],
+      ['about-ai-link', '/ai', 'page-ai'],
+    ] as const;
+    targets.forEach(([id, href], i) => {
+      expect(screen.getByTestId(id)).toHaveTextContent(copy.links[i] ?? '');
+      expect(screen.getByTestId(id)).toHaveAttribute('href', href);
+    });
+    for (const [id, , page] of targets) {
+      fireEvent.click(screen.getByTestId(id));
+      expect(screen.getByTestId(page)).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('nav-link-about'));
     }
-    expect(screen.getByTestId('ai-courses-link')).toHaveTextContent(copy.all);
-    expect(screen.queryByTestId('ai-repo-link')).not.toBeInTheDocument();
-
-    expect(screen.getByTestId('ai-courses-link')).toHaveAttribute('href', '/ai#courses');
-    fireEvent.click(screen.getByTestId('ai-courses-link'));
-    expect(screen.getByTestId('page-ai')).toBeInTheDocument();
   });
 
   it.each([
@@ -356,20 +347,14 @@ describe('App — контент сторінок', () => {
       label: 'Built by me',
       title: 'My own AI agents',
       metric: '7 agents · Gmail → Telegram',
-      repo: 'Repository on GitHub',
-      product: 'See FieldQuote',
-      newTab: 'opens in a new tab',
     },
     {
       lang: 'ua',
       label: 'Моя розробка',
       title: 'Мої власні AI-агенти',
       metric: '7 агентів · Gmail → Telegram',
-      repo: 'Репозиторій на GitHub',
-      product: 'Дивитись FieldQuote',
-      newTab: 'відкриється в новій вкладці',
     },
-  ] as const)('плитка агентів веде на /ai, а About тримає 3 картки з посиланнями (мова $lang)', (copy) => {
+  ] as const)('плитка агентів веде на /ai (мова $lang)', (copy) => {
     act(() => {
       useSettings.setState({ lang: copy.lang });
     });
@@ -380,25 +365,6 @@ describe('App — контент сторінок', () => {
 
     fireEvent.click(screen.getByTestId('home-ai-tile'));
     expect(screen.getByTestId('page-ai')).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('nav-link-about'));
-    expect(screen.getAllByTestId('ai-card')).toHaveLength(3);
-    // Посилання карток: команда агентів, Gmail-агент, FieldQuote
-    const links = screen.getAllByTestId('ai-card-link');
-    expect(links.map((link) => link.textContent)).toEqual([copy.repo, copy.repo, copy.product]);
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      'https://github.com/BogdanHnidenko/claude-team-kit',
-      'https://github.com/BogdanHnidenko/daily-gmail-agent',
-      '/work#work-apps',
-    ]);
-    for (const link of links.slice(0, 2)) {
-      expect(link).toHaveAttribute('target', '_blank');
-      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-      expect(link).toHaveAttribute('aria-label', `${copy.repo} (${copy.newTab})`);
-    }
-    expect(links[2]).not.toHaveAttribute('target');
-
-    fireEvent.click(screen.getAllByTestId('ai-card-link')[2] as HTMLElement);
-    expect(screen.getByTestId('page-work')).toBeInTheDocument();
   });
 
   it.each(['en', 'ua'] as const)('на Home і Work немає згадок курсів і сертифікатів (мова %s)', (lang) => {
@@ -585,8 +551,21 @@ describe('App — сторінка AI', () => {
     expect(external[2]).toHaveAttribute('aria-label', expect.stringContaining('FieldQuote: App Store'));
 
     expect(screen.getByTestId('agent-team')).toContainElement(screen.getByTestId('ai-flow'));
+    expect(screen.getAllByTestId('ai-flow')).toHaveLength(1);
+    // Факти команди стоять між схемою і панеллю результату
+    const proof = screen.getByTestId('agent-team-proof');
+    expect(within(proof).getAllByRole('listitem')).toHaveLength(6);
+    for (const fact of ['CLAUDE.md', 'CSRF', 'end-to-end', 'MCP']) expect(proof).toHaveTextContent(fact);
+    expect(screen.getByTestId('ai-flow').nextElementSibling).toBe(proof);
+    expect(proof.nextElementSibling).toBe(screen.getByTestId('agent-team-built'));
+    // Інструменти з групи AI стеку — останній блок секції агентів
+    const tools = screen.getByTestId('ai-tools');
+    const group = dictionaries[lang].stack.find((item) => item.id === 'ai'); // джерело списку
+    expect([...tools.querySelectorAll('span[class~="tag"]')].map((tool) => tool.textContent)).toEqual(group?.items);
+    expect(tools).toHaveTextContent('Claude Code');
+    expect(screen.getByTestId('section-agents').firstElementChild?.lastElementChild).toBe(tools);
     expect(within(screen.getByTestId('agent-gmail-story')).getAllByRole('listitem')).toHaveLength(3);
-    for (const fact of ['Sonnet 5.5', 'Haiku', 'Hermes Agent', 'Python', 'gpt-6-luna']) {
+    for (const fact of ['Sonnet 5.5', 'Haiku', 'Hermes Agent', 'Python', 'gpt-6-luna', 'SQLite']) {
       expect(screen.getByTestId('agent-gmail-story')).toHaveTextContent(fact);
     }
     for (const value of ['250K–300K', '7K–10K', '$0.50', '$0.0007']) {

@@ -14,7 +14,7 @@ import { cx } from '../utils/cx';
 import s from './AiPage.module.scss';
 
 /**
- * Сторінка AI: шапка з переходами до секцій, агенти (команда розробки та Gmail → Telegram),
+ * Сторінка AI: шапка з переходами до секцій, агенти (команда розробки та Gmail → Telegram) з AI-інструментами,
  * курси й сертифікати (новіші першими) і банер з «Email me».
  */
 export function AiPage() {
@@ -22,6 +22,8 @@ export function AiPage() {
   const t = useT();
   // Тексти цієї сторінки
   const page = t.aiPage;
+  // Група AI зі стеку: той самий список, що й у розділі Stack на About
+  const aiTools = t.stack.find((group) => group.id === 'ai');
   useDocumentTitle('ai');
 
   return (
@@ -58,6 +60,18 @@ export function AiPage() {
             <AgentTeam />
             <GmailAgent />
           </div>
+          {aiTools && aiTools.items.length > 0 && (
+            <div className={cx(s.tools, ui.reveal)} data-testid="ai-tools">
+              <span className={ui.lbl}>{aiTools.name}</span>
+              <div className={cx(ui.tags, s.chips)}>
+                {aiTools.items.map((tool) => (
+                  <span key={tool} className={ui.tag}>
+                    {tool}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

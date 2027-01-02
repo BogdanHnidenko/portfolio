@@ -1,39 +1,20 @@
-import { AiFlow } from '../components/AiFlow/AiFlow';
 import { CtaBand } from '../components/CtaBand/CtaBand';
-import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon } from '../components/icons/Icons';
+import { ArrowRightIcon } from '../components/icons/Icons';
 import { Photo } from '../components/Photo/Photo';
 import { RouteLink } from '../components/RouteLink/RouteLink';
 import { SectionEyebrow } from '../components/SectionEyebrow/SectionEyebrow';
-import { AGENTS_REPO_HREF, CV_FILENAME, CV_HREF, GMAIL_AGENT_REPO_HREF } from '../data/contacts';
-import { COURSES, type CourseLink } from '../data/courses';
-import { ABOUT_ANCHORS, AI_ANCHORS, PATHS, WORK_ANCHORS, withAnchor } from '../data/routes';
+import { CV_FILENAME, CV_HREF } from '../data/contacts';
+import { ABOUT_ANCHORS, PATHS } from '../data/routes';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from '../i18n';
 import { NB } from '../i18n/nb';
-import type { AiCardItem, ResultItem } from '../i18n/types';
+import type { ResultItem } from '../i18n/types';
 import ui from '../styles/ui.module.scss';
 import { cx } from '../utils/cx';
-import { externalLinkProps, isRenderableHref } from '../utils/links';
 import s from './AboutPage.module.scss';
-
-/** Куди ведуть картки AI-проєктів, у порядку `aiCards`: команда агентів, Gmail-агент, FieldQuote на Work. */
-const AI_CARD_LINKS: readonly [CourseLink, CourseLink, CourseLink] = [
-  { kind: 'external', href: AGENTS_REPO_HREF },
-  { kind: 'external', href: GMAIL_AGENT_REPO_HREF },
-  { kind: 'internal', path: withAnchor(PATHS.work, WORK_ANCHORS.apps) },
-];
 
 /** Номер (з нуля) результату про AI: його ромбик має окремий клас. */
 const AI_RESULT_INDEX = 3;
-
-/** Скільки найновіших сертифікатів показує блок AI. */
-const AI_CERTS_LIMIT = 3;
-
-/** Розмір галочки в плашці-доказі, px. */
-const PROOF_ICON_SIZE = 16;
-
-/** Розмір галочки в печатці сертифіката, px. */
-const SEAL_ICON_SIZE = 14;
 
 /**
  * Картка ключового результату: лейбл із ромбиком, «було», велике число з одиницею і пояснення.
@@ -59,135 +40,23 @@ function ResultCard({ result, isAi }: { result: ResultItem; isAi: boolean }) {
   );
 }
 
-/** Пропси посилання картки AI-проєкту. */
-interface AiCardLinkProps {
-  /** Внутрішня чи зовнішня адреса */
-  link: CourseLink;
-  /** Підпис активною мовою */
-  label: string;
-}
-
 /**
- * Посилання внизу картки AI-проєкту: внутрішнє відкривається в тій самій вкладці (пряма стрілка),
- * зовнішнє — у новій (діагональна), про що попереджає aria-label.
- * @param props - адреса й підпис
+ * Кнопка-вказівник під блоком: веде на вкладку з подробицями.
+ * @param props - адреса сторінки, підпис активною мовою і data-testid
  */
-function AiCardLink({ link, label }: AiCardLinkProps) {
-  // Тексти активної мови
-  const t = useT();
-  // Класи текстового посилання, спільні для обох видів
-  const className = cx(ui.lnk, s.aiLink);
-
-  if (link.kind === 'internal') {
-    return (
-      <RouteLink className={className} to={link.path} data-testid="ai-card-link">
-        {label}
-        <ArrowRightIcon />
-      </RouteLink>
-    );
-  }
+function MoreLink({ to, label, testId }: { to: string; label: string; testId: string }) {
   return (
-    <a
-      className={className}
-      href={link.href}
-      {...externalLinkProps(link.href)}
-      aria-label={t.newTabAria.replace('{label}', () => label)}
-      data-testid="ai-card-link"
-    >
+    <RouteLink className={cx(ui.btn, ui.sm, s.more, ui.reveal)} to={to} data-testid={testId}>
       {label}
-      <ArrowUpRightIcon />
-    </a>
-  );
-}
-
-/**
- * Картка AI-проєкту: лейбл, назва, опис, плашка-доказ, технології та посилання.
- * @param props - тексти картки й адреса посилання
- */
-function AiCard({ card, link }: { card: AiCardItem; link: CourseLink }) {
-  return (
-    <article className={cx(ui.card, s.aiCard, ui.reveal)} data-testid="ai-card" data-glass data-tilt>
-      <span className={s.aiK}>
-        <span className={cx(ui.grpDot, s.dotAi)} aria-hidden="true" />
-        <span className={ui.lbl}>{card.k}</span>
-      </span>
-      <h3 className={s.aiH}>{card.title}</h3>
-      <p className={s.aiP}>{card.text}</p>
-      <div className={s.proof}>
-        <CheckIcon size={PROOF_ICON_SIZE} />
-        <span>{card.proof}</span>
-      </div>
-      <div className={ui.tags}>
-        {card.tags.map((tag) => (
-          <span key={tag} className={ui.tag}>
-            {tag}
-          </span>
-        ))}
-      </div>
-      <AiCardLink link={link} label={card.link} />
-    </article>
-  );
-}
-
-/**
- * Панель під картками AI: інструменти (з групи AI у стеку) і найновіші сертифікати з переходом на /ai#courses.
- */
-function AiToolbox() {
-  // Тексти активної мови
-  const t = useT();
-  // Інструменти з групи AI стеку, щоб список не розходився з розділом Stack
-  const tools = t.stack.find((group) => group.id === 'ai')?.items ?? [];
-  // Найновіші сертифікати з безпечною адресою перевірки
-  const certs = COURSES.filter((course) => isRenderableHref(course.certificateUrl)).slice(0, AI_CERTS_LIMIT);
-
-  return (
-    <div className={cx(s.toolbox, ui.reveal)} data-build="toolbox" data-glass data-tilt>
-      <div className={s.tbCol} data-testid="ai-tools">
-        <span className={ui.lbl}>{t.tools}</span>
-        <div className={cx(ui.tags, s.toolTags)}>
-          {tools.map((tool) => (
-            <span key={tool} className={ui.tag}>
-              {tool}
-            </span>
-          ))}
-        </div>
-      </div>
-      <div className={s.tbCol} data-testid="ai-certs">
-        <span className={ui.lbl}>{t.certsTitle}</span>
-        <ul className={s.certs}>
-          {certs.map((course) => (
-            <li key={course.id}>
-              <a
-                className={s.cert}
-                href={course.certificateUrl}
-                {...externalLinkProps(course.certificateUrl)}
-                aria-label={t.courseCertificateAria.replace('{title}', () => course.title)}
-                data-testid="ai-cert-link"
-              >
-                <span className={s.seal} aria-hidden="true">
-                  <CheckIcon size={SEAL_ICON_SIZE} />
-                </span>
-                <span>
-                  <span className={s.certT}>{course.title}</span>
-                  <span className={s.certI}>{course.issuer}</span>
-                </span>
-                <ArrowUpRightIcon className={s.certArr} />
-              </a>
-            </li>
-          ))}
-        </ul>
-        <RouteLink className={cx(ui.lnk, s.allCourses)} to={withAnchor(PATHS.ai, AI_ANCHORS.courses)} data-testid="ai-courses-link">
-          {t.allCourses}
-          <ArrowRightIcon />
-        </RouteLink>
-      </div>
-    </div>
+      <ArrowRightIcon className={ui.arr} />
+    </RouteLink>
   );
 }
 
 /**
  * Сторінка About: шапка з анкетою й фото (на вузьких екранах — круглий аватар), Summary, ключові результати,
- * досвід, AI-розробка (схема, картки проєктів, інструменти й сертифікати), стек і банер із кнопкою CV.
+ * досвід, три AI-тези, стек і банер із кнопкою CV.
+ * Під результатами, досвідом і тезами стоять кнопки на вкладки з подробицями.
  */
 export function AboutPage() {
   // Тексти активної мови
@@ -245,6 +114,7 @@ export function AboutPage() {
               <ResultCard key={result.k} result={result} isAi={i === AI_RESULT_INDEX} />
             ))}
           </div>
+          <MoreLink to={PATHS.work} label={t.aboutCasesLink} testId="about-results-link" />
         </div>
       </section>
 
@@ -270,6 +140,7 @@ export function AboutPage() {
               </div>
             ))}
           </div>
+          <MoreLink to={PATHS.work} label={t.aboutProjectsLink} testId="about-experience-link" />
         </div>
       </section>
 
@@ -279,16 +150,19 @@ export function AboutPage() {
           <h2 className={cx(ui.h2, ui.reveal)} data-build="heading">
             {t.aiTitleA} <span className={ui.em}>{t.aiTitleB}</span>
           </h2>
-          <p className={cx(ui.lead, ui.reveal)} data-build="ai-lead">
-            {t.aiLead}
-          </p>
-          <AiFlow />
-          <div className={s.aiCards}>
-            {t.aiCards.map((card, i) => (
-              <AiCard key={card.k} card={card} link={AI_CARD_LINKS[i] ?? AI_CARD_LINKS[0]} />
+          <ul className={cx(s.takeaways, ui.reveal)} data-build="takeaways" data-glass>
+            {t.aiTakeaways.map((item) => (
+              <li key={item.k} data-testid="about-ai-takeaway">
+                <span className={s.takeK}>
+                  <span className={ui.grpDot} aria-hidden="true" />
+                  <span className={ui.lbl}>{item.k}</span>
+                </span>
+                <h3 className={s.takeH}>{item.title}</h3>
+                <p className={s.takeP}>{item.text}</p>
+              </li>
             ))}
-          </div>
-          <AiToolbox />
+          </ul>
+          <MoreLink to={PATHS.ai} label={t.aboutAiLink} testId="about-ai-link" />
         </div>
       </section>
 
