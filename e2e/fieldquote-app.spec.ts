@@ -7,7 +7,7 @@ const STORAGE_KEY = 'portfolio-settings';
 const APP_STORE = 'https://apps.apple.com/us/app/fieldquote-invoices-quotes/id6822302139';
 /** Адреса сайту застосунку зі специфікації. */
 const SITE = 'https://fieldquote.org/';
-/** Позиції телефонів у сцені. */
+/** Екрани 3D-телефона сцени (назви файлів скриншотів). */
 const POSITIONS = ['left', 'center', 'right'] as const;
 
 /**
@@ -60,7 +60,7 @@ async function hOverflow(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
-/** Навмисні накладання макета: нахилені телефони сцени та sticky-хедер над прокрученим контентом. */
+/** Навмисні накладання макета: скриншоти 3D-телефона лежать стосом, sticky-хедер — над прокрученим контентом. */
 const IGNORE = ['[data-testid="site-header"]', '[data-testid="site-header"] *', '[data-testid^="app-screen-"]'];
 
 // ===================== AC-1 Скриншоти =====================
@@ -68,7 +68,7 @@ const IGNORE = ['[data-testid="site-header"]', '[data-testid="site-header"] *', 
 for (const width of [1440, 390]) {
   test(`AC-1 [happy] скриншоти на /work при ${width}px: видимі, завантажені, без blur, з alt`, async ({ page }) => {
     await openAt(page, '/work', width);
-    // Прокручуємо до картки: сам <img> нахилений, і прокрутка до нього зависає
+    // Прокручуємо до картки: сам <img> лежить на повернутому в 3D корпусі
     await page.getByTestId('apps-card').scrollIntoViewIfNeeded();
     for (const pos of POSITIONS) {
       // Скриншот телефона

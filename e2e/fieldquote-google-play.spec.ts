@@ -6,7 +6,7 @@ const STORAGE_KEY = 'portfolio-settings';
 /** Адреса Google Play зі специфікації. */
 const GP = 'https://play.google.com/store/apps/details?id=com.modernapps.devstudio.fieldquote';
 
-/** Навмисні накладання макета: нахилені телефони сцени та sticky-хедер над контентом. */
+/** Навмисні накладання макета: скриншоти 3D-телефона стосом та sticky-хедер над контентом. */
 const IGNORE = ['[data-testid="site-header"]', '[data-testid="site-header"] *', '[data-testid^="app-screen-"]'];
 
 /** Фікстура: будь-яка помилка консолі чи сторінки валить тест. */

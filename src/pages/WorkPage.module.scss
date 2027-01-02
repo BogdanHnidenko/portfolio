@@ -53,10 +53,38 @@
   gap: 16px;
 }
 
-// Картка застосунків: текст ліворуч, сцена з телефонами праворуч
+// Картка застосунків: текст ліворуч, сцена з телефоном праворуч
 .appsCard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+// Тримання блоку, поки телефон перемикає екрани. --hold читає JS: card — стоїть уся картка, stage — лише сцена
+.track {
+  --hold: none;
+  --step-len: 240px;
+}
+
+.cardPin {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+  .track {
+    --hold: card;
+
+    &::after {
+      content: '';
+      display: block;
+      height: calc(var(--step-len) * 2);
+    }
+  }
+
+  // --card-h ставить ResizeObserver: картка, вища за вікно, тримається за низ
+  .cardPin {
+    position: sticky;
+    top: min(92px, calc(100svh - var(--card-h, 668px) - 24px));
+  }
 }
 
 .appsTxt {
@@ -119,6 +147,22 @@
 @include narrow {
   .appsCard {
     grid-template-columns: 1fr;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+    .track {
+      --hold: stage;
+      --step-len: 80svh;
+
+      &::after {
+        content: none;
+      }
+    }
+
+    .cardPin {
+      position: relative;
+      top: auto;
+    }
   }
 }
 

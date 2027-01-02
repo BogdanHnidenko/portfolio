@@ -22,6 +22,18 @@ export const START_TIMEOUT_MS = 2500;
 /** Допуск прокрутки, яку не вважаємо дією користувача, px. */
 const SCROLL_TOLERANCE_PX = 2;
 
+/** Події вводу, якими користувач пропустив збірку. */
+const skipEvents = new WeakSet<Event>();
+
+/**
+ * Чи ця подія вже витрачена на пропуск збірки: інші слухачі не мають її перехоплювати.
+ * @param event - подія вводу
+ * @returns true, якщо нею пропущено збірку
+ */
+export function skippedBuild(event: Event): boolean {
+  return skipEvents.has(event);
+}
+
 /** Керування збіркою сторінки ззовні. */
 export interface BuildSession {
   /** Одразу показує готову сторінку */
@@ -160,7 +172,15 @@ export function startBuildSession({ page, getRoot, getText }: BuildSessionOption
     (event) => end(event.target instanceof Element && event.target.closest('a') ? 0 : SKIP_FADE_MS),
     { capture: true, signal },
   );
-  for (const type of ['keydown', 'wheel', 'touchmove']) window.addEventListener(type, skip, { capture: true, passive: true, signal });
+  /**
+   * Пропуск вводом: подію запамʼятовуємо для інших слухачів.
+   * @param event - подія вводу
+   */
+  const skipByInput = (event: Event) => {
+    skipEvents.add(event);
+    skip();
+  };
+  for (const type of ['keydown', 'wheel', 'touchmove']) window.addEventListener(type, skipByInput, { capture: true, passive: true, signal });
   window.addEventListener(
     'scroll',
     () => {

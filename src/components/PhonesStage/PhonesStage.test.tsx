@@ -9,7 +9,7 @@ beforeEach(() => {
   });
 });
 
-/** Очікувані скриншоти в кожному телефоні: data-testid, файл і alt англійською. */
+/** Очікувані скриншоти: data-testid, файл і alt англійською. */
 const EXPECTED = [
   { id: 'app-screen-left', src: '/app/screen-left.webp', alt: 'FieldQuote — estimate screen' },
   { id: 'app-screen-center', src: '/app/screen-center.webp', alt: 'FieldQuote — home screen' },
@@ -21,7 +21,7 @@ describe('PhonesStage', () => {
     render(<PhonesStage />);
     expect(screen.getAllByRole('img')).toHaveLength(3);
     for (const { id, src, alt } of EXPECTED) {
-      // Скриншот у конкретному телефоні
+      // Конкретний скриншот
       const img = screen.getByTestId(id);
       expect(img.tagName).toBe('IMG');
       expect(img).toHaveAttribute('src', src);
@@ -39,11 +39,11 @@ describe('PhonesStage', () => {
     expect(screen.getByTestId('apps-stage')).not.toHaveAttribute('aria-hidden');
   });
 
-  it('після onError показує розмиту заглушку лише в тому телефоні, де скриншот не завантажився', () => {
+  it('після onError показує розмиту заглушку лише замість того, що скриншот не завантажився', () => {
     render(<PhonesStage />);
     fireEvent.error(screen.getByTestId('app-screen-center'));
     expect(screen.queryByTestId('app-screen-center')).not.toBeInTheDocument();
-    // Заглушка центрального телефона
+    // Заглушка головного екрана
     const fallback = screen.getByTestId('app-screen-center-fallback');
     expect(fallback).toHaveAttribute('aria-hidden', 'true');
     expect(fallback.childElementCount).toBeGreaterThan(0);

@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { isAppScroll } from '../../utils/appScroll';
 
 /** Зона біля верху сторінки (px), у якій ряд видимий завжди; більша за висоту самого ряду. */
 const TOP_ZONE_PX = 72;
@@ -103,6 +104,11 @@ export function useHideOnScroll(rowRef: RefObject<HTMLElement | null>, navigatio
       const y = clampedScrollY();
       if (performance.now() < settleUntil || y <= TOP_ZONE_PX || hasKeyboardFocus(rowRef.current)) {
         show();
+        return;
+      }
+      // Вирівнювання прокрутки самим застосунком не є рухом користувача: ряд лишається, як був
+      if (isAppScroll(window.scrollY)) {
+        anchorRef.current = y;
         return;
       }
       // Рух від крайньої точки: додатний — вниз, відʼємний — вгору

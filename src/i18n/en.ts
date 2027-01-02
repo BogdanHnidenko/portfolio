@@ -87,6 +87,7 @@ export const en = {
     center: 'FieldQuote — home screen',
     right: 'FieldQuote — preview and client signature',
   },
+  appScreensNav: 'App screens',
   ndaTitle: 'Client apps under NDA',
   ndaBody:
     'Client apps built with React, React Native and TypeScript: features, API integration, delivery; domains, DNS, SSL and hosting on Cloudflare (Pages).',

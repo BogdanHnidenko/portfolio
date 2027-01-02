@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { useLocation, useNavigationType, type Location } from 'react-router-dom';
 import type { ShownRoute } from './useViewTransition';
+import { markAppScroll } from '../utils/appScroll';
 import { readScrollPosition, saveScrollPosition, scrollEntryId } from '../utils/scrollPositions';
 
 /** Скільки мілісекунд після переходу утримувати цільову позицію, поки догружається контент (зображення, шрифти). */
@@ -27,6 +28,7 @@ interface HandledLocation {
  * @param top - вертикальна позиція в пікселях
  */
 function scrollInstantly(top: number): void {
+  markAppScroll(top);
   window.scrollTo({ top, left: 0, behavior: 'instant' });
 }
 
