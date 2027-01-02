@@ -6,7 +6,7 @@
 .wrap {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 40px;
+  padding: 0 32px;
 }
 
 // Курсивне ключове слово заголовка: суцільний акцентний колір
@@ -58,7 +58,7 @@
   line-height: 1.02;
   letter-spacing: -0.045em;
   font-weight: 600;
-  margin: 20px 0 0;
+  margin: 16px 0 0;
   text-wrap: balance;
 }
 
@@ -68,7 +68,7 @@
   line-height: 1.05;
   letter-spacing: -0.045em;
   font-weight: 600;
-  margin: 18px 0 0;
+  margin: 14px 0 0;
   text-wrap: balance;
 }
 
@@ -90,7 +90,7 @@
   line-height: 1.6;
   color: var(--muted);
   max-width: 58ch;
-  margin: 20px 0 0;
+  margin: 16px 0 0;
   text-wrap: pretty;
 }
 
@@ -298,8 +298,13 @@ a.card {
 
 // Секція сторінки з рамкою зверху
 .sec {
-  padding: 96px 0;
+  padding: 72px 0;
   border-top: 1px solid var(--line);
+
+  // Остання секція: відстань до футера задає лише його `margin-top`
+  &:last-child {
+    padding-bottom: 0;
+  }
 }
 
 // Блок-якір (`id`), на який можна перейти за адресою з `#`: при прокрутці до нього верх лишається
@@ -319,11 +324,11 @@ a.card {
 }
 
 // Шапка внутрішньої сторінки (Work / About / AI / Contact).
-// Без overflow: hidden, щоб не обрізати тіні карток. Верхній відступ менший за нижній (48 px,
-// на телефоні 24 px), щоб заголовок був ближче до хедера
+// Без overflow: hidden, щоб не обрізати тіні карток. Верхній відступ менший за нижній (36 px,
+// на телефоні 20 px), щоб заголовок був ближче до хедера
 .pageHead {
   position: relative;
-  padding: 48px 0 72px;
+  padding: 36px 0 56px;
 }
 
 // Внутрішній контейнер шапки
@@ -419,7 +424,7 @@ a.card {
 
 @include phone {
   .wrap {
-    padding: 0 20px;
+    padding: 0 16px;
   }
 
   .anchor {
@@ -427,11 +432,11 @@ a.card {
   }
 
   .sec {
-    padding: 72px 0;
+    padding: 56px 0;
   }
 
   .pageHead {
-    padding: 24px 0 40px;
+    padding: 20px 0 32px;
   }
 
   .h1 {

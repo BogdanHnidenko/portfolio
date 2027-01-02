@@ -3,8 +3,8 @@
 
 .foot {
   border-top: 1px solid var(--line2);
-  padding: 28px 0 40px;
-  margin-top: 96px;
+  padding: 20px 0 28px;
+  margin-top: 72px;
 }
 
 .footIn {
@@ -19,7 +19,7 @@
 
 @include phone {
   .foot {
-    margin-top: 72px;
+    margin-top: 56px;
   }
 
   .footIn {

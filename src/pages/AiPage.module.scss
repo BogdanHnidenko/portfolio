@@ -5,24 +5,24 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 28px;
+  margin-top: 20px;
 }
 
 .parts {
   display: flex;
   flex-direction: column;
-  gap: 88px;
-  margin-top: 56px;
+  gap: 64px;
+  margin-top: 40px;
 }
 
 // Інструменти: рядок між двома лініями, як у стеку на About
 .tools {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
-  gap: 48px;
+  gap: 36px;
   align-items: center;
-  margin-top: 56px;
-  padding: 20px 0;
+  margin-top: 40px;
+  padding: 16px 0;
   border-block: 1px solid var(--line);
 }
 
@@ -41,24 +41,24 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 40px;
+  gap: 12px;
+  margin-top: 32px;
 }
 
 @include phone {
   .parts {
-    gap: 72px;
-    margin-top: 40px;
+    gap: 48px;
+    margin-top: 32px;
   }
 
   .tools {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-    margin-top: 40px;
-    padding: 18px 0;
+    margin-top: 32px;
+    padding: 14px 0;
   }
 
   .list {
-    margin-top: 28px;
+    margin-top: 20px;
   }
 }

@@ -4,7 +4,7 @@
 .groups {
   display: flex;
   flex-direction: column;
-  gap: 80px;
+  gap: 64px;
 }
 
 .grpH {
@@ -12,7 +12,7 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .grpT {
@@ -50,14 +50,14 @@
 .work {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 12px;
 }
 
 // Блок застосунків: рамка з текстом ліворуч, віяло телефонів без рамки праворуч
 .appsCard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 24px;
+  gap: 18px;
   align-items: center;
 
   // Рамка тексту стоїть на місці: два класи перекривають підйом `.card:hover` незалежно від порядку CSS
@@ -70,14 +70,14 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 36px;
+  padding: 24px 28px;
 }
 
 .appItem {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 28px 0;
+  padding: 20px 0;
 
   &:first-child {
     padding-top: 0;
@@ -125,28 +125,28 @@
 
 @include tablet {
   .appsFrame {
-    padding: 28px;
+    padding: 24px 28px;
   }
 }
 
 @include narrow {
   .appsCard {
     grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
+    gap: 32px;
   }
 }
 
 @include phone {
   .groups {
-    gap: 56px;
+    gap: 48px;
   }
 
   .appsCard {
-    gap: 32px;
+    gap: 24px;
   }
 
   .appsFrame {
-    padding: 24px 20px;
+    padding: 16px;
   }
 }
 

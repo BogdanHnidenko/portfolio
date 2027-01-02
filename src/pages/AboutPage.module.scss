@@ -6,7 +6,7 @@
 .aboutHead {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
-  gap: 72px;
+  gap: 56px;
   align-items: start;
 }
 
@@ -22,7 +22,7 @@
 }
 
 .profDl {
-  margin: 32px 0 0;
+  margin: 24px 0 0;
   border-top: 1px solid var(--line);
   max-width: 620px;
 }
@@ -30,8 +30,8 @@
 .profRow {
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);
-  gap: 16px;
-  padding: 15px 0;
+  gap: 12px;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
 
   dt {
@@ -57,7 +57,7 @@
 // Summary і ключові результати виглядають одним блоком: між ними немає лінії, а відстань дорівнює нижньому відступу
 // Summary. Подвоєні селектори перекривають відступи `.sec` незалежно від порядку CSS
 .secSummary.secSummary {
-  padding-bottom: 56px;
+  padding-bottom: 40px;
 }
 
 .secResults.secResults {
@@ -66,7 +66,7 @@
 }
 
 .summary {
-  margin: 28px 0 0;
+  margin: 20px 0 0;
   max-width: 34em;
   font-size: 24px;
   line-height: 1.5;
@@ -80,16 +80,16 @@
 .results {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 28px;
+  gap: 12px;
+  margin-top: 20px;
 }
 
 .res {
-  padding: 24px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-height: 232px;
+  min-height: 208px;
 }
 
 .resK {
@@ -145,15 +145,15 @@
 
 // Таймлайн досвіду
 .tl {
-  margin-top: 40px;
+  margin-top: 32px;
   border-top: 1px solid var(--line);
 }
 
 .tlItem {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
-  gap: 48px;
-  padding: 36px 0;
+  gap: 36px;
+  padding: 28px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -186,7 +186,7 @@
 .tlList {
   list-style: none;
   padding: 0;
-  margin: 20px 0 0;
+  margin: 16px 0 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -216,7 +216,7 @@
 .more.more {
   display: flex;
   width: fit-content;
-  margin-top: 28px;
+  margin-top: 20px;
 
   &:focus-visible {
     outline: 2px solid var(--accent2-text);
@@ -229,14 +229,14 @@
   @include glass;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 40px 0 0;
-  padding: 36px 0;
+  margin: 32px 0 0;
+  padding: 28px 0;
   border-radius: 24px;
   list-style: none;
 
   > li {
     min-width: 0;
-    padding: 0 36px;
+    padding: 0 28px;
   }
 
   > li + li {
@@ -252,7 +252,7 @@
 
 .takeH {
   font-family: $font-head;
-  margin: 16px 0 0;
+  margin: 12px 0 0;
   font-size: 20px;
   line-height: 1.25;
   font-weight: 600;
@@ -269,16 +269,16 @@
 }
 
 .stack {
-  margin-top: 40px;
+  margin-top: 32px;
   border-top: 1px solid var(--line);
 }
 
 .stRow {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
-  gap: 48px;
+  gap: 36px;
   align-items: center;
-  padding: 20px 0;
+  padding: 16px 0;
   border-bottom: 1px solid var(--line);
 
   // Теги стеку більші й контрастніші за звичайні; довгий пункт (Next.js з режимами) переноситься всередині тега
@@ -304,10 +304,10 @@
   // Тези одна під одною: розділювач стає горизонтальним
   .takeaways {
     grid-template-columns: minmax(0, 1fr);
-    padding: 0 28px;
+    padding: 0 20px;
 
     > li {
-      padding: 28px 0;
+      padding: 20px 0;
     }
 
     > li + li {
@@ -332,11 +332,11 @@
 
 @include phone {
   .secSummary.secSummary {
-    padding-bottom: 40px;
+    padding-bottom: 32px;
   }
 
   .summary {
-    margin-top: 22px;
+    margin-top: 16px;
     font-size: 19px;
     line-height: 1.55;
   }
@@ -344,12 +344,12 @@
   .results {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-    margin-top: 22px;
+    margin-top: 16px;
   }
 
   .res {
     min-height: 0;
-    padding: 22px;
+    padding: 16px;
   }
 
   .resV {
@@ -357,15 +357,15 @@
   }
 
   .more.more {
-    margin-top: 22px;
+    margin-top: 16px;
   }
 
   .takeaways {
-    margin-top: 28px;
-    padding: 0 22px;
+    margin-top: 20px;
+    padding: 0 16px;
 
     > li {
-      padding: 22px 0;
+      padding: 16px 0;
     }
   }
 
@@ -380,7 +380,7 @@
   .tlItem {
     grid-template-columns: 1fr;
     gap: 12px;
-    padding: 28px 0;
+    padding: 20px 0;
   }
 
   .tlRole {
@@ -390,6 +390,6 @@
   .stRow {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-    padding: 18px 0;
+    padding: 14px 0;
   }
 }
