@@ -17,6 +17,8 @@ describe('transitionKind', () => {
   it.each([
     ['/work', '/contact', 'slide-forward'],
     ['/contact', '/ai', 'slide-back'],
+    ['/ai', '/about', 'slide-forward'],
+    ['/about', '/ai', 'slide-back'],
     ['/', '/about', 'depth-in'],
     ['/ai', '/', 'depth-out'],
     ['/ai', '/courses', null],

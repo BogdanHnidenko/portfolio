@@ -54,6 +54,40 @@
         if (lang === 'ua') document.title = 'Богдан Гніденко — AI Automation / AI Agent розробник · Python · Node.js · TypeScript';
       })();
     </script>
+    <!--
+      Ховає вміст сторінки до старту її збірки агентами, щоб готовий вміст не блимав. Правила дублюють
+      src/agentBuild/memory.ts і src/utils/pageTransitionKind.ts (скрипт виконується до бандла) і нічого не пишуть.
+      Запобіжник: якщо за 2500 мс застосунок не перебрав керування, вміст відкривається.
+    -->
+    <script data-build-boot-script>
+      (function () {
+        // Корінь документа з атрибутами збірки
+        var root = document.documentElement;
+        try {
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        } catch (e) {
+          // Без matchMedia вважаємо, що рух дозволено
+        }
+        // Шлях без кінцевих слешів; невідомі адреси застосунок веде на головну
+        var path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+        // Сторінка за шляхом
+        var page = { '/work': 'work', '/about': 'about', '/ai': 'ai', '/courses': 'ai', '/contact': 'contact' }[path] || 'home';
+        try {
+          // Памʼять збірки; може бути відсутня чи пошкоджена
+          var memory = JSON.parse(window.localStorage.getItem('portfolio-build'));
+          // Зібрану сторінку не ховаємо, якщо минуло менш ніж 10 хв
+          if (memory && Date.now() - memory.lastActive < 600000 && memory.pages.indexOf(page) !== -1) return;
+        } catch (e) {
+          // Сховище недоступне: сторінку буде зібрано
+        }
+        root.setAttribute('data-build-boot', '');
+        setTimeout(function () {
+          if (root.hasAttribute('data-build-claimed') || !root.hasAttribute('data-build-boot')) return;
+          root.removeAttribute('data-build-boot');
+          root.setAttribute('data-build-expired', '');
+        }, 2500);
+      })();
+    </script>
     <!-- Фон сторінки за темою ще до завантаження стилів бандла: без білих смуг і спалахів -->
     <style>
       html[data-theme='dark'], html[data-theme='dark'] body { background: #0f1012; }

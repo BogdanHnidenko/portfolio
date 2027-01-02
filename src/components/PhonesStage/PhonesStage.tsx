@@ -9,7 +9,7 @@ import { useT } from '../../i18n';
 import { cx } from '../../utils/cx';
 import s from './PhonesStage.module.scss';
 
-/** Клас положення телефона в сцені: лівий і правий нахилені, центральний більший і попереду. */
+/** Клас положення телефона в сцені: лівий і правий нахилені, центральний прямий і попереду. */
 const POSITION_CLASS: Readonly<Record<AppScreenPosition, string>> = {
   left: s.l,
   center: s.c,
@@ -110,9 +110,9 @@ function Phone({ position, alt }: PhoneProps) {
 }
 
 /**
- * Сцена картки застосунків на Work: світіння, два кільця і три телефони зі справжніми скриншотами FieldQuote
+ * Сцена картки застосунків на Work: віяло з трьох телефонів зі справжніми скриншотами FieldQuote без рамки
  * (лівий — кошторис, центральний — головний екран, правий — перегляд і підпис). Скриншоти мають alt,
- * тож сцена доступна скрінрідерам; кільця й заглушки — декоративні.
+ * тож сцена доступна скрінрідерам; заглушки й підсвітка — декоративні.
  */
 export function PhonesStage() {
   // Тексти активної мови: alt скриншотів
@@ -120,9 +120,7 @@ export function PhonesStage() {
 
   return (
     <div className={s.appsStage} data-testid="apps-stage">
-      <div className={cx(s.ring, s.r1)} aria-hidden="true" />
-      <div className={cx(s.ring, s.r2)} aria-hidden="true" />
-      <div className={s.pw}>
+      <div className={s.fan}>
         {RENDER_ORDER.map((position) => (
           <Phone key={position} position={position} alt={t.appScreenAlts[position]} />
         ))}

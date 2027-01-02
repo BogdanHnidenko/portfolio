@@ -44,6 +44,9 @@ $bg-light: #f6f6f4;
   --glass-well-line: rgba(255, 255, 255, 0.1);
   // Текст пунктів меню на склі
   --nav-text: #c9cbcf;
+  // Курсор агента QA у збірці сторінки: графіт, щоб відрізнятися без другого акценту
+  --agent-qa: #3a3c42;
+  --on-agent-qa: #f2f3f4;
   @include glass-light;
   // Строгий вигляд темної теми: перекриває відблиск, обідок і тіні спільного міксина
   --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 60%);
@@ -97,5 +100,7 @@ $bg-light: #f6f6f4;
   --glass-well: rgba(14, 15, 20, 0.04);
   --glass-well-line: rgba(14, 15, 20, 0.1);
   --nav-text: #4d515c;
+  --agent-qa: #3a3c42;
+  --on-agent-qa: #f2f3f4;
   @include glass-light;
 }

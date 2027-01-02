@@ -15,7 +15,7 @@ export interface SectionEyebrowProps {
  */
 export function SectionEyebrow({ index, title }: SectionEyebrowProps) {
   return (
-    <div className={cx(ui.eyebrow, ui.reveal)}>
+    <div className={cx(ui.eyebrow, ui.reveal)} data-build="eyebrow">
       <span className={ui.ix}>{index}</span>
       <span className={ui.ln} />
       {title}

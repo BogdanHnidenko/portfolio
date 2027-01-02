@@ -1,80 +1,85 @@
-// Сцена картки застосунків: два кільця і три телефони зі скриншотами FieldQuote, що «плавають».
+// Віяло з трьох телефонів зі скриншотами FieldQuote без рамки. Усі розміри рахуються від --w
+// (ширина центрального телефона), тож композиція масштабується разом зі сценою.
 @use '../../styles/breakpoints' as *;
 
+// Контейнер для cqw; без фону, межі й обрізання
 .appsStage {
+  container: stage / inline-size;
+  min-width: 0;
+}
+
+// --x: розхід бічних у частках --w, --a: їхній нахил, --dim: їхнє затемнення
+.fan {
+  --w: min(42cqw, 256px);
+  --x: 0.62;
+  --a: 8deg;
+  --dim: 0.18;
   position: relative;
-  min-height: 520px;
-  border-left: 1px solid var(--line2);
-  // Кути повторюють картку (24 px мінус межа), бо сама картка вміст не обрізає
-  border-radius: 0 23px 23px 0;
-  background: var(--glass-well);
-  overflow: hidden;
-}
+  isolation: isolate;
+  height: calc(var(--w) * 2.3);
 
-.ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-}
-
-.r1 {
-  width: 380px;
-  height: 380px;
-}
-
-.r2 {
-  width: 540px;
-  height: 540px;
-  border-style: dashed;
-}
-
-// Обгортка телефонів: масштаб зменшує всю групу, не змінюючи розміри з макета
-.pw {
-  position: absolute;
-  inset: 0;
-  scale: 0.86;
+  // Мʼяка акцентна підсвітка позаду віяла
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--w) * 2.6);
+    height: calc(var(--w) * 2.6);
+    translate: -50% -50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--accent2) 26%, transparent),
+      color-mix(in srgb, var(--accent2) 13%, transparent) 50%,
+      transparent
+    );
+    pointer-events: none;
+  }
 }
 
 .phone {
   position: absolute;
   left: 50%;
   top: 50%;
-  border-radius: 32px;
+  width: var(--w);
+  height: calc(var(--w) * 2.14);
+  padding: calc(var(--w) * 0.026);
+  border-radius: calc(var(--w) * 0.15);
   border: 1px solid var(--line2);
   background: var(--surface);
-  padding: 7px;
-  box-shadow: 0 40px 70px -30px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 32px 56px -24px rgba(0, 0, 0, 0.7);
+  transform: translate(-50%, -50%);
 }
 
 .c {
-  width: 236px;
-  height: 490px;
-  margin: -245px 0 0 -118px;
   z-index: 2;
 }
 
-.l {
-  width: 204px;
-  height: 424px;
-  margin: -200px 0 0 -262px;
-  rotate: -9deg;
+.l,
+.r {
   z-index: 1;
+
+  // Затемнення бічних екранів; колір $bg-dark, однаковий в обох темах
+  .scr::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #0f1012;
+    opacity: var(--dim);
+  }
+}
+
+.l {
+  transform: translate(calc(-50% - var(--w) * var(--x)), calc(-50% + var(--w) * 0.05)) rotate(calc(-1 * var(--a))) scale(0.86);
 }
 
 .r {
-  width: 204px;
-  height: 424px;
-  margin: -200px 0 0 58px;
-  rotate: 9deg;
-  z-index: 1;
+  transform: translate(calc(-50% + var(--w) * var(--x)), calc(-50% + var(--w) * 0.05)) rotate(var(--a)) scale(0.86);
 }
 
 .scr {
   height: 100%;
-  border-radius: 25px;
+  border-radius: calc(var(--w) * 0.124);
   overflow: hidden;
   background: var(--bg2);
   position: relative;
@@ -145,55 +150,25 @@
   box-shadow: var(--shadow);
 }
 
-@keyframes float {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -8px;
-  }
-}
-
-@include motion {
+// Плавний розхід віяла лише для миші без reduced motion; слухає вся сцена, щоб віяло не тремтіло на краях
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .phone {
-    animation: float 8s ease-in-out infinite;
+    transition: transform 0.5s $ease-out;
   }
 
-  .l {
-    animation-delay: -2.6s;
+  .scr::after {
+    transition: opacity 0.5s $ease-out;
   }
 
-  .r {
-    animation-delay: -5.2s;
-  }
-}
+  .appsStage:hover {
+    .fan {
+      --x: 0.68;
+      --a: 10deg;
+      --dim: 0;
+    }
 
-@include narrow {
-  .appsStage {
-    border-left: 0;
-    border-top: 1px solid var(--line2);
-    border-radius: 0 0 23px 23px;
-    min-height: 440px;
-  }
-}
-
-@include phone {
-  .appsStage {
-    min-height: 380px;
-  }
-
-  .pw {
-    scale: 0.64;
-  }
-
-  .r2 {
-    width: 400px;
-    height: 400px;
-  }
-
-  .r1 {
-    width: 290px;
-    height: 290px;
+    .c {
+      transform: translate(-50%, calc(-50% - 6px));
+    }
   }
 }

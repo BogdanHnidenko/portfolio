@@ -18,11 +18,11 @@ $flow-min: 2 * $node-min + $lead-min + $grp-min + $done-min + 4 * ($conn-min + 2
 
 .flowBox {
   position: relative;
-  margin-top: 40px;
+  margin-top: 32px;
   border: 1px solid var(--line);
   border-radius: 22px;
   background: var(--glass-well);
-  padding: 48px 40px 32px;
+  padding: 36px 28px 24px;
   // Обрізає лише декоративну сітку; вміст схеми завжди вміщується завдяки гнучким крокам і вертикальному режиму
   overflow: hidden;
   // Контейнер для перемикання режимів схеми за її власною шириною, а не шириною сторінки
@@ -173,7 +173,7 @@ $flow-min: 2 * $node-min + $lead-min + $grp-min + $done-min + 4 * ($conn-min + 2
 .rail {
   position: relative;
   z-index: 1;
-  margin-top: 32px;
+  margin-top: 24px;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -252,7 +252,7 @@ $flow-min: 2 * $node-min + $lead-min + $grp-min + $done-min + 4 * ($conn-min + 2
 
 @include phone {
   .flowBox {
-    padding: 22px 18px 18px;
+    padding: 16px;
     border-radius: 16px;
   }
 }

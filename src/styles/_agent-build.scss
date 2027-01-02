@@ -1,0 +1,18 @@
+// Глобальна частина збірки сторінки (src/agentBuild): приховування до старту і вимкнення власних появ.
+
+// До старту вміст прозорий; !important сильніший за анімації появи. Хедер і фон видимі
+html[data-build-boot] main > *,
+html[data-build-boot] [data-testid='site-footer'] {
+  opacity: 0 !important;
+}
+
+// Блоки зі збірки не грають власні появи вдруге (атрибут живе, доки сторінка змонтована)
+[data-b],
+[data-b] [data-testid='hero-name'] span {
+  animation: none !important;
+}
+
+// Під час збірки кадри задаються напряму: CSS-переходи їх не згладжують
+[data-building] {
+  transition: none !important;
+}

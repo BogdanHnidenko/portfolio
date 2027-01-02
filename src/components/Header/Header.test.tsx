@@ -76,18 +76,18 @@ describe('Header — ряд вкладок і кнопки хедера', () => 
     expect(screen.queryAllByTestId(/^mmenu-link-/)).toHaveLength(0);
   });
 
-  it('ряд має 5 пунктів в порядку Home · Work · About · AI · Contact з правильними адресами', () => {
+  it('ряд має 5 пунктів в порядку Home · Work · AI · About · Contact з правильними адресами', () => {
     renderHeaderAt('/');
     // Пункти ряду в порядку DOM
     const links = screen.getAllByTestId(/^mnav-link-/);
     expect(links.map((link) => link.getAttribute('data-testid'))).toEqual([
       'mnav-link-home',
       'mnav-link-work',
-      'mnav-link-about',
       'mnav-link-ai',
+      'mnav-link-about',
       'mnav-link-contact',
     ]);
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/work', '/about', '/ai', '/contact']);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/work', '/ai', '/about', '/contact']);
     expect(screen.getByTestId('nav-mobile')).toHaveAttribute('data-hidden', 'false');
   });
 

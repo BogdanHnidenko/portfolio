@@ -20,12 +20,12 @@ export interface NavItem {
   end: boolean;
 }
 
-/** Пункти навігації: Home першим, далі порядок макета (однакові для десктопу й мобільного ряду вкладок). */
+/** Пункти навігації в порядку Home, Work, AI, About, Contact (однакові для десктопу й мобільного ряду вкладок); цей порядок задає й напрям переходу між сторінками. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'home', labelKey: 'navHome', end: true },
   { id: 'work', labelKey: 'navWork', end: false },
-  { id: 'about', labelKey: 'navAbout', end: false },
   { id: 'ai', labelKey: 'navAi', end: false },
+  { id: 'about', labelKey: 'navAbout', end: false },
   { id: 'contact', labelKey: 'navContact', end: false },
 ];
 
@@ -51,7 +51,7 @@ export const ABOUT_ANCHORS = {
   stack: 'stack',
 } as const;
 
-/** Якорі (атрибут `id`) секцій сторінки AI: кнопки в шапці, посилання з Work, About і картки курсу. */
+/** Якорі (атрибут `id`) секцій сторінки AI: кнопки в шапці, посилання з Work і картки курсу. */
 export const AI_ANCHORS = {
   agents: 'agents',
   courses: 'courses',

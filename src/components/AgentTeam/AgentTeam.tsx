@@ -8,19 +8,19 @@ import { cx } from '../../utils/cx';
 import { externalLinkProps } from '../../utils/links';
 import { AgentPartHead } from '../AgentPartHead/AgentPartHead';
 import { AiFlow } from '../AiFlow/AiFlow';
-import { ArrowRightIcon, ArrowUpRightIcon } from '../icons/Icons';
+import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon } from '../icons/Icons';
 import { RouteLink } from '../RouteLink/RouteLink';
 import s from './AgentTeam.module.scss';
 
 /**
- * Команда розробки на сторінці AI: шапка з репозиторієм, схема процесу і панель «Зроблено з цими агентами»
+ * Команда розробки на сторінці AI: шапка з репозиторієм, схема процесу, факти про команду і панель «Зроблено з цими агентами»
  * з посиланнями на застосунок FieldQuote та його опис на Work.
  */
 export function AgentTeam() {
   // Тексти активної мови
   const t = useT();
-  // Тексти панелі результату
-  const { built, team } = t.aiPage;
+  // Тексти команди: шапка, факти й панель результату
+  const { built, proof, team } = t.aiPage;
 
   return (
     <div data-testid="agent-team">
@@ -32,6 +32,20 @@ export function AgentTeam() {
         repoTestId="agent-team-repo-link"
       />
       <AiFlow className={s.flow} />
+      <div className={cx(s.proof, ui.reveal)} data-testid="agent-team-proof" data-glass>
+        <h4 className={s.title}>{proof.title}</h4>
+        <ul className={s.facts}>
+          {proof.items.map((item) => (
+            <li key={item.title} className={s.fact}>
+              <CheckIcon />
+              <div>
+                <h5 className={s.factTitle}>{item.title}</h5>
+                <p className={s.factText}>{item.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
       <div className={cx(s.built, ui.reveal)} data-testid="agent-team-built" data-glass>
         <div className={s.num}>
           <span className={cx(ui.lbl, s.kind)}>{built.k}</span>

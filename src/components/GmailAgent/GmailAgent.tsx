@@ -7,7 +7,7 @@ import { CheckIcon, LockIcon } from '../icons/Icons';
 import s from './GmailAgent.module.scss';
 
 /** Теги кроків історії (власні назви), у порядку `aiPage.story`. */
-const STEP_TAGS: readonly (readonly string[])[] = [['Claude Code', 'Sonnet 5.5'], ['Hermes Agent'], ['Python', 'gpt-6-luna']];
+const STEP_TAGS: readonly (readonly string[])[] = [['Claude Code', 'Sonnet 5.5'], ['Hermes Agent'], ['Python', 'gpt-6-luna', 'SQLite']];
 
 /** Розмір замка в плашці захисту, px. */
 const LOCK_ICON_SIZE = 22;

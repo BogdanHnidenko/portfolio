@@ -51,6 +51,22 @@ async function openAbout(page: Page, width: number, lang: 'en' | 'ua' = 'en'): P
 }
 
 /**
+ * Відкриває /ai (там тепер живе схема агентів) на заданій ширині з обраною мовою й темною темою.
+ * @param page - сторінка
+ * @param width - ширина вікна
+ * @param lang - мова інтерфейсу
+ */
+async function openAi(page: Page, width: number, lang: 'en' | 'ua' = 'en'): Promise<void> {
+  await page.setViewportSize({ width, height: 900 });
+  await page.addInitScript(
+    ([k, v]) => localStorage.setItem(k, v),
+    [STORAGE_KEY, JSON.stringify({ state: { theme: 'dark', lang }, version: 0 })],
+  );
+  await page.goto('/ai');
+  await expect(page.getByTestId('page-ai')).toBeVisible();
+}
+
+/**
  * Перевіряє, що 5 кроків схеми лежать у межах ai-flow без скролу.
  * @param page - сторінка
  * @param width - поточна ширина (для повідомлень)
@@ -101,7 +117,7 @@ for (const lang of ['en', 'ua'] as const) {
   });
 
   test(`AC-2 [happy] схема без обрізання на всіх ширинах (${lang})`, async ({ page }) => {
-    await openAbout(page, 1440, lang);
+    await openAi(page, 1440, lang);
     for (const width of FLOW_WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
       await expectStepsInside(page, width);
@@ -111,7 +127,7 @@ for (const lang of ['en', 'ua'] as const) {
 
 test('AC-3 [happy] режими схеми: ряд на 1920/1440, стовпчик на 390', async ({ page }) => {
   for (const width of [1920, 1440]) {
-    await openAbout(page, width);
+    await openAi(page, width);
     // Центри кроків по вертикалі (без групи Build, яка вища)
     const steps = page.getByTestId('ai-flow-step');
     // Вертикальні центри кроків
@@ -123,7 +139,7 @@ test('AC-3 [happy] режими схеми: ряд на 1920/1440, стовпч�
     }
     expect(Math.max(...centers) - Math.min(...centers), `w${width} row`).toBeLessThanOrEqual(12);
   }
-  await openAbout(page, 390);
+  await openAi(page, 390);
   // Кроки один під одним: кожен нижче попереднього
   const steps = page.getByTestId('ai-flow-step');
   for (let i = 1; i < STEPS_COUNT; i++) {
@@ -144,14 +160,14 @@ test('AC-4 [happy] немає горизонтального скролу /about
   }
 });
 
-test('AC-2 [responsive] About: шапка й схема', async ({ page }, testInfo) => {
+test('AC-2 [responsive] About: шапка, тези й кнопки', async ({ page }, testInfo) => {
   await openAbout(page, 1280);
   await eachWidth(page, [375, 768, 1280], async (width) => {
     await checkLayout(page, testInfo, { name: `about-${width}` });
   });
 });
 
-test('AC-3 [responsive] About UA: схема', async ({ page }, testInfo) => {
+test('AC-3 [responsive] About UA: тези й кнопки', async ({ page }, testInfo) => {
   await openAbout(page, 1280, 'ua');
   await eachWidth(page, [375, 768, 1280], async (width) => {
     await checkLayout(page, testInfo, { name: `about-ua-${width}` });

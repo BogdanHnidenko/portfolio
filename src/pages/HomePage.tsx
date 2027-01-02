@@ -76,7 +76,7 @@ export function HomePage() {
               <p className={s.pitch} data-testid="hero-pitch">
                 {t.pitch}
               </p>
-              <div className={s.cta}>
+              <div className={s.cta} data-build="cta">
                 {/* Видимий підпис однаковий в обох мовах, щоб ширина не стрибала; повна назва — в aria-label і title */}
                 <a className={cx(ui.btn, ui.primary)} href={CV_HREF} download={CV_FILENAME} aria-label={t.cv} title={t.cv} data-testid="cv-hero">
                   <DownloadIcon />
@@ -88,7 +88,7 @@ export function HomePage() {
                 </RouteLink>
               </div>
             </div>
-            <div className={s.istats}>
+            <div className={s.istats} data-build="stats">
               {t.istats.map((stat) => (
                 <div key={stat.l} data-testid="home-stat">
                   <div className={s.istatV}>{stat.v}</div>

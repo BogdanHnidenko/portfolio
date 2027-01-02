@@ -1,3 +1,6 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useSettings } from '../../store/settings';
@@ -60,5 +63,26 @@ describe('PhonesStage', () => {
     expect(screen.getByTestId('app-screen-left')).toHaveAttribute('alt', 'FieldQuote — екран кошторису');
     expect(screen.getByTestId('app-screen-center')).toHaveAttribute('alt', 'FieldQuote — головний екран');
     expect(screen.getByTestId('app-screen-right')).toHaveAttribute('alt', 'FieldQuote — перегляд і підпис клієнта');
+  });
+});
+
+describe('стилі віяла', () => {
+  // SCSS без коментарів: jsdom не обчислює CSS, тому правила перевіряємо у джерелі
+  const css = readFileSync(resolve(process.cwd(), 'src/components/PhonesStage/PhonesStage.module.scss'), 'utf8').replace(
+    /\/\/.*$/gm,
+    '',
+  );
+  // Блок правил наведення разом із переходами
+  const motionStart = css.indexOf('@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+
+  it('розхід і переходи діють лише для миші без reduced motion', () => {
+    expect(motionStart).toBeGreaterThan(-1);
+    expect(css.slice(0, motionStart)).not.toMatch(/transition|:hover|animation/);
+    expect(css.slice(motionStart)).toMatch(/\.appsStage:hover \{\s*\.fan \{\s*--x: 0\.68;\s*--a: 10deg;\s*--dim: 0;/);
+  });
+
+  it('немає «плавання», кілець і обрізання; розміри рахуються від --w', () => {
+    expect(css).not.toMatch(/@keyframes|\.ring|min-height|overflow: hidden;\s*\}\s*\.fan/);
+    expect(css).toContain('--w: min(42cqw, 256px);');
   });
 });

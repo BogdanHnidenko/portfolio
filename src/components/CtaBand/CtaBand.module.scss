@@ -4,13 +4,13 @@
 
 .band {
   @include glass;
-  margin: 96px 0 0;
-  padding: 56px;
+  margin: 72px 0 0;
+  padding: 40px;
   border-radius: 28px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 32px;
+  gap: 24px;
   flex-wrap: wrap;
 }
 
@@ -39,8 +39,8 @@
 
 @include phone {
   .band {
-    margin-top: 72px;
-    padding: 28px 22px;
+    margin-top: 56px;
+    padding: 20px 16px;
     border-radius: 22px;
   }
 

@@ -35,7 +35,7 @@ interface GroupHeadProps {
  */
 function GroupHead({ title, count, meta }: GroupHeadProps) {
   return (
-    <div className={cx(s.grpH, ui.reveal)}>
+    <div className={cx(s.grpH, ui.reveal)} data-build="group-head">
       <span className={ui.grpDot} aria-hidden="true" />
       <h2 className={s.grpT} data-testid="work-group-title">
         {title}
@@ -85,7 +85,9 @@ export function WorkPage() {
     <div className={ui.pg} data-testid="page-work">
       <section className={ui.pageHead}>
         <div className={cx(ui.wrap, ui.relative)}>
-          <div className={cx(ui.eyebrow, ui.rise, ui.d1)}>{t.navWork}</div>
+          <div className={cx(ui.eyebrow, ui.rise, ui.d1)} data-build="kicker">
+            {t.navWork}
+          </div>
           <h1 className={cx(ui.h1, ui.rise, ui.d2)} data-testid="work-title">
             {t.workTitleA} <span className={ui.em}>{t.workTitleB}</span>
           </h1>
@@ -105,8 +107,9 @@ export function WorkPage() {
           </Group>
 
           <Group anchor={WORK_ANCHORS.apps} title={t.g2} count={APPS_COUNT}>
-            <article className={cx(ui.card, s.appsCard, ui.reveal)} data-testid="apps-card" data-glass data-tilt>
-              <div className={s.appsTxt}>
+            <article className={cx(s.appsCard, ui.reveal)} data-testid="apps-card">
+              {/* Скляна рамка лише навколо тексту; телефони стоять поруч без рамки */}
+              <div className={cx(ui.card, s.appsFrame)} data-testid="apps-frame" data-glass>
                 <div className={s.appItem} data-testid="app-own">
                   <div className={s.subL}>
                     <span className={ui.grpDot} aria-hidden="true" />

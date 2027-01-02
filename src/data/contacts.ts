@@ -16,10 +16,10 @@ export const LINKEDIN_HREF = 'https://www.linkedin.com/in/bohdan-hnidenko-dev';
 /** Профіль GitHub. */
 export const GITHUB_HREF = 'https://github.com/BogdanHnidenko';
 
-/** Репозиторій власної команди AI-агентів (посилання в картці команди агентів на About). */
+/** Репозиторій власної команди AI-агентів (посилання в шапці команди агентів на сторінці AI). */
 export const AGENTS_REPO_HREF = 'https://github.com/BogdanHnidenko/claude-team-kit';
 
-/** Репозиторій щоденного агента Gmail → Telegram (посилання в картці автоматизації на About). */
+/** Репозиторій щоденного агента Gmail → Telegram (посилання в шапці Gmail-агента на сторінці AI). */
 export const GMAIL_AGENT_REPO_HREF = 'https://github.com/BogdanHnidenko/daily-gmail-agent';
 
 /** Профіль Telegram. */

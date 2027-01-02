@@ -52,10 +52,11 @@ describe('словник', () => {
       expect(dict.cases).toHaveLength(3);
       expect(dict.prof).toHaveLength(4);
       expect(dict.jobs).toHaveLength(2);
-      expect(dict.aiCards).toHaveLength(3);
+      expect(dict.aiTakeaways).toHaveLength(3);
+      expect(dict.aiPage.proof.items).toHaveLength(6);
       expect(dict.results).toHaveLength(4);
       expect(dict.stack).toHaveLength(8);
-      // Рівно одна група стеку позначена як AI-інструменти: з неї бере список секція AI
+      // Рівно одна група стеку позначена як AI-інструменти: з неї бере список сторінка AI
       expect(dict.stack.filter((group) => group.id === 'ai')).toHaveLength(1);
     }
   });
@@ -74,8 +75,7 @@ describe('словник', () => {
   ])('рахує й перелічує команду однаково всюди: 7 агентів разом із design ($word)', ({ dict, count, word, design }) => {
     expect(dict.teaserMetric.startsWith(`${count} `)).toBe(true);
     expect(dict.aiPage.team.title.startsWith(`${word} `)).toBe(true);
-    for (const text of [dict.aiLead, dict.aiPage.team.text, dict.nDesign]) expect(text).toMatch(design);
-    expect(dict.aiCards[0].text).toContain('design');
+    for (const text of [dict.aiPage.team.text, dict.nDesign]) expect(text).toMatch(design);
   });
 
   it('має тексти плитки агентів з таблиць дизайну обома мовами', () => {
@@ -187,7 +187,7 @@ describe('словник', () => {
     expect(en.jobs.map((job) => job.period)).toEqual(['Nov 2025 – Present', 'May 2023 – Jun 2026']);
     expect(ua.jobs.map((job) => job.period)).toEqual(['лист. 2025 – дотепер', 'трав. 2023 – черв. 2026']);
     for (const dict of Object.values(dictionaries)) {
-      expect(dict.jobs.map((job) => job.bullets.length)).toEqual([3, 8]);
+      expect(dict.jobs.map((job) => job.bullets.length)).toEqual([2, 2]);
       // Усі тексти словника з нерозривними пробілами, заміненими на звичайні
       const texts = JSON.stringify(dict).replaceAll('\u00a0', ' ');
       expect(texts).not.toMatch(/(?<![\d.,])4 (years|yrs|роки|років)/i);
@@ -208,13 +208,13 @@ describe('словник', () => {
       expect(dict.jobs[0]?.place).toContain('SkyService');
       // Пункти досвіду SkyService одним рядком
       const sky = dict.jobs[1]?.bullets.join(' ');
-      expect(sky).toContain('POS API');
-      expect(sky).toContain('Python');
+      expect(sky).toContain('marketplace');
       expect(sky).toContain('SSR');
-      expect(dict.aiCards[0].text).toContain('design');
-      expect(dict.aiCards[0].text).toContain('MCP');
-      expect(dict.aiCards[1].text).toContain('AWS');
-      expect(dict.aiCards[1].proof).toContain('SQLite');
+      // Факти про команду й агента, перенесені з About на сторінку AI
+      const proof = dict.aiPage.proof.items.map((item) => item.text).join(' ');
+      expect(proof).toContain('MCP');
+      expect(proof).toContain('CSRF');
+      expect(dict.aiPage.story[2].text).toContain('SQLite');
     }
   });
 
